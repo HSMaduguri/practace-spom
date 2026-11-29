@@ -1967,13 +1967,19 @@ export default function App() {
   // Mock Exam State
   const [examStarted, setExamStarted] = useState<boolean>(false);
   const [examFinished, setExamFinished] = useState<boolean>(false);
-  const [mockQuestions, setMockQuestions] = useState<(Question & { caseTitle: string; caseText: string; chapterId: number; chapterName: string })[]>([]);
+  const [mockQuestions, setMockQuestions] = useState<(Question & { caseId: string; caseTitle: string; caseText: string; chapterId: number; chapterName: string })[]>([]);
   const [currentMockIndex, setCurrentMockIndex] = useState<number>(0);
   const [mockAnswers, setMockAnswers] = useState<Record<number, 'A' | 'B' | 'C' | 'D' | null>>({});
   const [flaggedQuestions, setFlaggedQuestions] = useState<Record<number, boolean>>({});
   const [timeRemaining, setTimeRemaining] = useState<number>(1200); // 25 minutes default
   const [totalMockQuestionsCount, setTotalMockQuestionsCount] = useState<number>(15);
   const [mockScoreCard, setMockScoreCard] = useState<{ score: number; pct: number; categoryBreakdown: Record<string, { correct: number; total: number; chapterId: number }> } | null>(null);
+  const [mockChapterFilter, setMockChapterFilter] = useState<'ALL' | number>('ALL');
+  const [mockRetroFilter, setMockRetroFilter] = useState<'all' | 'incorrect' | 'unanswered' | 'correct' | 'flagged'>('all');
+  const [mockExpandedCaseIdx, setMockExpandedCaseIdx] = useState<number | null>(null);
+  const [mockReaderFontSize, setMockReaderFontSize] = useState<'xs' | 'sm' | 'base'>('sm');
+  const [showMockPaletteMatrix, setShowMockPaletteMatrix] = useState<boolean>(false);
+  const [arenaSplitRatio, setArenaSplitRatio] = useState<'balanced' | 'reader' | 'console'>('balanced');
 
   // Sandbox Calculators State
   const [sandboxType, setSandboxType] = useState<'pareto' | 'oee' | 'relevant' | 'target'>('pareto');
@@ -2453,12 +2459,19 @@ export default function App() {
 
   // Start Mock Exam
   const handleStartMockExam = () => {
-    // Collect all questions from current active curriculum pool
-    const pool: (Question & { caseTitle: string; caseText: string; chapterId: number; chapterName: string })[] = [];
-    currentCaseScenarios.forEach(cs => {
+    // Collect all questions from current active curriculum pool (optionally filtered by chapter)
+    const pool: (Question & { caseId: string; caseTitle: string; caseText: string; chapterId: number; chapterName: string })[] = [];
+    const sourceCases =
+      mockChapterFilter === 'ALL'
+        ? currentCaseScenarios
+        : currentCaseScenarios.filter(cs => cs.chapterId === mockChapterFilter);
+    const effectiveCases = sourceCases.length > 0 ? sourceCases : currentCaseScenarios;
+
+    effectiveCases.forEach(cs => {
       cs.questions.forEach(q => {
         pool.push({
           ...q,
+          caseId: cs.id,
           caseTitle: cs.title,
           caseText: cs.scenarioText,
           chapterId: cs.chapterId,
@@ -2477,6 +2490,9 @@ export default function App() {
     });
     setMockAnswers(initialAnswers);
     setFlaggedQuestions({});
+    setMockRetroFilter('all');
+    setMockExpandedCaseIdx(null);
+    setShowMockPaletteMatrix(false);
     setTimeRemaining(totalMockQuestionsCount * 60 + 300); // 1 minute per question + 5 minutes buffer
     setExamStarted(true);
     setExamFinished(false);
@@ -2589,9 +2605,12 @@ export default function App() {
     }
   }, [selectedCaseId, currentQuestionIndex]);
 
-  // Keyboard Shortcuts for Pro MCQ Practice Arena (A/B/C/D or 1-4 to answer, ArrowLeft/Right for navigation, B to Bookmark)
+  // Keyboard Shortcuts for Pro MCQ Practice Arena & Active Mock Exam (A/B/C/D or 1-4 to answer, ArrowLeft/Right for navigation, F to Flag in Mock)
   useEffect(() => {
-    if (activeTab !== 'practice' || practiceSubTab === 'saved') return;
+    const isPracticeActive = activeTab === 'practice' && practiceSubTab !== 'saved';
+    const isMockActive = activeTab === 'mock' && examStarted && !examFinished;
+    if (!isPracticeActive && !isMockActive) return;
+
     const handleArenaKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement)?.isContentEditable) {
@@ -2604,6 +2623,29 @@ export default function App() {
         A: 'A', B: 'B', C: 'C', D: 'D',
         '1': 'A', '2': 'B', '3': 'C', '4': 'D'
       };
+
+      if (isMockActive && mockQuestions[currentMockIndex]) {
+        if (optMap[key]) {
+          e.preventDefault();
+          setMockAnswers(prev => ({
+            ...prev,
+            [currentMockIndex]: optMap[key]
+          }));
+        } else if (e.key === 'ArrowRight' && currentMockIndex < mockQuestions.length - 1) {
+          e.preventDefault();
+          setCurrentMockIndex(prev => prev + 1);
+        } else if (e.key === 'ArrowLeft' && currentMockIndex > 0) {
+          e.preventDefault();
+          setCurrentMockIndex(prev => prev - 1);
+        } else if (key === 'F') {
+          e.preventDefault();
+          setFlaggedQuestions(prev => ({
+            ...prev,
+            [currentMockIndex]: !prev[currentMockIndex]
+          }));
+        }
+        return;
+      }
 
       if (practiceSubTab === 'cases' && selectedCase && currentQuestion) {
         if (optMap[key] && !hasSubmittedPractice) {
@@ -2642,7 +2684,11 @@ export default function App() {
     currentMCQ,
     hasSubmittedGeneral,
     safeGeneralIndex,
-    chapterMCQs.length
+    chapterMCQs.length,
+    examStarted,
+    examFinished,
+    mockQuestions,
+    currentMockIndex
   ]);
   // Restore user answered state from practiceProgress upon switching general question
   useEffect(() => {
@@ -6191,6 +6237,20 @@ export default function App() {
               ? 'text-base leading-relaxed'
               : 'text-sm leading-relaxed';
 
+          const arenaLeftColSpan =
+            arenaSplitRatio === 'reader'
+              ? 'lg:col-span-7'
+              : arenaSplitRatio === 'console'
+              ? 'lg:col-span-5'
+              : 'lg:col-span-6';
+          const arenaRightColSpan =
+            arenaSplitRatio === 'reader'
+              ? 'lg:col-span-5'
+              : arenaSplitRatio === 'console'
+              ? 'lg:col-span-7'
+              : 'lg:col-span-6';
+          const currentChapIdx = currentChapters.findIndex(c => c.id === selectedChapterId);
+
           return (
           <div className="flex-1 flex flex-col space-y-4 min-h-0 animate-tabEnter">
             {/* PRO MCQ PRACTICE ARENA EXECUTIVE COMMAND HEADER */}
@@ -6207,7 +6267,7 @@ export default function App() {
                       {activeSubject === 'setA' ? `Chapter ${selectedChapterId - 100} of 14` : `Chapter ${selectedChapterId} of 10`}
                     </span>
                     <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-slate-300 bg-slate-900/80 px-2.5 py-0.5 rounded-full border border-slate-700">
-                      <span>⌨️ Keys: A–D / 1–4 Answer • ←/→ Navigate • Strikeout to Eliminate</span>
+                      <span>⌨️ Keys: A–D / 1–4 Answer • ←/→ Navigate • ✕ Eliminate</span>
                     </span>
                   </div>
                   <h2 className="text-lg sm:text-xl font-black text-white tracking-tight leading-snug">
@@ -6215,7 +6275,7 @@ export default function App() {
                   </h2>
                 </div>
 
-                {/* Live Chapter Visual Telemetry & Mode Switcher */}
+                {/* Live Chapter Visual Telemetry, Layout Split & Mode Switcher */}
                 <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                   <div className="flex items-center gap-3.5 bg-slate-950/80 border border-slate-800 px-3.5 py-2 rounded-xl text-xs">
                     <div className="min-w-[115px]">
@@ -6248,6 +6308,31 @@ export default function App() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Desktop Split Ratio Switcher */}
+                  {practiceSubTab !== 'saved' && (
+                    <div className="hidden lg:inline-flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800 text-[10px] font-extrabold">
+                      {([
+                        { id: 'reader', label: '60/40 Reader' },
+                        { id: 'balanced', label: '50/50 Split' },
+                        { id: 'console', label: '40/60 MCQ' }
+                      ] as const).map(mode => (
+                        <button
+                          key={mode.id}
+                          type="button"
+                          onClick={() => setArenaSplitRatio(mode.id)}
+                          className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
+                            arenaSplitRatio === mode.id
+                              ? 'bg-white/15 text-[#C9A84C] font-black'
+                              : 'text-slate-400 hover:text-white'
+                          }`}
+                          title={`Workspace Split Ratio: ${mode.label}`}
+                        >
+                          {mode.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
                   {/* Mode Switcher: Case Scenarios vs Standalone MCQs vs Saved Vault */}
                   <div className="bg-slate-950/90 p-1 rounded-xl border border-slate-800 flex items-center gap-1">
@@ -6294,13 +6379,45 @@ export default function App() {
             <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-3 sm:p-4 shadow-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-3">
                 {practiceSubTab !== 'saved' && (
-                  <label className={`${practiceSubTab === 'cases' ? 'xl:col-span-6' : 'xl:col-span-4'} flex flex-col gap-1 min-w-0`}>
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center justify-between gap-1">
+                  <div className={`${practiceSubTab === 'cases' ? 'xl:col-span-6' : 'xl:col-span-4'} flex flex-col gap-1 min-w-0`}>
+                    <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center justify-between gap-1">
                       <span className="flex items-center gap-1">
                         <ClipboardList size={11} className="text-[#C9A84C]" /> Chapter Syllabus Unit
                       </span>
-                      <span className="font-mono text-[10px] text-slate-400">{chapArenaSolvedQs}/{chapArenaTotalQs} Solved</span>
-                    </span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-[10px] text-slate-400">{chapArenaSolvedQs}/{chapArenaTotalQs} Solved</span>
+                        <div className="inline-flex items-center gap-0.5">
+                          <button
+                            type="button"
+                            disabled={currentChapIdx <= 0}
+                            onClick={() => {
+                              if (currentChapIdx > 0) {
+                                const prevChap = currentChapters[currentChapIdx - 1];
+                                handleOpenPracticeForChapter(prevChap.id, practiceSubTab === 'general' ? 'general' : 'cases');
+                              }
+                            }}
+                            className="p-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 disabled:opacity-30 cursor-pointer"
+                            title="Previous Chapter"
+                          >
+                            <ChevronLeft size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={currentChapIdx === -1 || currentChapIdx >= currentChapters.length - 1}
+                            onClick={() => {
+                              if (currentChapIdx !== -1 && currentChapIdx < currentChapters.length - 1) {
+                                const nextChap = currentChapters[currentChapIdx + 1];
+                                handleOpenPracticeForChapter(nextChap.id, practiceSubTab === 'general' ? 'general' : 'cases');
+                              }
+                            }}
+                            className="p-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 disabled:opacity-30 cursor-pointer"
+                            title="Next Chapter"
+                          >
+                            <ChevronRight size={12} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                     <select
                       value={selectedChapterId}
                       onChange={(e) => {
@@ -6335,7 +6452,7 @@ export default function App() {
                         );
                       })}
                     </select>
-                  </label>
+                  </div>
                 )}
 
                 {practiceSubTab === 'cases' && (
@@ -6520,7 +6637,7 @@ export default function App() {
             <div className={
               practiceSubTab === 'saved'
                 ? 'w-full space-y-4 min-h-[500px]'
-                : 'w-full grid grid-cols-1 lg:grid-cols-2 gap-5 min-h-[500px]'
+                : 'w-full grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[500px]'
             }>
               {practiceSubTab === 'saved' ? (
                 <div className="space-y-4">
@@ -6808,7 +6925,7 @@ export default function App() {
                 selectedCase ? (
                 <>
                   {/* Column 1: Case Scenario Narrative & Interactive Chapter Visual Blueprint */}
-                  <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[380px] max-h-[580px] md:max-h-none md:h-[680px]">
+                  <div className={`${arenaLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[380px] max-h-[580px] md:max-h-none md:h-[680px]`}>
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-3.5 gap-2.5">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -6829,7 +6946,7 @@ export default function App() {
                         </h2>
                       </div>
                       
-                      {/* Reader Controls: Visual Blueprint Switcher, Font Size Scaler & PDF Export */}
+                      {/* Reader Controls: Visual Blueprint Switcher, Font Size Scaler, Working Notes & PDF Export */}
                       <div className="flex flex-wrap items-center gap-1.5 flex-shrink-0">
                         {/* Segmented Switcher: Case Facts vs Interactive Chapter Visual Blueprint */}
                         <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[10px] font-extrabold">
@@ -6881,6 +6998,22 @@ export default function App() {
                             ))}
                           </div>
                         )}
+
+                        {/* Case Working Scratchpad Toggle */}
+                        <button
+                          type="button"
+                          onClick={() => setShowNotesPane(prev => !prev)}
+                          className={`p-1.5 px-2 rounded-xl border text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer ${
+                            showNotesPane || caseNotes[selectedCase.id]?.text
+                              ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                              : 'bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-800'
+                          }`}
+                          title="Toggle Case Working Notes Scratchpad"
+                        >
+                          <StickyNote size={12} />
+                          <span className="hidden sm:inline">Notes</span>
+                          {caseNotes[selectedCase.id]?.text && <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
+                        </button>
                         
                         <button
                           onClick={() => exportCaseToPDF(selectedCase)}
@@ -6922,6 +7055,42 @@ export default function App() {
                             chapterName={selectedChapterObj?.name || `Chapter ${selectedChapterId}`}
                           />
                         </Suspense>
+                      </div>
+                    )}
+
+                    {/* Collapsible Inline Case Working Notes Scratchpad */}
+                    {showNotesPane && (
+                      <div className="mt-3 pt-2.5 border-t border-amber-200/60 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-950/25 rounded-xl p-2.5 space-y-1.5">
+                        <div className="flex items-center justify-between text-[10px] font-mono font-bold text-amber-800 dark:text-amber-300 uppercase">
+                          <span className="flex items-center gap-1">
+                            <StickyNote size={11} />
+                            <span>Case Working Notes &amp; Statutory Scratchpad</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setShowNotesPane(false)}
+                            className="text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                          >
+                            Minimize
+                          </button>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={caseNotes[selectedCase.id]?.text || ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setCaseNotes(prev => ({
+                              ...prev,
+                              [selectedCase.id]: {
+                                text: val,
+                                color: prev[selectedCase.id]?.color || 'amber',
+                                lastUpdated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                              }
+                            }));
+                          }}
+                          placeholder="Jot down key sections, thresholds, or working figures for this case scenario (auto-saved)..."
+                          className="w-full text-xs bg-white dark:bg-slate-900/90 border border-amber-200 dark:border-amber-800/60 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-amber-500 resize-none"
+                        />
                       </div>
                     )}
               
@@ -6982,7 +7151,7 @@ export default function App() {
                   </div>
 
                   {/* Column 2: Pro MCQ Arena Question Console */}
-                  <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[400px] md:h-[680px]">
+                  <div className={`${arenaRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[400px] md:h-[680px]`}>
                     {/* Visual Segmented Question Progress Rail */}
                     <div className="flex items-center gap-1.5 mb-3">
                       {selectedCase.questions.map((qItem, idx) => {
@@ -7320,7 +7489,7 @@ export default function App() {
               )) : (
                 <>
                   {/* General MCQ Split: Concept & Visual Blueprint Reference on the Left, Pro MCQ Console on the Right */}
-                  <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[380px] max-h-[580px] md:max-h-none md:h-[680px]">
+                  <div className={`${arenaLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[380px] max-h-[580px] md:max-h-none md:h-[680px]`}>
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 gap-2.5">
                       <div className="min-w-0">
                         <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
@@ -7414,16 +7583,67 @@ export default function App() {
                   </div>
 
                   {/* Right Column: Standalone General MCQ Pro Arena Console */}
-                  <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[400px] md:h-[680px]">
-                    {/* Visual Standalone MCQ Progress Rail */}
-                    <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
-                      <div
-                        className="h-full bg-gradient-to-r from-[#C9A84C] to-emerald-500 rounded-full transition-all duration-300"
-                        style={{
-                          width: `${chapterMCQs.length > 0 ? Math.round(((safeGeneralIndex + 1) / chapterMCQs.length) * 100) : 0}%`
-                        }}
-                      />
-                    </div>
+                  <div className={`${arenaRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[400px] md:h-[680px]`}>
+                    {/* Interactive Standalone MCQ Numbered Question Strip */}
+                    {chapterMCQs.length > 0 && (
+                      <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 flex-1">
+                          {chapterMCQs.map((qItem, idx) => {
+                            const qProg = practiceProgress[`general-${qItem.id}`];
+                            const isCurrent = safeGeneralIndex === idx;
+                            const isSaved = isQuestionBookmarked(`general-${qItem.id}`);
+                            let pillStyle = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400';
+                            if (qProg?.answered) {
+                              pillStyle = qProg.correct
+                                ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
+                                : 'bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-700';
+                            }
+                            if (isCurrent) {
+                              pillStyle = 'bg-[#021027] dark:bg-[#C9A84C] text-white dark:text-slate-950 border-[#021027] dark:border-[#C9A84C] ring-2 ring-[#C9A84C]/30';
+                            }
+                            return (
+                              <button
+                                key={qItem.id}
+                                type="button"
+                                onClick={() => {
+                                  setCurrentGeneralIndex(idx);
+                                  setSelectedGeneralOption(null);
+                                  setHasSubmittedGeneral(false);
+                                }}
+                                className={`relative w-7 h-6 shrink-0 rounded-lg border text-[10px] font-black font-mono flex items-center justify-center transition-all cursor-pointer ${pillStyle}`}
+                                title={`Q${idx + 1}: ${qItem.topic}${qProg?.answered ? (qProg.correct ? ' (Solved Correct)' : ' (Solved Incorrect)') : ' (Unsolved)'}`}
+                              >
+                                <span>{idx + 1}</span>
+                                {isSaved && (
+                                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 text-slate-950 text-[7px] flex items-center justify-center font-black">
+                                    ★
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {chapterMCQs.some(q => !practiceProgress[`general-${q.id}`]?.answered) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextUnsolved = chapterMCQs.findIndex((q, i) => i > safeGeneralIndex && !practiceProgress[`general-${q.id}`]?.answered);
+                              const firstUnsolved = chapterMCQs.findIndex(q => !practiceProgress[`general-${q.id}`]?.answered);
+                              const target = nextUnsolved !== -1 ? nextUnsolved : firstUnsolved;
+                              if (target !== -1) {
+                                setCurrentGeneralIndex(target);
+                                setSelectedGeneralOption(null);
+                                setHasSubmittedGeneral(false);
+                              }
+                            }}
+                            className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer whitespace-nowrap"
+                            title="Jump to next unsolved MCQ in current filter"
+                          >
+                            Next Unsolved →
+                          </button>
+                        )}
+                      </div>
+                    )}
                     <div className="flex flex-wrap justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 gap-2">
                       <div className="flex items-center gap-1.5 flex-shrink-0">
                         <button
@@ -9192,65 +9412,160 @@ export default function App() {
         )}
 
         {/* TAB 3: timed mock EXAM simulator */}
-        {activeTab === 'mock' && (
+        {activeTab === 'mock' && (() => {
+          const answeredMockCount = Object.values(mockAnswers).filter(a => a !== null && a !== undefined).length;
+          const flaggedMockCount = Object.values(flaggedQuestions).filter(Boolean).length;
+          const unansweredMockCount = Math.max(0, mockQuestions.length - answeredMockCount);
+          const currentMockQ = mockQuestions[currentMockIndex];
+          const mockReaderFontClass =
+            mockReaderFontSize === 'xs'
+              ? 'text-xs leading-relaxed'
+              : mockReaderFontSize === 'base'
+              ? 'text-base leading-relaxed'
+              : 'text-sm leading-relaxed';
+          const mockLeftColSpan =
+            arenaSplitRatio === 'reader'
+              ? 'lg:col-span-7'
+              : arenaSplitRatio === 'console'
+              ? 'lg:col-span-5'
+              : 'lg:col-span-6';
+          const mockRightColSpan =
+            arenaSplitRatio === 'reader'
+              ? 'lg:col-span-5'
+              : arenaSplitRatio === 'console'
+              ? 'lg:col-span-7'
+              : 'lg:col-span-6';
+
+          return (
           <div className="flex-1 flex flex-col space-y-4 animate-tabEnter">
-            
             {/* Setting Screen if not started */}
             {!examStarted ? (
-              <div className="max-w-2xl w-full mx-auto bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] overflow-hidden shadow-lg text-center">
-                <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] px-6 py-6 text-white border-b border-[#C9A84C]/35 relative">
-                  <div className="w-14 h-14 bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
-                    <Timer size={28} />
+              <div className="max-w-3xl w-full mx-auto bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] overflow-hidden shadow-lg text-center">
+                <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] px-6 py-7 text-white border-b border-[#C9A84C]/35 relative overflow-hidden">
+                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] text-[10px] font-black uppercase tracking-widest mb-3">
+                    <Timer size={12} />
+                    <span>{activeSubject === 'setA' ? 'SPOM Set A • ICAI CBT Exam Simulator' : 'SPOM Set B • ICAI CBT Exam Simulator'}</span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                     {activeSubject === 'setA' ? 'Corporate & Economic Laws Timed SPOM Mock' : 'SCM & PM Full-Length SPOM Mock Exam'}
                   </h2>
-                  <p className="text-slate-300 text-xs sm:text-sm max-w-lg mx-auto mt-1.5 leading-relaxed">
-                    Simulate actual ICAI Self-Paced Online Module exam conditions. Questions are dynamically drawn across all chapters with automated countdown enforcement. Passing requires 50% or above.
+                  <p className="text-slate-300 text-xs sm:text-sm max-w-xl mx-auto mt-1.5 leading-relaxed">
+                    Simulate actual ICAI Self-Paced Online Module CBT conditions. Case scenarios and MCQs are dynamically drawn with automated countdown enforcement and post-exam chapter diagnosis.
                   </p>
                 </div>
 
                 <div className="p-6 sm:p-8 space-y-6">
-                  {/* Exam Settings */}
-                  <div className="bg-slate-50 dark:bg-slate-900/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md mx-auto grid grid-cols-2 gap-4 text-left">
-                    <div className="space-y-2 col-span-2">
-                      <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                        Select Assessment Question Pool
+                  {/* Exam Configuration Controls */}
+                  <div className="bg-slate-50 dark:bg-slate-900/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-5 text-left">
+                    {/* Syllabus Scope Selector */}
+                    <div className="space-y-2">
+                      <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                        <span className="flex items-center gap-1.5">
+                          <ClipboardList size={13} className="text-[#C9A84C]" />
+                          <span>1. Select Syllabus Scope</span>
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400">
+                          {mockChapterFilter === 'ALL' ? 'Full Curriculum Mix' : 'Single Chapter Focus'}
+                        </span>
                       </label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {[10, 15, 25].map(cnt => (
-                          <button
-                            key={cnt}
-                            onClick={() => setTotalMockQuestionsCount(cnt)}
-                            className={`py-2.5 rounded-xl text-xs font-extrabold transition-all border cursor-pointer ${
-                              totalMockQuestionsCount === cnt
-                                ? (activeSubject === 'setA' ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-indigo-600 text-white border-indigo-600 shadow-sm')
-                                : 'bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-                            }`}
-                          >
-                            {cnt} MCQs
-                          </button>
-                        ))}
+                      <select
+                        value={mockChapterFilter}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setMockChapterFilter(val === 'ALL' ? 'ALL' : Number(val));
+                        }}
+                        className="w-full text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/60 cursor-pointer"
+                      >
+                        <option value="ALL">
+                          {`Full Syllabus Assessment — All ${currentChapters.length} Chapters (${currentCaseScenarios.reduce((s, c) => s + c.questions.length, 0)} Case MCQs Available)`}
+                        </option>
+                        {currentChapters.map((chap, idx) => {
+                          const chapQCount = currentCaseScenarios
+                            .filter(cs => cs.chapterId === chap.id)
+                            .reduce((s, cs) => s + cs.questions.length, 0);
+                          return (
+                            <option key={chap.id} value={chap.id}>
+                              {`Ch ${idx + 1}: ${getPlainChapterName(chap.name)} (${chapQCount} Case MCQs)`}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+
+                    {/* Question Pool Selector */}
+                    <div className="space-y-2">
+                      <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                        <span className="flex items-center gap-1.5">
+                          <FileText size={13} className="text-[#C9A84C]" />
+                          <span>2. Select Assessment Question Pool</span>
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400">2 Marks per MCQ • +5m Reading Buffer</span>
+                      </label>
+                      <div className="grid grid-cols-3 gap-3">
+                        {[
+                          { count: 10, label: 'Quick Sprint', mins: 15, marks: 20 },
+                          { count: 15, label: 'Standard Drill', mins: 20, marks: 30 },
+                          { count: 25, label: 'Full Exam Block', mins: 30, marks: 50 }
+                        ].map(tier => {
+                          const isSelected = totalMockQuestionsCount === tier.count;
+                          return (
+                            <button
+                              key={tier.count}
+                              type="button"
+                              onClick={() => setTotalMockQuestionsCount(tier.count)}
+                              className={`p-3 rounded-xl text-left transition-all border cursor-pointer flex flex-col justify-between ${
+                                isSelected
+                                  ? 'bg-[#021027] dark:bg-[#C9A84C]/15 text-white dark:text-white border-[#021027] dark:border-[#C9A84C] ring-2 ring-[#C9A84C]/30 shadow-sm'
+                                  : 'bg-white dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-1">
+                                <span className={`text-sm sm:text-base font-black ${isSelected ? 'text-[#C9A84C]' : 'text-slate-900 dark:text-white'}`}>
+                                  {tier.count} MCQs
+                                </span>
+                                <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                                  isSelected ? 'bg-white/10 text-amber-200' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300'
+                                }`}>
+                                  {tier.marks}M
+                                </span>
+                              </div>
+                              <div className={`text-[11px] font-semibold mt-1 ${isSelected ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'}`}>
+                                {tier.label} • {tier.mins} Mins
+                              </div>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
-                    <div className="p-3 bg-white dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">Time Limit</span>
-                      <p className="text-lg font-black text-slate-800 dark:text-white mt-0.5">{totalMockQuestionsCount * 1} Mins</p>
-                    </div>
-
-                    <div className="p-3 bg-white dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">Passing Mark</span>
-                      <p className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5">50% (No Neg.)</p>
+                    {/* 4-Column Specification Summary */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                      <div className="p-3 bg-white dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Questions</span>
+                        <p className="text-base sm:text-lg font-black text-slate-800 dark:text-white mt-0.5 font-mono">{totalMockQuestionsCount} MCQs</p>
+                      </div>
+                      <div className="p-3 bg-white dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block">Maximum Marks</span>
+                        <p className="text-base sm:text-lg font-black text-indigo-600 dark:text-indigo-400 mt-0.5 font-mono">{totalMockQuestionsCount * 2} Marks</p>
+                      </div>
+                      <div className="p-3 bg-white dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block">Time Allocation</span>
+                        <p className="text-base sm:text-lg font-black text-slate-800 dark:text-white mt-0.5 font-mono">{totalMockQuestionsCount + 5} Mins</p>
+                      </div>
+                      <div className="p-3 bg-white dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block">Passing Rule</span>
+                        <p className="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">50% (No Neg.)</p>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="bg-amber-50 dark:bg-amber-950/35 rounded-xl p-4 border border-amber-200 dark:border-amber-800/60 text-left flex gap-3 max-w-lg mx-auto">
+                  <div className="bg-amber-50 dark:bg-amber-950/35 rounded-xl p-4 border border-amber-200 dark:border-amber-800/60 text-left flex gap-3">
                     <AlertTriangle className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" size={18} />
-                    <div>
-                      <h5 className="text-xs font-extrabold text-amber-900 dark:text-amber-300 uppercase">Exam Simulation Integrity</h5>
-                      <p className="text-xs text-amber-800 dark:text-amber-200/90 tracking-wide mt-1 leading-relaxed">
-                        The countdown timer runs continuously once initialized. Flag tricky case questions for review and submit before time expires.
+                    <div className="space-y-1">
+                      <h5 className="text-xs font-extrabold text-amber-900 dark:text-amber-300 uppercase">CBT Simulation Controls &amp; Integrity</h5>
+                      <p className="text-xs text-amber-800 dark:text-amber-200/90 leading-relaxed">
+                        The countdown timer runs continuously once initialized. Use keyboard keys <strong className="font-mono">A–D</strong> (or <strong className="font-mono">1–4</strong>) to select options, <strong className="font-mono">← / →</strong> to navigate, <strong className="font-mono">F</strong> to flag questions for review, and <strong className="font-mono">✕</strong> to cross out distractors.
                       </p>
                     </div>
                   </div>
@@ -9268,57 +9583,90 @@ export default function App() {
               /* Review / Score Card screen */
               <div className="space-y-6">
                 {/* Result Summary Bar */}
-                <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+                <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
                   <div className="flex items-center gap-4 text-left">
-                    <div className={`p-4 rounded-2xl flex items-center justify-center shadow-inner ${mockScoreCard && mockScoreCard.pct >= 50 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
-                      <Trophy size={36} />
+                    <div className={`p-4 rounded-2xl flex items-center justify-center shadow-inner shrink-0 ${
+                      mockScoreCard && mockScoreCard.pct >= 50
+                        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60'
+                        : 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60'
+                    }`}>
+                      <Trophy size={34} />
                     </div>
                     <div>
-                      <span className="text-xs uppercase font-extrabold tracking-wider text-slate-400">Scorecard result</span>
-                      <h2 className="text-2xl font-black text-slate-900">
-                        {mockScoreCard && mockScoreCard.pct >= 50 ? 'CONGRATULATIONS: PASSED' : 'ASSESSMENT OUTCOME: UNPASSED'}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[10px] uppercase font-extrabold tracking-widest text-slate-400 font-mono">
+                          Official CBT Scorecard
+                        </span>
+                        <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                          mockScoreCard && mockScoreCard.pct >= 50
+                            ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
+                        }`}>
+                          {mockScoreCard && mockScoreCard.pct >= 50 ? 'QUALIFIED (≥50%)' : 'BELOW 50% THRESHOLD'}
+                        </span>
+                      </div>
+                      <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">
+                        {mockScoreCard && mockScoreCard.pct >= 50 ? 'CONGRATULATIONS: SPOM MOCK PASSED' : 'ASSESSMENT OUTCOME: NEEDS REVISION'}
                       </h2>
-                      <p className="text-xs text-slate-500">Passing criteria: minimum 50% accurate responses.</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        {answeredMockCount} of {mockQuestions.length} attempted • {mockScoreCard?.score ?? 0} correct • {Math.max(0, answeredMockCount - (mockScoreCard?.score ?? 0))} incorrect • {unansweredMockCount} skipped
+                      </p>
                     </div>
                   </div>
 
-                  <div className="flex gap-6 items-center">
+                  <div className="grid grid-cols-3 gap-4 sm:gap-6 items-center w-full lg:w-auto bg-slate-50 dark:bg-slate-900/70 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
                     <div className="text-center">
-                      <span className="text-xs font-bold text-slate-400 uppercase tracking-wide">Accuracy</span>
-                      <p className={`text-4xl font-extrabold ${mockScoreCard && mockScoreCard.pct >= 50 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Accuracy</span>
+                      <p className={`text-2xl sm:text-3xl font-black font-mono ${mockScoreCard && mockScoreCard.pct >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                         {mockScoreCard?.pct}%
                       </p>
                     </div>
-                    <div className="text-center border-l border-slate-200 pl-6">
-                      <span className="text-xs font-bold text-slate-400 uppercase tracking-wide">Score</span>
-                      <p className="text-4xl font-extrabold text-slate-800">
-                        {mockScoreCard?.score} <span className="text-sm font-medium text-slate-400">/ {mockQuestions.length}</span>
+                    <div className="text-center border-x border-slate-200 dark:border-slate-800 px-4">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Correct MCQs</span>
+                      <p className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white font-mono">
+                        {mockScoreCard?.score} <span className="text-xs font-medium text-slate-400">/ {mockQuestions.length}</span>
+                      </p>
+                    </div>
+                    <div className="text-center">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Marks Earned</span>
+                      <p className="text-2xl sm:text-3xl font-black text-[#C9A84C] font-mono">
+                        {(mockScoreCard?.score ?? 0) * 2} <span className="text-xs font-medium text-slate-400">/ {mockQuestions.length * 2}</span>
                       </p>
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => setExamStarted(false)}
-                    className="py-3 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all shadow active:scale-98"
-                  >
-                    <RefreshCw size={13} /> Exit to Menu
-                  </button>
+                  <div className="flex items-center gap-2.5 w-full lg:w-auto justify-end">
+                    <button
+                      onClick={handleStartMockExam}
+                      className="flex-1 lg:flex-initial py-2.5 px-4 bg-[#021027] dark:bg-[#C9A84C] hover:bg-slate-800 dark:hover:bg-[#d8b75c] text-white dark:text-slate-950 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                    >
+                      <RefreshCw size={13} /> Retake Mock
+                    </button>
+                    <button
+                      onClick={() => setExamStarted(false)}
+                      className="flex-1 lg:flex-initial py-2.5 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer"
+                    >
+                      <span>Configure Setup</span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* POST-EXAM WEAKNESS ANALYTICS (Chapter-Wise Insights) */}
                 {mockScoreCard && mockScoreCard.categoryBreakdown && (
-                  <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5 text-left animate-fadeIn">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-5 sm:p-6 shadow-sm space-y-5 text-left animate-fadeIn">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 gap-2">
                       <div>
-                        <h3 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                          <BarChart2 className="text-indigo-600 animate-pulse" size={20} />
-                          Post-Exam Chapter Weakness Analytics
+                        <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                          <BarChart2 className="text-[#C9A84C]" size={20} />
+                          <span>Post-Exam Chapter Weakness Analytics</span>
                         </h3>
-                        <p className="text-xs text-slate-500">
-                          Syllabus-wise accuracy metrics across CA Final SCM-PE Parts to target corrective study.
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {activeSubject === 'setA'
+                            ? 'Chapter-wise accuracy across Corporate & Economic Laws to target corrective statutory revision.'
+                            : 'Syllabus-wise accuracy across Strategic Cost Management & Performance Evaluation chapters.'}
                         </p>
                       </div>
-                      <span className="text-[10px] font-mono font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-100 uppercase tracking-widest">
+                      <span className="self-start sm:self-center text-[10px] font-mono font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-full border border-indigo-200/60 dark:border-indigo-800 uppercase tracking-widest">
                         Diagnosis Complete
                       </span>
                     </div>
@@ -9328,45 +9676,47 @@ export default function App() {
                         .sort((a, b) => a[1].chapterId - b[1].chapterId)
                         .map(([partName, data]) => {
                           const percentage = Math.round((data.correct / data.total) * 100);
-                          let statusColor = "teal";
-                          let bgBar = "bg-teal-500";
-                          let bgTrack = "bg-teal-50";
-                          let borderClass = "border-teal-100";
-                          let textClass = "text-teal-700";
+                          let bgBar = "bg-emerald-500";
+                          let bgTrack = "bg-emerald-100 dark:bg-emerald-950/60";
+                          let borderClass = "border-emerald-200/80 dark:border-emerald-800/50";
+                          let textClass = "text-emerald-700 dark:text-emerald-300";
                           let tip = "Mastery Level Attained — Keep current pace.";
 
-                          if (percentage < 55) {
-                            statusColor = "rose";
+                          if (percentage < 50) {
                             bgBar = "bg-rose-500";
-                            bgTrack = "bg-rose-50";
-                            borderClass = "border-rose-100";
-                            textClass = "text-rose-700";
-                            tip = "CRITICAL WEAKNESS: Immediate formula review & scenario practice recommended!";
+                            bgTrack = "bg-rose-100 dark:bg-rose-950/60";
+                            borderClass = "border-rose-200/80 dark:border-rose-800/50";
+                            textClass = "text-rose-700 dark:text-rose-300";
+                            tip = "CRITICAL WEAKNESS: Immediate statutory/formula review & scenario practice recommended.";
                           } else if (percentage < 80) {
-                            statusColor = "amber";
                             bgBar = "bg-amber-500";
-                            bgTrack = "bg-amber-50";
-                            borderClass = "border-amber-100";
-                            textClass = "text-amber-700";
-                            tip = "MODERATE GAP: Focus on Examiner warns and MCQs to secure higher score.";
+                            bgTrack = "bg-amber-100 dark:bg-amber-950/60";
+                            borderClass = "border-amber-200/80 dark:border-amber-800/50";
+                            textClass = "text-amber-700 dark:text-amber-300";
+                            tip = "MODERATE GAP: Review Examiner traps and practice chapter MCQs to secure 80%+.";
                           }
+
+                          const chapBadge =
+                            activeSubject === 'setA'
+                              ? `CH ${data.chapterId > 100 ? data.chapterId - 100 : data.chapterId}`
+                              : `PART ${data.chapterId}`;
 
                           return (
                             <div 
                               key={partName} 
-                              className={`p-4 rounded-2xl border ${borderClass} bg-slate-50/50 flex flex-col justify-between space-y-3 transition-all hover:shadow-sm`}
+                              className={`p-4 rounded-2xl border ${borderClass} bg-slate-50/70 dark:bg-slate-900/60 flex flex-col justify-between space-y-3 transition-all hover:shadow-sm`}
                             >
                               <div className="flex items-start justify-between gap-2">
-                                <div className="space-y-0.5">
-                                  <span className="text-[9px] uppercase font-mono tracking-wider font-extrabold text-slate-400">
-                                    Part {data.chapterId}
+                                <div className="space-y-0.5 min-w-0">
+                                  <span className="text-[10px] uppercase font-mono tracking-wider font-extrabold text-slate-400">
+                                    {chapBadge}
                                   </span>
-                                  <h4 className="text-xs sm:text-sm font-black text-slate-800 leading-tight font-sans">
-                                    {partName}
+                                  <h4 className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 leading-tight font-sans break-words">
+                                    {getPlainChapterName(partName)}
                                   </h4>
                                 </div>
-                                <div className="text-right">
-                                  <span className={`text-[13px] font-mono font-black ${textClass}`}>
+                                <div className="text-right shrink-0">
+                                  <span className={`text-sm font-mono font-black ${textClass}`}>
                                     {percentage}%
                                   </span>
                                   <span className="block text-[10px] text-slate-400 font-mono font-medium whitespace-nowrap">
@@ -9376,16 +9726,26 @@ export default function App() {
                               </div>
 
                               {/* Progress bar */}
-                              <div className="space-y-1">
-                                <div className={`w-full h-2.5 rounded-full ${bgTrack} overflow-hidden shadow-inner`}>
+                              <div className="space-y-2">
+                                <div className={`w-full h-2 rounded-full ${bgTrack} overflow-hidden`}>
                                   <div 
                                     className={`h-full ${bgBar} rounded-full transition-all duration-500`}
                                     style={{ width: `${percentage}%` }}
                                   />
                                 </div>
-                                <p className={`text-[10px] font-semibold leading-relaxed font-sans ${textClass}`}>
-                                  {tip}
-                                </p>
+                                <div className="flex items-center justify-between gap-2 pt-0.5">
+                                  <p className={`text-[10px] font-semibold leading-snug font-sans ${textClass}`}>
+                                    {tip}
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenPracticeForChapter(data.chapterId, 'cases')}
+                                    className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#C9A84C] transition-colors shrink-0 cursor-pointer flex items-center gap-1"
+                                  >
+                                    <span>Practice</span>
+                                    <ChevronRight size={11} />
+                                  </button>
+                                </div>
                               </div>
                             </div>
                           );
@@ -9394,65 +9754,219 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Question Retrospective list */}
+                {/* Question Retrospective list with Status Filter Pills */}
                 <div className="space-y-4 text-left">
-                  <h3 className="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                    <FileText size={18} className="text-indigo-600" /> Assessment Question Retrospective
-                  </h3>
+                  <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                      <FileText size={18} className="text-[#C9A84C]" />
+                      <span>Assessment Question Retrospective</span>
+                    </h3>
+
+                    {/* Retrospective Filter Pills */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {([
+                        { id: 'all', label: `All (${mockQuestions.length})` },
+                        {
+                          id: 'incorrect',
+                          label: `Incorrect (${mockQuestions.filter((q, i) => mockAnswers[i] !== null && mockAnswers[i] !== undefined && mockAnswers[i] !== q.correctOption).length})`
+                        },
+                        {
+                          id: 'unanswered',
+                          label: `Skipped (${mockQuestions.filter((_, i) => !mockAnswers[i]).length})`
+                        },
+                        {
+                          id: 'correct',
+                          label: `Correct (${mockQuestions.filter((q, i) => mockAnswers[i] === q.correctOption).length})`
+                        },
+                        {
+                          id: 'flagged',
+                          label: `★ Flagged (${flaggedMockCount})`
+                        }
+                      ] as const).map(tab => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setMockRetroFilter(tab.id)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer border ${
+                            mockRetroFilter === tab.id
+                              ? 'bg-[#021027] dark:bg-[#C9A84C] text-white dark:text-slate-950 border-[#021027] dark:border-[#C9A84C]'
+                              : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
                   <div className="space-y-4">
                     {mockQuestions.map((q, idx) => {
                       const ans = mockAnswers[idx];
-                      const isCorrect = ans === q.correctOption;
+                      const isUnanswered = ans === null || ans === undefined;
+                      const isCorrect = !isUnanswered && ans === q.correctOption;
+                      const isFlagged = !!flaggedQuestions[idx];
+
+                      if (mockRetroFilter === 'incorrect' && (isUnanswered || isCorrect)) return null;
+                      if (mockRetroFilter === 'unanswered' && !isUnanswered) return null;
+                      if (mockRetroFilter === 'correct' && !isCorrect) return null;
+                      if (mockRetroFilter === 'flagged' && !isFlagged) return null;
+
+                      const bookmarkKey = `${q.caseId || 'mock'}-${q.id}`;
+                      const isSaved = isQuestionBookmarked(bookmarkKey);
+                      const isCaseExpanded = mockExpandedCaseIdx === idx;
+
                       return (
-                        <div key={idx} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                          <div className="flex justify-between items-start border-b border-slate-100 pb-3">
-                            <div>
-                              <span className={`text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full ${isCorrect ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-rose-50 text-rose-600 border border-rose-200'}`}>
-                                {isCorrect ? 'CORRECT SCORE' : 'INCORRECT ANSWER'}
-                              </span>
-                              <h4 className="text-xs font-bold text-slate-400 mt-2">
-                                Derived from reference: {q.caseTitle}
+                        <div key={idx} className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-5 shadow-sm space-y-4">
+                          <div className="flex flex-wrap justify-between items-start border-b border-slate-100 dark:border-slate-800 pb-3 gap-3">
+                            <div className="space-y-1.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-black text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-lg font-mono">
+                                  Q{idx + 1} of {mockQuestions.length}
+                                </span>
+                                <span className={`text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full border ${
+                                  isCorrect
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                    : isUnanswered
+                                    ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                                    : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                                }`}>
+                                  {isCorrect ? '✓ Correct (+2 Marks)' : isUnanswered ? '• Unanswered (0 Marks)' : `✗ Incorrect (Picked ${ans} • Ans: ${q.correctOption})`}
+                                </span>
+                                {isFlagged && (
+                                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                                    ★ Flagged
+                                  </span>
+                                )}
+                              </div>
+                              <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                                Case Study: <span className="text-slate-800 dark:text-slate-200">{q.caseTitle}</span>
                               </h4>
                             </div>
-                            <span className="text-xs font-extrabold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
-                              Question {idx + 1}
-                            </span>
+
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setMockExpandedCaseIdx(isCaseExpanded ? null : idx)}
+                                className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer flex items-center gap-1"
+                              >
+                                <BookOpen size={12} className="text-[#C9A84C]" />
+                                <span>{isCaseExpanded ? 'Hide Case Facts' : 'Read Case Facts'}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  toggleBookmarkQuestion({
+                                    key: bookmarkKey,
+                                    subject: activeSubject,
+                                    type: 'case',
+                                    chapterId: q.chapterId,
+                                    chapterName: q.chapterName || `Chapter ${q.chapterId}`,
+                                    caseId: q.caseId,
+                                    caseTitle: q.caseTitle,
+                                    questionId: q.id,
+                                    questionText: q.questionText,
+                                    options: q.options,
+                                    correctOption: q.correctOption,
+                                    explanation: q.explanation,
+                                    examinerWarning: q.examinerWarning
+                                  })
+                                }
+                                className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer flex items-center gap-1 ${
+                                  isSaved
+                                    ? 'bg-amber-500 text-white border-amber-600'
+                                    : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-400'
+                                }`}
+                              >
+                                <Bookmark size={12} className={isSaved ? 'fill-white' : ''} />
+                                <span>{isSaved ? 'Saved' : 'Save'}</span>
+                              </button>
+                            </div>
                           </div>
 
-                          <p className="text-sm sm:text-base font-bold text-slate-800 leading-snug">
+                          {isCaseExpanded && (
+                            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto scrollbar-thin">
+                              <div className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-[#C9A84C] mb-1.5">
+                                Reference Case Scenario — {q.caseTitle}
+                              </div>
+                              <HighlightedText text={q.caseText} boldPrefix={false} />
+                            </div>
+                          )}
+
+                          <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
                             {q.questionText}
                           </p>
 
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
                             {(Object.keys(q.options) as Array<'A' | 'B' | 'C' | 'D'>).map(opt => {
                               const wasSelected = ans === opt;
                               const isCorrectOption = opt === q.correctOption;
                               
-                              let optClass = "border-slate-100 bg-slate-50 text-slate-700";
-                              if (wasSelected) optClass = "border-rose-400 bg-rose-50 text-rose-900 font-medium";
-                              if (isCorrectOption) optClass = "border-emerald-400 bg-emerald-50 text-emerald-900 font-semibold";
+                              let optClass = "border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300";
+                              if (wasSelected && !isCorrectOption) {
+                                optClass = "border-rose-400 dark:border-rose-500 bg-rose-50/80 dark:bg-rose-950/45 text-rose-950 dark:text-rose-200 font-semibold ring-1 ring-rose-400/30";
+                              }
+                              if (isCorrectOption) {
+                                optClass = "border-emerald-500 dark:border-emerald-400 bg-emerald-50/85 dark:bg-emerald-950/45 text-emerald-950 dark:text-emerald-200 font-bold ring-1 ring-emerald-500/30";
+                              }
 
                               return (
-                                <div key={opt} className={`p-3 rounded-lg border flex items-start gap-2 ${optClass}`}>
-                                  <span className="font-extrabold uppercase text-slate-900 bg-slate-200/50 px-1.5 py-0.5 rounded mr-1">
+                                <div key={opt} className={`p-3 rounded-xl border flex items-start gap-2.5 ${optClass}`}>
+                                  <span className={`w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-black shrink-0 mt-0.5 ${
+                                    isCorrectOption
+                                      ? 'bg-emerald-600 text-white'
+                                      : wasSelected
+                                      ? 'bg-rose-600 text-white'
+                                      : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                                  }`}>
                                     {opt}
                                   </span>
-                                  <span>{q.options[opt]}</span>
+                                  <div className="flex-1 space-y-1">
+                                    <span className="block leading-relaxed">{q.options[opt]}</span>
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      {isCorrectOption && (
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-emerald-700 dark:text-emerald-300">
+                                          <CheckCircle2 size={11} /> Correct Answer
+                                        </span>
+                                      )}
+                                      {wasSelected && !isCorrectOption && (
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-rose-700 dark:text-rose-300">
+                                          <XCircle size={11} /> Your Answer
+                                        </span>
+                                      )}
+                                      {wasSelected && isCorrectOption && (
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-emerald-700 dark:text-emerald-300">
+                                          • Selected by You
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
                                 </div>
                               );
                             })}
                           </div>
 
                           {/* Reference calculation explanation card */}
-                          <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                            <span className="text-[10px] text-indigo-600 font-extrabold uppercase tracking-widest block mb-1">
-                              Official Reasoning & Formula Reference:
-                            </span>
-                            <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
+                          <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+                            <div className="flex items-center gap-1.5 text-[11px] text-slate-800 dark:text-[#C9A84C] font-black uppercase tracking-wider">
+                              <Lightbulb size={13} className="text-[#C9A84C]" />
+                              <span>Official Reasoning &amp; Statutory / Formula Reconciliation</span>
+                            </div>
+                            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
                               <HighlightedText text={q.explanation} boldPrefix={false} />
                             </p>
                           </div>
+
+                          {q.examinerWarning && (
+                            <div className="p-3.5 bg-rose-50 dark:bg-rose-950/35 rounded-xl border border-rose-200 dark:border-rose-800/60">
+                              <div className="flex items-center gap-1.5 text-[11px] text-rose-700 dark:text-rose-300 font-black uppercase tracking-wider mb-1 font-mono">
+                                <AlertTriangle size={13} className="text-rose-600 shrink-0" />
+                                <span>Examiner&apos;s Trap &amp; Common Pitfalls</span>
+                              </div>
+                              <p className="text-xs text-rose-800 dark:text-rose-200 leading-relaxed font-semibold">
+                                <HighlightedText text={q.examinerWarning} boldPrefix={false} />
+                              </p>
+                            </div>
+                          )}
                         </div>
                       );
                     })}
@@ -9460,47 +9974,241 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              /* Active testing screen */
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 min-h-0 text-left">
-                
-                {/* Left Panel: Active Case + Question (col-span-8) */}
-                <div className="lg:col-span-9 flex flex-col gap-4">
-                  {/* Top Bar showing Active Timer & Progress */}
-                  <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                    <div className="flex items-center gap-2 shrink-0">
-                      <div className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
-                        <Timer className="animate-spin-slow" size={16} />
+              /* Active CBT Testing Screen — Full-Width Unified Command Header + 2-Column Split Workspace */
+              <div className="flex-1 flex flex-col gap-4 min-h-0 text-left">
+                {/* Unified CBT Top Command & Telemetry Header */}
+                <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] text-white rounded-2xl border border-[#C9A84C]/35 p-3.5 sm:p-4 shadow-md relative overflow-hidden">
+                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-emerald-400" />
+                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                    {/* Left: Live Countdown Timer + Active Question Chapter Context */}
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border font-mono ${
+                        timeRemaining <= 120
+                          ? 'bg-rose-950/90 border-rose-500/70 text-rose-200 animate-pulse'
+                          : timeRemaining <= 300
+                          ? 'bg-amber-950/90 border-amber-500/60 text-amber-200'
+                          : 'bg-slate-950/85 border-slate-800 text-white'
+                      }`}>
+                        <Timer size={15} className={timeRemaining <= 120 ? 'text-rose-400' : 'text-[#C9A84C]'} />
+                        <span className="text-base sm:text-lg font-black tracking-tight">
+                          {formatTime(timeRemaining)}
+                        </span>
+                        <span className="text-[10px] uppercase font-sans font-extrabold text-slate-400">Left</span>
                       </div>
-                      <span className="text-sm sm:text-base font-black text-slate-800 dark:text-white tracking-tight font-mono">
-                        {formatTime(timeRemaining)}
-                      </span>
-                      <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider pl-1">Remaining</span>
+
+                      <div className="space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C]">
+                            {activeSubject === 'setA'
+                              ? `CH ${currentMockQ?.chapterId && currentMockQ.chapterId > 100 ? currentMockQ.chapterId - 100 : currentMockQ?.chapterId || 1}`
+                              : `PART ${currentMockQ?.chapterId || 1}`}
+                          </span>
+                          <span className="text-xs font-bold text-slate-200 truncate max-w-[260px] sm:max-w-md" title={currentMockQ?.chapterName}>
+                            {getPlainChapterName(currentMockQ?.chapterName) || 'SPOM Timed Mock Assessment'}
+                          </span>
+                        </div>
+                        <div className="hidden sm:flex items-center gap-2 text-[10px] font-mono text-slate-400">
+                          <span>⌨️ Keys: A–D / 1–4 Answer • ←/→ Navigate • F Flag Review • ✕ Strikeout</span>
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full sm:w-auto pb-1 sm:pb-0">
-                      {mockQuestions.map((_, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => setCurrentMockIndex(idx)}
-                          className={`w-8 h-8 shrink-0 rounded-lg text-xs font-extrabold transition-all border flex items-center justify-center cursor-pointer ${
-                            currentMockIndex === idx
-                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                              : mockAnswers[idx]
-                              ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300'
-                              : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100'
-                          }`}
-                        >
-                          {idx + 1}
-                        </button>
-                      ))}
+                    {/* Right: Live Status Counters + Layout Split Controls + Submit Assessment Button */}
+                    <div className="flex flex-wrap items-center gap-2.5 justify-between xl:justify-end">
+                      {/* Status Counters Pill */}
+                      <div className="flex items-center gap-2.5 bg-slate-950/85 border border-slate-800 px-3 py-1.5 rounded-xl text-[11px] font-mono">
+                        <span className="flex items-center gap-1 text-emerald-400 font-bold" title="Answered Questions">
+                          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                          <span>{answeredMockCount} Ans</span>
+                        </span>
+                        <span className="text-slate-700">|</span>
+                        <span className="flex items-center gap-1 text-amber-400 font-bold" title="Flagged for Review">
+                          <span>★ {flaggedMockCount} Flag</span>
+                        </span>
+                        <span className="text-slate-700">|</span>
+                        <span className="flex items-center gap-1 text-slate-300 font-bold" title="Unanswered Questions">
+                          <span className="w-2 h-2 rounded-full bg-slate-500" />
+                          <span>{unansweredMockCount} Left</span>
+                        </span>
+                      </div>
+
+                      {/* Desktop Split Ratio Toggle */}
+                      <div className="hidden lg:inline-flex items-center bg-slate-950/85 p-0.5 rounded-xl border border-slate-800 text-[10px] font-extrabold">
+                        {([
+                          { id: 'reader', label: '60/40 Case' },
+                          { id: 'balanced', label: '50/50 Split' },
+                          { id: 'console', label: '40/60 MCQ' }
+                        ] as const).map(mode => (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            onClick={() => setArenaSplitRatio(mode.id)}
+                            className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
+                              arenaSplitRatio === mode.id
+                                ? 'bg-[#C9A84C] text-slate-950 font-black'
+                                : 'text-slate-400 hover:text-white'
+                            }`}
+                            title={`Workspace Split: ${mode.label}`}
+                          >
+                            {mode.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Toggle Full Question Matrix Drawer */}
+                      <button
+                        type="button"
+                        onClick={() => setShowMockPaletteMatrix(prev => !prev)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                          showMockPaletteMatrix
+                            ? 'bg-[#C9A84C] text-slate-950 border-[#C9A84C]'
+                            : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700'
+                        }`}
+                      >
+                        <LayoutDashboard size={13} />
+                        <span>Palette ({answeredMockCount}/{mockQuestions.length})</span>
+                      </button>
+
+                      {/* Always-accessible Finish & Submit Assessment Button */}
+                      <button
+                        type="button"
+                        onClick={handleFinishMockExam}
+                        className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
+                        title="Submit all saved answers and view scorecard"
+                      >
+                        <CheckCircle2 size={13} />
+                        <span>Submit Exam</span>
+                      </button>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
-                    {/* Panel 1: Case Detail context */}
-                    <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-5 shadow-sm overflow-hidden flex flex-col h-[460px] sm:h-[520px]">
-                      <div className="border-b border-slate-100 dark:border-slate-800 pb-2.5 mb-3 flex justify-between items-center">
-                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-md">
+                  {/* Single Unified Horizontal Question Stepper Strip */}
+                  <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1">
+                      {mockQuestions.map((_, idx) => {
+                        const isCurrent = currentMockIndex === idx;
+                        const isAnswered = mockAnswers[idx] !== null && mockAnswers[idx] !== undefined;
+                        const isFlagged = !!flaggedQuestions[idx];
+
+                        let pillClass = 'bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500';
+                        if (isAnswered) {
+                          pillClass = 'bg-emerald-950/90 border-emerald-500/70 text-emerald-300';
+                        }
+                        if (isCurrent) {
+                          pillClass = 'bg-[#C9A84C] border-[#C9A84C] text-slate-950 font-black ring-2 ring-[#C9A84C]/35';
+                        }
+
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setCurrentMockIndex(idx)}
+                            className={`relative w-8 h-7 shrink-0 rounded-lg text-[11px] font-extrabold font-mono transition-all border flex items-center justify-center cursor-pointer ${pillClass}`}
+                            title={`Question ${idx + 1}${isAnswered ? ` (Answered: ${mockAnswers[idx]})` : ' (Unanswered)'}${isFlagged ? ' ★ Flagged' : ''}`}
+                          >
+                            <span>{idx + 1}</span>
+                            {isFlagged && (
+                              <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full text-[8px] flex items-center justify-center font-black shadow ${
+                                isCurrent ? 'bg-slate-950 text-[#C9A84C]' : 'bg-amber-400 text-slate-950'
+                              }`}>
+                                ★
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Quick Jump to Next Unanswered or Flagged */}
+                    <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+                      {unansweredMockCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextUnans = mockQuestions.findIndex((_, i) => i > currentMockIndex && !mockAnswers[i]);
+                            const fallbackUnans = mockQuestions.findIndex((_, i) => !mockAnswers[i]);
+                            const target = nextUnans !== -1 ? nextUnans : fallbackUnans;
+                            if (target !== -1) setCurrentMockIndex(target);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300 cursor-pointer whitespace-nowrap"
+                        >
+                          Next Unanswered →
+                        </button>
+                      )}
+                      {flaggedMockCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextFlag = mockQuestions.findIndex((_, i) => i > currentMockIndex && flaggedQuestions[i]);
+                            const fallbackFlag = mockQuestions.findIndex((_, i) => flaggedQuestions[i]);
+                            const target = nextFlag !== -1 ? nextFlag : fallbackFlag;
+                            if (target !== -1) setCurrentMockIndex(target);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-amber-950/70 hover:bg-amber-900/70 border border-amber-700/60 text-[10px] font-bold text-amber-300 cursor-pointer whitespace-nowrap"
+                        >
+                          ★ Next Flagged
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Collapsible Question Palette Matrix Drawer */}
+                  {showMockPaletteMatrix && (
+                    <div className="mt-3 pt-3 border-t border-white/10 bg-slate-950/90 rounded-xl p-3.5 space-y-3 animate-fadeIn">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span className="font-extrabold uppercase tracking-wider text-[#C9A84C] font-mono">
+                          CBT Question Navigation Matrix
+                        </span>
+                        <div className="flex flex-wrap items-center gap-3 text-[10px] text-slate-300">
+                          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-[#C9A84C] inline-block" /> Current</span>
+                          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-emerald-600 inline-block" /> Answered ({answeredMockCount})</span>
+                          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-amber-400 inline-block" /> ★ Flagged ({flaggedMockCount})</span>
+                          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-slate-700 inline-block" /> Pending ({unansweredMockCount})</span>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-15 gap-2">
+                        {mockQuestions.map((qItem, idx) => {
+                          const ans = mockAnswers[idx];
+                          const isFlagged = !!flaggedQuestions[idx];
+                          const isCurrent = currentMockIndex === idx;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => {
+                                setCurrentMockIndex(idx);
+                                setShowMockPaletteMatrix(false);
+                              }}
+                              className={`relative py-2 rounded-lg text-xs font-mono font-black border transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                                isCurrent
+                                  ? 'bg-[#C9A84C] text-slate-950 border-[#C9A84C]'
+                                  : ans
+                                  ? 'bg-emerald-950/90 text-emerald-300 border-emerald-600/70'
+                                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-600'
+                              }`}
+                            >
+                              <span>{idx + 1}</span>
+                              {ans && <span className="text-[9px] opacity-80">({ans})</span>}
+                              {isFlagged && (
+                                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 text-slate-950 text-[8px] flex items-center justify-center font-black">
+                                  ★
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Full-Width 2-Column CBT Split Workspace */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0">
+                  {/* Column 1: Reference Case Scenario Reader */}
+                  <div className={`${mockLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[380px] max-h-[580px] lg:max-h-none lg:h-[620px]`}>
+                    <div className="border-b border-slate-100 dark:border-slate-800 pb-3 mb-3.5 flex flex-wrap justify-between items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-[#C9A84C] bg-indigo-50 dark:bg-[#C9A84C]/15 border border-indigo-200/60 dark:border-[#C9A84C]/35 px-2.5 py-1 rounded-md">
                           Reference Case Scenario
                         </span>
                         {flaggedQuestions[currentMockIndex] && (
@@ -9509,168 +10217,197 @@ export default function App() {
                           </span>
                         )}
                       </div>
-                      <div className="overflow-y-auto text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 whitespace-pre-line pr-1.5 leading-relaxed scrollbar-thin">
-                        <h4 className="font-extrabold text-sm text-slate-900 dark:text-white mb-2">
-                          {mockQuestions[currentMockIndex]?.caseTitle}
-                        </h4>
-                        {mockQuestions[currentMockIndex]?.caseText}
+
+                      {/* Reader Font Size Scaler (A- / A / A+) */}
+                      <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[10px] font-black">
+                        {(['xs', 'sm', 'base'] as const).map((sz, sIdx) => (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => setMockReaderFontSize(sz)}
+                            className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
+                              mockReaderFontSize === sz
+                                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-[#C9A84C] shadow-2xs'
+                                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                            }`}
+                            title={`Reader Text Size: ${sz.toUpperCase()}`}
+                          >
+                            {sIdx === 0 ? 'A-' : sIdx === 1 ? 'A' : 'A+'}
+                          </button>
+                        ))}
                       </div>
                     </div>
 
-                    {/* Panel 2: Active question & answering choices */}
-                    <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-5 shadow-sm flex flex-col h-[460px] sm:h-[520px] justify-between">
-                      <div className="space-y-4 overflow-y-auto pr-1">
-                        <div className="flex items-center justify-between">
-                          <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs px-2.5 py-1 rounded-md font-extrabold font-mono">
-                            Question {currentMockIndex + 1} of {mockQuestions.length}
+                    <h3 className="font-black text-base sm:text-lg text-slate-900 dark:text-white mb-3 leading-snug">
+                      {currentMockQ?.caseTitle}
+                    </h3>
+
+                    <div className={`flex-1 overflow-y-auto text-slate-700 dark:text-slate-200 ${mockReaderFontClass} pr-2 scrollbar-thin space-y-3`}>
+                      {(currentMockQ?.caseText || '')
+                        .split(/\n\s*\n/)
+                        .filter(para => para.trim().length > 0)
+                        .map((para, pIdx) => (
+                          <div
+                            key={pIdx}
+                            className="pl-3 border-l-2 border-slate-200/80 dark:border-slate-800 hover:border-[#C9A84C] transition-colors whitespace-pre-line"
+                          >
+                            <HighlightedText text={para.trim()} boldPrefix={false} />
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+
+                  {/* Column 2: Active Question & Answering Console */}
+                  <div className={`${mockRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[420px] lg:h-[620px] justify-between`}>
+                    <div className="space-y-4 overflow-y-auto pr-1 scrollbar-thin">
+                      <div className="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs px-2.5 py-1 rounded-lg font-black font-mono">
+                            MCQ {currentMockIndex + 1} / {mockQuestions.length}
                           </span>
+                          <span className="text-[10px] font-mono font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/50 px-2 py-0.5 rounded-md">
+                            2 Marks • No Neg.
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
                           {mockAnswers[currentMockIndex] && (
-                            <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                              <CheckCircle2 size={13} /> Option {mockAnswers[currentMockIndex]} Selected
-                            </span>
+                            <>
+                              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                                <CheckCircle2 size={13} /> Option {mockAnswers[currentMockIndex]}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setMockAnswers(prev => ({
+                                    ...prev,
+                                    [currentMockIndex]: null
+                                  }))
+                                }
+                                className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                                title="Clear selected option"
+                              >
+                                Clear
+                              </button>
+                            </>
                           )}
                         </div>
-                        
-                        <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
-                          {mockQuestions[currentMockIndex]?.questionText}
-                        </p>
+                      </div>
 
-                        <div className="space-y-2.5 pt-1">
-                          {mockQuestions[currentMockIndex] ? (
-                            (Object.keys(mockQuestions[currentMockIndex].options) as Array<'A' | 'B' | 'C' | 'D'>).map(opt => {
-                              const isSelected = mockAnswers[currentMockIndex] === opt;
-                              return (
+                      <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                        {currentMockQ?.questionText}
+                      </p>
+
+                      {/* Options with Distractor Elimination Strikeout */}
+                      <div className="space-y-2.5 pt-1">
+                        {currentMockQ ? (
+                          (Object.keys(currentMockQ.options) as Array<'A' | 'B' | 'C' | 'D'>).map(opt => {
+                            const qKey = `mock-${currentMockIndex}-${currentMockQ.id}`;
+                            const isEliminated = !!eliminatedOptions[qKey]?.[opt];
+                            const isSelected = mockAnswers[currentMockIndex] === opt;
+                            return (
+                              <div key={opt} className="relative group flex items-stretch gap-1.5">
                                 <button
-                                  key={opt}
+                                  type="button"
                                   onClick={() => {
                                     setMockAnswers(prev => ({
                                       ...prev,
                                       [currentMockIndex]: opt
                                     }));
                                   }}
-                                  className={`w-full text-left p-3.5 rounded-xl border text-xs sm:text-[13px] flex items-start gap-3 transition-all cursor-pointer ${
+                                  className={`flex-1 text-left p-3.5 rounded-xl border text-xs sm:text-sm flex items-start gap-3 transition-all cursor-pointer ${
                                     isSelected
-                                      ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-50/90 dark:bg-indigo-950/50 text-indigo-950 dark:text-indigo-200 font-bold ring-2 ring-indigo-500/15'
-                                      : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/50 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200'
+                                      ? 'border-indigo-600 dark:border-[#C9A84C] bg-indigo-50/90 dark:bg-[#C9A84C]/15 text-indigo-950 dark:text-white font-bold ring-2 ring-indigo-500/15 dark:ring-[#C9A84C]/25'
+                                      : isEliminated
+                                      ? 'border-slate-200/60 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/30 text-slate-400 dark:text-slate-500 opacity-55'
+                                      : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/60 hover:border-blue-400 dark:hover:border-blue-500/70 hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-800 dark:text-slate-200'
                                   }`}
                                 >
                                   <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${
                                     isSelected
-                                      ? 'bg-indigo-600 text-white shadow-xs'
+                                      ? 'bg-indigo-600 dark:bg-[#C9A84C] text-white dark:text-slate-950 shadow-xs'
                                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                                   }`}>
                                     {opt}
                                   </span>
-                                  <span className="flex-1 pt-0.5 leading-relaxed">{mockQuestions[currentMockIndex].options[opt]}</span>
+                                  <span className={`flex-1 pt-0.5 leading-relaxed ${isEliminated && !isSelected ? 'line-through' : ''}`}>
+                                    {currentMockQ.options[opt]}
+                                  </span>
                                 </button>
-                              );
-                            })
-                          ) : null}
-                        </div>
+                                <button
+                                  type="button"
+                                  onClick={(e) => toggleEliminateOption(qKey, opt, e)}
+                                  className={`px-2 rounded-xl border text-[10px] font-mono font-bold transition-all cursor-pointer shrink-0 flex items-center justify-center ${
+                                    isEliminated
+                                      ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                                      : 'bg-slate-50 dark:bg-slate-900 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 border-slate-200 dark:border-slate-800'
+                                  }`}
+                                  title={isEliminated ? `Restore Option ${opt}` : `Strike out Option ${opt} as distractor`}
+                                >
+                                  {isEliminated ? 'Undo' : '✕'}
+                                </button>
+                              </div>
+                            );
+                          })
+                        ) : null}
                       </div>
+                    </div>
 
-                      {/* Navigation Panel */}
-                      <div className="pt-4 border-b-0 border-t border-slate-100 flex justify-between gap-2">
+                    {/* CBT Navigation Footer */}
+                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 mt-4">
+                      <button
+                        type="button"
+                        disabled={currentMockIndex === 0}
+                        onClick={() => setCurrentMockIndex(prev => prev - 1)}
+                        className="px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1 transition-all disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <ChevronLeft size={14} /> Previous
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFlaggedQuestions(prev => ({
+                            ...prev,
+                            [currentMockIndex]: !prev[currentMockIndex]
+                          }));
+                        }}
+                        className={`px-4 py-2.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+                          flaggedQuestions[currentMockIndex]
+                            ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700'
+                            : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        }`}
+                        title="Keyboard shortcut: F"
+                      >
+                        ★ {flaggedQuestions[currentMockIndex] ? 'Flagged for Review' : 'Flag for Review'}
+                      </button>
+
+                      {currentMockIndex < mockQuestions.length - 1 ? (
                         <button
-                          disabled={currentMockIndex === 0}
-                          onClick={() => setCurrentMockIndex(prev => prev - 1)}
-                          className="px-3.5 py-2.5 border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-500 flex items-center gap-1 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                          type="button"
+                          onClick={() => setCurrentMockIndex(prev => prev + 1)}
+                          className="px-5 py-2.5 bg-[#021027] dark:bg-[#C9A84C] hover:bg-slate-800 dark:hover:bg-[#d8b75c] text-white dark:text-slate-950 rounded-xl text-xs font-black flex items-center gap-1 transition-all cursor-pointer shadow-xs"
                         >
-                          <ChevronLeft size={14} /> Back
+                          <span>Save &amp; Next</span>
+                          <ChevronRight size={14} />
                         </button>
-
+                      ) : (
                         <button
-                          onClick={() => {
-                            setFlaggedQuestions(prev => ({
-                              ...prev,
-                              [currentMockIndex]: !prev[currentMockIndex]
-                            }));
-                          }}
-                          className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${flaggedQuestions[currentMockIndex] ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white hover:bg-slate-50 text-slate-500 border-slate-200'}`}
+                          type="button"
+                          onClick={handleFinishMockExam}
+                          className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
                         >
-                          ★ {flaggedQuestions[currentMockIndex] ? 'Flagged' : 'Flag for Review'}
+                          <Save size={14} /> Finish &amp; Submit
                         </button>
-
-                        {currentMockIndex < mockQuestions.length - 1 ? (
-                          <button
-                            onClick={() => setCurrentMockIndex(prev => prev + 1)}
-                            className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1 transition-all"
-                          >
-                            Next <ChevronRight size={14} />
-                          </button>
-                        ) : (
-                          <button
-                            onClick={handleFinishMockExam}
-                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black shadow-md flex items-center gap-1.5 transition-all animate-bounce"
-                          >
-                            <Save size={14} /> Complete Assessment
-                          </button>
-                        )}
-                      </div>
+                      )}
                     </div>
-                  </div>
-                </div>
-
-                {/* Right Panel: Exam status dashboard (col-span-4) */}
-                <div className="lg:col-span-3 space-y-4">
-                  <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm text-center space-y-4">
-                    <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-400 border-b border-slate-100 pb-2">
-                      Testing Dashboard
-                    </h3>
-
-                    {/* Completion rate bar */}
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-[11px] font-bold text-slate-500">
-                        <span>Answering Rate</span>
-                        <span>
-                          {Object.values(mockAnswers).filter(a => a !== null).length} / {mockQuestions.length} answered
-                        </span>
-                      </div>
-                      <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                        <div
-                          className="bg-indigo-600 h-full transition-all duration-300"
-                          style={{ width: `${(Object.values(mockAnswers).filter(a => a !== null).length / mockQuestions.length) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Question quick-hop grid */}
-                    <div className="space-y-2">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block text-left">
-                        Jump to question:
-                      </span>
-                      <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-                        {mockQuestions.map((_, idx) => {
-                          const answer = mockAnswers[idx];
-                          const isFlagged = flaggedQuestions[idx];
-                          let colorClass = "bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200";
-                          if (answer) colorClass = "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-300";
-                          if (isFlagged) colorClass = "bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-300";
-                          if (currentMockIndex === idx) colorClass = "bg-indigo-600 text-white border-indigo-600 scale-110 shadow-md";
-
-                          return (
-                            <button
-                              key={idx}
-                              onClick={() => setCurrentMockIndex(idx)}
-                              className={`py-2 rounded-lg text-xs font-black transition-all border flex items-center justify-center ${colorClass}`}
-                            >
-                              {idx + 1}
-                              {isFlagged && <span className="absolute top-0.5 right-0.5 text-[5px] text-amber-600">★</span>}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <p className="text-[10px] text-slate-400 italic leading-snug">
-                      Your work can be completed anytime before the countdown concludes. Leaving early submits all saved answers automatically.
-                    </p>
                   </div>
                 </div>
               </div>
             )}
           </div>
-        )}
+          );
+        })()}
 
         {/* TAB 4: INTERACTIVE CALCULATIONS SANDBOX */}
         {activeTab === 'sandbox' && (
