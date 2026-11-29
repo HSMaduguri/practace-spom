@@ -5177,8 +5177,7 @@ export default function App() {
                   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
                   { id: 'revision', label: 'Revision Deck', icon: BookOpen },
                   { id: 'practice', label: 'Practice Cases', icon: ClipboardList },
-                  { id: 'mock', label: 'SPOM Mock', icon: Timer },
-                  { id: 'sandbox', label: 'Simulators', icon: Calculator }
+                  { id: 'mock', label: 'SPOM Mock', icon: Timer }
                 ].map((navItem) => {
                   const isActive = activeTab === navItem.id;
                   const NavIcon = navItem.icon;
@@ -5207,16 +5206,6 @@ export default function App() {
 
               {/* Desktop Community & Feedback Pills (xl+) */}
               <div className="hidden xl:flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setActiveLegalDoc('sitemap')}
-                  aria-label="Open Interactive Platform Site Map"
-                  className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 bg-slate-800 hover:bg-[#C9A84C]/20 text-slate-200 hover:text-[#C9A84C] rounded-full transition-all border border-slate-700 hover:border-[#C9A84C]/60 text-xs font-bold whitespace-nowrap cursor-pointer shrink-0 select-none"
-                  title="Open Interactive Site Map & URL Directory"
-                >
-                  <FileText size={12} className="text-[#C9A84C] shrink-0" />
-                  <span>Site Map</span>
-                </button>
                 <a
                   href="https://forms.gle/PzWDLK1F3PsobrFL6"
                   target="_blank"
@@ -5350,17 +5339,6 @@ export default function App() {
                     <button
                       onClick={() => {
                         setShowProfileMenu(false);
-                        setActiveLegalDoc('sitemap');
-                      }}
-                      className="w-full py-2 px-3 rounded-lg bg-slate-100 dark:bg-[#171f3a] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      <FileText size={12} className="text-[#C9A84C]" />
-                      <span>Interactive Site Map</span>
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setShowProfileMenu(false);
                         setPasswordInput('');
                         setConfirmPasswordInput('');
                         setAuthError(null);
@@ -5444,8 +5422,7 @@ export default function App() {
               { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
               { id: 'revision', label: 'Revision Deck', icon: BookOpen },
               { id: 'practice', label: 'Practice Cases', icon: ClipboardList },
-              { id: 'mock', label: 'SPOM Mock', icon: Timer },
-              { id: 'sandbox', label: 'Simulators', icon: Calculator }
+              { id: 'mock', label: 'SPOM Mock', icon: Timer }
             ].map((navItem) => {
               const isActive = activeTab === navItem.id;
               const NavIcon = navItem.icon;
@@ -5470,35 +5447,11 @@ export default function App() {
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={() => {
-                setShowMobileMenu(false);
-                setActiveLegalDoc('sitemap');
-              }}
-              className="px-3 py-1.5 rounded-lg text-xs tracking-wide whitespace-nowrap transition-all cursor-pointer font-sans select-none shrink-0 flex items-center gap-1.5 bg-slate-900/80 text-[#C9A84C] hover:bg-slate-800 font-bold border border-[#C9A84C]/35"
-            >
-              <FileText size={12} className="text-[#C9A84C] shrink-0" />
-              <span>Site Map</span>
-            </button>
           </nav>
 
           {/* Expandable Mobile Drawer for Community, Feedback & Quick Links */}
           {showMobileMenu && (
-            <div className="lg:hidden pt-2.5 pb-1 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 animate-fadeIn">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowMobileMenu(false);
-                    setActiveLegalDoc('sitemap');
-                  }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-full border border-slate-700 text-xs font-bold cursor-pointer"
-                >
-                  <FileText size={12} className="text-[#C9A84C]" />
-                  <span>Site Map</span>
-                </button>
-              </div>
+            <div className="lg:hidden pt-2.5 pb-1 border-t border-slate-800 flex flex-wrap items-center justify-end gap-2 animate-fadeIn">
               <div className="flex items-center gap-2">
                 <a
                   href="https://forms.gle/PzWDLK1F3PsobrFL6"
@@ -5604,15 +5557,6 @@ export default function App() {
             >
               <StickyNote size={12} className="text-[#C9A84C]" />
               <span>{showGlobalNotepad ? 'Hide Notepad' : 'Study Notepad'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveLegalDoc('sitemap')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#021027] text-[#C9A84C] border border-[#C9A84C]/40 hover:bg-slate-900 transition-colors cursor-pointer"
-              title="Open Interactive Site Map & URL Directory"
-            >
-              <FileText size={12} />
-              <span>Site Map</span>
             </button>
           </div>
         </div>
