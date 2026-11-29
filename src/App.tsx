@@ -532,10 +532,10 @@ export default function App() {
   const [selectedGeneralOption, setSelectedGeneralOption] = useState<'A' | 'B' | 'C' | 'D' | null>(null);
   const [hasSubmittedGeneral, setHasSubmittedGeneral] = useState<boolean>(false);
 
-  // Pro MCQ Practice Arena States (Eliminated Options Strikethrough, Reader Font Scale, Difficulty Filter, Case Search & Focus Mode)
+  // Pro MCQ Practice Arena States (Eliminated Options Strikethrough, Reader Font Scale, Difficulty Filter, Visual Companion View)
   const [eliminatedOptions, setEliminatedOptions] = useState<Record<string, Partial<Record<'A' | 'B' | 'C' | 'D', boolean>>>>({});
   const [arenaReaderFontSize, setArenaReaderFontSize] = useState<'xs' | 'sm' | 'base'>('sm');
-  const [arenaCaseSearch, setArenaCaseSearch] = useState<string>('');
+  const [arenaLeftView, setArenaLeftView] = useState<'primary' | 'visualizer'>('primary');
   const [arenaGeneralDifficulty, setArenaGeneralDifficulty] = useState<'ALL' | 'Easy' | 'Moderate' | 'Tough'>('ALL');
   const [arenaStatusFilter, setArenaStatusFilter] = useState<'ALL' | 'PENDING' | 'SOLVED' | 'INCORRECT'>('ALL');
 
@@ -6239,15 +6239,6 @@ export default function App() {
         {/* TAB 2: PRO MCQ PRACTICE ARENA (CASES, STANDALONE MCQS & SAVED VAULT) */}
         {activeTab === 'practice' && (() => {
           const activeChapCases = currentCaseScenarios.filter(cs => cs.chapterId === selectedChapterId);
-          const filteredChapCases = activeChapCases.filter(cs => {
-            if (!arenaCaseSearch.trim()) return true;
-            const q = arenaCaseSearch.toLowerCase();
-            return (
-              cs.title.toLowerCase().includes(q) ||
-              cs.scenarioText.toLowerCase().includes(q) ||
-              cs.questions.some(mq => mq.questionText.toLowerCase().includes(q))
-            );
-          });
           const chapTotalCaseQs = activeChapCases.reduce((sum, cs) => sum + cs.questions.length, 0);
           const chapSolvedCaseQs = activeChapCases.reduce(
             (sum, cs) => sum + cs.questions.filter(q => practiceProgress[`${cs.id}-${q.id}`]?.answered).length,
@@ -6264,6 +6255,7 @@ export default function App() {
           const chapArenaCorrectQs = chapCorrectCaseQs + chapCorrectGenQs;
           const chapArenaAccuracy = chapArenaSolvedQs > 0 ? Math.round((chapArenaCorrectQs / chapArenaSolvedQs) * 100) : 0;
           const chapArenaCompletion = chapArenaTotalQs > 0 ? Math.round((chapArenaSolvedQs / chapArenaTotalQs) * 100) : 0;
+          const activeCaseChapIdx = activeChapCases.findIndex(cs => cs.id === selectedCase?.id);
 
           const readerFontClass =
             arenaReaderFontSize === 'xs'
@@ -6273,7 +6265,7 @@ export default function App() {
               : 'text-sm leading-relaxed';
 
           return (
-          <div className="flex-1 flex flex-col space-y-5 min-h-0 animate-tabEnter">
+          <div className="flex-1 flex flex-col space-y-4 min-h-0 animate-tabEnter">
             {/* PRO MCQ PRACTICE ARENA EXECUTIVE COMMAND HEADER */}
             <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] text-white rounded-2xl border border-[#C9A84C]/35 p-4 sm:p-5 shadow-md relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500" />
@@ -6296,19 +6288,37 @@ export default function App() {
                   </h2>
                 </div>
 
-                {/* Live Chapter Telemetry & Mode Switcher */}
+                {/* Live Chapter Visual Telemetry & Mode Switcher */}
                 <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                  <div className="flex items-center gap-3 bg-slate-950/80 border border-slate-800 px-3.5 py-2 rounded-xl text-xs">
-                    <div>
-                      <span className="text-[9px] uppercase font-bold text-slate-400 block">Chapter Solved</span>
-                      <span className="font-mono font-black text-white">{chapArenaSolvedQs}/{chapArenaTotalQs} <span className="text-[#C9A84C]">({chapArenaCompletion}%)</span></span>
+                  <div className="flex items-center gap-3.5 bg-slate-950/80 border border-slate-800 px-3.5 py-2 rounded-xl text-xs">
+                    <div className="min-w-[115px]">
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="text-[9px] uppercase font-bold text-slate-400">Chapter Solved</span>
+                        <span className="font-mono font-black text-[11px] text-white">
+                          {chapArenaSolvedQs}/{chapArenaTotalQs} <span className="text-[#C9A84C]">({chapArenaCompletion}%)</span>
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-[#C9A84C] to-amber-300 rounded-full transition-all duration-500"
+                          style={{ width: `${Math.min(100, chapArenaCompletion)}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-6 w-[1px] bg-slate-800" />
-                    <div>
-                      <span className="text-[9px] uppercase font-bold text-slate-400 block">Accuracy</span>
-                      <span className={`font-mono font-black ${chapArenaAccuracy >= 50 ? 'text-emerald-400' : chapArenaSolvedQs > 0 ? 'text-amber-400' : 'text-slate-300'}`}>
-                        {chapArenaAccuracy}%
-                      </span>
+                    <div className="h-7 w-[1px] bg-slate-800" />
+                    <div className="min-w-[78px]">
+                      <div className="flex items-center justify-between gap-1.5 mb-1">
+                        <span className="text-[9px] uppercase font-bold text-slate-400">Accuracy</span>
+                        <span className={`font-mono font-black text-[11px] ${chapArenaAccuracy >= 50 ? 'text-emerald-400' : chapArenaSolvedQs > 0 ? 'text-amber-400' : 'text-slate-300'}`}>
+                          {chapArenaAccuracy}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${chapArenaAccuracy >= 50 ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                          style={{ width: `${Math.min(100, chapArenaAccuracy)}%` }}
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -6352,14 +6362,17 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex-1 flex flex-col gap-5 min-h-0">
-            {/* COMPACT ARENA SELECTOR TOOLBAR — dropdowns replace the old always-open sidebar lists so the MCQ / case gets the full page width */}
+            <div className="flex-1 flex flex-col gap-4 min-h-0">
+            {/* COMPACT ARENA SELECTOR TOOLBAR — clean dropdowns keep 100% of the horizontal screen for the Case & MCQ Arena */}
             <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-3 sm:p-4 shadow-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-3">
                 {practiceSubTab !== 'saved' && (
-                  <label className="xl:col-span-4 flex flex-col gap-1 min-w-0">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1">
-                      <ClipboardList size={11} className="text-[#C9A84C]" /> Chapter
+                  <label className={`${practiceSubTab === 'cases' ? 'xl:col-span-6' : 'xl:col-span-4'} flex flex-col gap-1 min-w-0`}>
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center justify-between gap-1">
+                      <span className="flex items-center gap-1">
+                        <ClipboardList size={11} className="text-[#C9A84C]" /> Chapter Syllabus Unit
+                      </span>
+                      <span className="font-mono text-[10px] text-slate-400">{chapArenaSolvedQs}/{chapArenaTotalQs} Solved</span>
                     </span>
                     <select
                       value={selectedChapterId}
@@ -6369,7 +6382,6 @@ export default function App() {
                         setCurrentGeneralIndex(0);
                         setSelectedGeneralOption(null);
                         setHasSubmittedGeneral(false);
-                        setArenaCaseSearch('');
                         const firstCase = currentCaseScenarios.find(cs => cs.chapterId === chapId);
                         if (firstCase) {
                           setSelectedCaseId(firstCase.id);
@@ -6400,61 +6412,65 @@ export default function App() {
                 )}
 
                 {practiceSubTab === 'cases' && (
-                  <>
-                    <label className="xl:col-span-5 flex flex-col gap-1 min-w-0">
+                  <div className="xl:col-span-6 flex flex-col gap-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1">
-                        <FileText size={11} className="text-blue-500" /> Case Scenario ({filteredChapCases.length}{arenaCaseSearch.trim() ? ` of ${activeChapCases.length}` : ''})
+                        <FileText size={11} className="text-[#C9A84C]" /> Case Scenario ({activeCaseChapIdx >= 0 ? activeCaseChapIdx + 1 : 1} of {activeChapCases.length})
                       </span>
-                      <select
-                        value={filteredChapCases.some(cs => cs.id === selectedCaseId) ? selectedCaseId : ''}
-                        onChange={(e) => {
-                          if (!e.target.value) return;
-                          setSelectedCaseId(e.target.value);
-                          setCurrentQuestionIndex(0);
-                          setSelectedOption(null);
-                          setHasSubmittedPractice(false);
-                          setShowExplanation(false);
-                        }}
-                        className="w-full text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/60 cursor-pointer truncate"
-                      >
-                        {!filteredChapCases.some(cs => cs.id === selectedCaseId) && (
-                          <option value="">Select a case scenario…</option>
-                        )}
-                        {filteredChapCases.map((cs, csIdx) => {
-                          const csSolvedCount = cs.questions.filter(q => practiceProgress[`${cs.id}-${q.id}`]?.answered).length;
+                      {/* Visual Case Progress Stepper Dots */}
+                      <div className="flex items-center gap-1">
+                        {activeChapCases.map((cs, csIdx) => {
+                          const csSolved = cs.questions.filter(q => practiceProgress[`${cs.id}-${q.id}`]?.answered).length;
+                          const isAllDone = cs.questions.length > 0 && csSolved === cs.questions.length;
+                          const isActive = cs.id === selectedCaseId;
                           return (
-                            <option key={cs.id} value={cs.id}>
-                              {`Case ${csIdx + 1}: ${cs.title}  [${csSolvedCount}/${cs.questions.length} Qs]`}
-                            </option>
+                            <button
+                              key={cs.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedCaseId(cs.id);
+                                setCurrentQuestionIndex(0);
+                                setSelectedOption(null);
+                                setHasSubmittedPractice(false);
+                                setShowExplanation(false);
+                              }}
+                              className={`h-2 rounded-full transition-all cursor-pointer ${
+                                isActive
+                                  ? 'w-5 bg-[#C9A84C]'
+                                  : isAllDone
+                                  ? 'w-2 bg-emerald-500'
+                                  : csSolved > 0
+                                  ? 'w-2 bg-amber-400'
+                                  : 'w-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-400'
+                              }`}
+                              title={`Case ${csIdx + 1}: ${cs.title} (${csSolved}/${cs.questions.length} solved)`}
+                            />
                           );
                         })}
-                      </select>
-                    </label>
-                    <label className="xl:col-span-3 flex flex-col gap-1 min-w-0">
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1">
-                        <Search size={11} /> Find Case
-                      </span>
-                      <div className="relative">
-                        <input
-                          type="text"
-                          value={arenaCaseSearch}
-                          onChange={(e) => setArenaCaseSearch(e.target.value)}
-                          placeholder="Keyword filter…"
-                          className="w-full pl-3 pr-8 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/60"
-                        />
-                        {arenaCaseSearch && (
-                          <button
-                            type="button"
-                            onClick={() => setArenaCaseSearch('')}
-                            className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
-                            aria-label="Clear case filter"
-                          >
-                            <X size={13} />
-                          </button>
-                        )}
                       </div>
-                    </label>
-                  </>
+                    </div>
+                    <select
+                      value={activeChapCases.some(cs => cs.id === selectedCaseId) ? selectedCaseId : (activeChapCases[0]?.id || '')}
+                      onChange={(e) => {
+                        if (!e.target.value) return;
+                        setSelectedCaseId(e.target.value);
+                        setCurrentQuestionIndex(0);
+                        setSelectedOption(null);
+                        setHasSubmittedPractice(false);
+                        setShowExplanation(false);
+                      }}
+                      className="w-full text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/60 cursor-pointer truncate"
+                    >
+                      {activeChapCases.map((cs, csIdx) => {
+                        const csSolvedCount = cs.questions.filter(q => practiceProgress[`${cs.id}-${q.id}`]?.answered).length;
+                        return (
+                          <option key={cs.id} value={cs.id}>
+                            {`Case ${csIdx + 1}: ${cs.title}  [${csSolvedCount}/${cs.questions.length} Qs]`}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
                 )}
 
                 {practiceSubTab === 'general' && (
@@ -6864,62 +6880,85 @@ export default function App() {
               ) : practiceSubTab === 'cases' ? (
                 selectedCase ? (
                 <>
-                  {/* Column 1: Case Detail Reading & Embedded Case Scratchpad */}
+                  {/* Column 1: Case Scenario Narrative & Interactive Chapter Visual Blueprint */}
                   <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[380px] max-h-[580px] md:max-h-none md:h-[680px]">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-3.5 gap-2.5">
                       <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded border border-indigo-200/60 dark:border-indigo-800/50">
-                            ICAI Integrated Case Scenario
+                        <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                          <span>
+                            Case {activeCaseChapIdx >= 0 ? activeCaseChapIdx + 1 : 1} of {activeChapCases.length}
                           </span>
-                          <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/50">
-                            {selectedCase.questions.length} MCQs • {selectedCase.questions.length * 2} Marks
+                          <span className="text-slate-300 dark:text-slate-700">•</span>
+                          <span>
+                            {selectedCase.questions.length} MCQs ({selectedCase.questions.length * 2} Marks)
+                          </span>
+                          <span className="text-slate-300 dark:text-slate-700">•</span>
+                          <span className="text-emerald-700 dark:text-emerald-400">
+                            {selectedCase.questions.filter(q => practiceProgress[`${selectedCase.id}-${q.id}`]?.answered).length}/{selectedCase.questions.length} Solved
                           </span>
                         </div>
-                        <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1.5 break-words whitespace-normal leading-snug" title={selectedCase.title}>
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1 break-words whitespace-normal leading-snug" title={selectedCase.title}>
                           {selectedCase.title}
                         </h2>
                       </div>
                       
-                      {/* Reader Controls: Font Size Scaler, Case Notes Toggle, Global Notepad & PDF Export */}
+                      {/* Reader Controls: Visual Blueprint Switcher, Font Size Scaler & PDF Export */}
                       <div className="flex flex-wrap items-center gap-1.5 flex-shrink-0">
-                        {/* Font Scale Pill */}
-                        <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[10px] font-black">
-                          {(['xs', 'sm', 'base'] as const).map((sz, sIdx) => (
-                            <button
-                              key={sz}
-                              type="button"
-                              onClick={() => setArenaReaderFontSize(sz)}
-                              className={`px-1.5 py-1 rounded-md transition-colors cursor-pointer ${
-                                arenaReaderFontSize === sz
-                                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-[#C9A84C] shadow-2xs'
-                                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                              }`}
-                              title={`Reader Text Size: ${sz.toUpperCase()}`}
-                            >
-                              {sIdx === 0 ? 'A-' : sIdx === 1 ? 'A' : 'A+'}
-                            </button>
-                          ))}
+                        {/* Segmented Switcher: Case Facts vs Interactive Chapter Visual Blueprint */}
+                        <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[10px] font-extrabold">
+                          <button
+                            type="button"
+                            onClick={() => setArenaLeftView('primary')}
+                            className={`px-2 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                              arenaLeftView === 'primary'
+                                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-[#C9A84C] shadow-2xs'
+                                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                            }`}
+                            title="View Case Scenario Facts"
+                          >
+                            <FileText size={11} />
+                            <span>Case Facts</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setArenaLeftView('visualizer')}
+                            className={`px-2 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                              arenaLeftView === 'visualizer'
+                                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-[#C9A84C] shadow-2xs'
+                                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                            }`}
+                            title="Open Interactive Chapter Visual Blueprint & Statutory Thresholds"
+                          >
+                            <BarChart2 size={11} />
+                            <span>Visual Blueprint</span>
+                          </button>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => setShowNotesPane(prev => !prev)}
-                          className={`p-1.5 px-2.5 rounded-xl border flex items-center gap-1 text-xs font-bold transition-all cursor-pointer ${
-                            showNotesPane
-                              ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300'
-                              : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-                          }`}
-                          title="Toggle Case Working Notes Drawer"
-                        >
-                          <StickyNote size={13} />
-                          <span className="hidden xl:inline">Case Note</span>
-                        </button>
+                        {/* Font Scale Pill */}
+                        {arenaLeftView === 'primary' && (
+                          <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[10px] font-black">
+                            {(['xs', 'sm', 'base'] as const).map((sz, sIdx) => (
+                              <button
+                                key={sz}
+                                type="button"
+                                onClick={() => setArenaReaderFontSize(sz)}
+                                className={`px-1.5 py-1 rounded-md transition-colors cursor-pointer ${
+                                  arenaReaderFontSize === sz
+                                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-[#C9A84C] shadow-2xs'
+                                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                                }`}
+                                title={`Reader Text Size: ${sz.toUpperCase()}`}
+                              >
+                                {sIdx === 0 ? 'A-' : sIdx === 1 ? 'A' : 'A+'}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                         
                         <button
                           onClick={() => exportCaseToPDF(selectedCase)}
                           className="p-1.5 px-2.5 rounded-xl bg-[#021027] dark:bg-[#C9A84C] hover:bg-slate-800 dark:hover:bg-[#d8b75c] text-white dark:text-slate-950 flex items-center gap-1 text-xs font-black transition-all shadow-xs cursor-pointer"
-                          title="Export Case Scenario & Working Notes as A4 PDF"
+                          title="Export Case Scenario as A4 PDF"
                         >
                           <Download size={13} />
                           <span className="hidden sm:inline">PDF</span>
@@ -6927,40 +6966,35 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Scenario Text */}
-                    <div className={`flex-1 overflow-y-auto text-slate-700 dark:text-slate-200 ${readerFontClass} whitespace-pre-line pr-2 scrollbar-thin`}>
-                      <HighlightedText text={selectedCase.scenarioText} boldPrefix={false} />
-                    </div>
-
-                    {/* Collapsible Per-Case Working Notes & Statutory Scratchpad */}
-                    {showNotesPane && (
-                      <div className="mt-3 pt-2.5 border-t border-amber-200/70 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/15 rounded-xl p-2.5 space-y-1.5">
-                        <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                          <span className="flex items-center gap-1">
-                            <StickyNote size={11} className="text-amber-600" />
-                            <span>Case Working Notes &amp; Key Dates/Numbers (Included in PDF Export)</span>
-                          </span>
-                          {caseNotes[selectedCase.id]?.text && (
-                            <span className="font-mono text-[9px] text-emerald-600 dark:text-emerald-400">Auto-Saved</span>
-                          )}
-                        </div>
-                        <textarea
-                          rows={2}
-                          value={caseNotes[selectedCase.id]?.text || ''}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setCaseNotes(prev => ({
-                              ...prev,
-                              [selectedCase.id]: {
-                                text: val,
-                                color: 'amber',
-                                lastUpdated: new Date().toLocaleTimeString()
-                              }
-                            }));
-                          }}
-                          placeholder="Jot down key case facts, section triggers, or working calculations for this scenario..."
-                          className="w-full text-xs bg-white/90 dark:bg-slate-900/80 border border-amber-200 dark:border-amber-900/50 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-amber-500 resize-none font-mono"
-                        />
+                    {/* Scenario Narrative OR Interactive Chapter Visual Blueprint */}
+                    {arenaLeftView === 'primary' ? (
+                      <div className={`flex-1 overflow-y-auto text-slate-700 dark:text-slate-200 ${readerFontClass} pr-2 scrollbar-thin space-y-3`}>
+                        {selectedCase.scenarioText
+                          .split(/\n\s*\n/)
+                          .filter(para => para.trim().length > 0)
+                          .map((para, pIdx) => (
+                            <div
+                              key={pIdx}
+                              className="pl-3 border-l-2 border-slate-200/80 dark:border-slate-800 hover:border-[#C9A84C] transition-colors whitespace-pre-line"
+                            >
+                              <HighlightedText text={para.trim()} boldPrefix={false} />
+                            </div>
+                          ))}
+                      </div>
+                    ) : (
+                      <div className="flex-1 overflow-y-auto pr-2 scrollbar-thin">
+                        <Suspense
+                          fallback={
+                            <div className="py-12 text-center text-xs font-bold text-slate-400">
+                              Loading Chapter Visual Blueprint…
+                            </div>
+                          }
+                        >
+                          <ChapterVisualizer
+                            chapterId={selectedChapterId}
+                            chapterName={selectedChapterObj?.name || `Chapter ${selectedChapterId}`}
+                          />
+                        </Suspense>
                       </div>
                     )}
               
@@ -6979,7 +7013,7 @@ export default function App() {
                             setShowExplanation(false);
                           }
                         }}
-                        className={`px-3 py-1.5 rounded-xl font-extrabold flex items-center gap-1 transition-all cursor-pointer ${currentCaseIdx <= 0 ? 'text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-slate-900 cursor-not-allowed border border-slate-100 dark:border-slate-800' : (activeSubject === 'setA' ? 'text-blue-600 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 hover:bg-blue-100' : 'text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100')}`}
+                        className={`px-3 py-1.5 rounded-xl font-extrabold flex items-center gap-1 transition-all cursor-pointer ${currentCaseIdx <= 0 ? 'text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-slate-900 cursor-not-allowed border border-slate-100 dark:border-slate-800' : 'text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-800'}`}
                         title="Go to Previous Case Study"
                       >
                         <ChevronLeft size={14} /> Prev Case
@@ -7012,7 +7046,7 @@ export default function App() {
                             setShowExplanation(false);
                           }
                         }}
-                        className={`px-3 py-1.5 rounded-xl font-extrabold flex items-center gap-1 transition-all cursor-pointer ${currentCaseIdx >= currentCaseScenarios.length - 1 || currentCaseIdx === -1 ? 'text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-slate-900 cursor-not-allowed border border-slate-100 dark:border-slate-800' : (activeSubject === 'setA' ? 'text-blue-600 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 hover:bg-blue-100' : 'text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100')}`}
+                        className={`px-3 py-1.5 rounded-xl font-extrabold flex items-center gap-1 transition-all cursor-pointer ${currentCaseIdx >= currentCaseScenarios.length - 1 || currentCaseIdx === -1 ? 'text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-slate-900 cursor-not-allowed border border-slate-100 dark:border-slate-800' : 'text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-800'}`}
                         title="Go to Next Case Study"
                       >
                         Next Case <ChevronRight size={14} />
@@ -7022,6 +7056,35 @@ export default function App() {
 
                   {/* Column 2: Pro MCQ Arena Question Console */}
                   <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[400px] md:h-[680px]">
+                    {/* Visual Segmented Question Progress Rail */}
+                    <div className="flex items-center gap-1.5 mb-3">
+                      {selectedCase.questions.map((qItem, idx) => {
+                        const qProg = practiceProgress[`${selectedCase.id}-${qItem.id}`];
+                        const isCurrent = currentQuestionIndex === idx;
+                        const segColor = qProg?.answered
+                          ? qProg.correct
+                            ? 'bg-emerald-500'
+                            : 'bg-rose-500'
+                          : isCurrent
+                          ? 'bg-[#C9A84C]'
+                          : 'bg-slate-200 dark:bg-slate-800';
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => {
+                              setCurrentQuestionIndex(idx);
+                              setSelectedOption(null);
+                              setHasSubmittedPractice(false);
+                              setShowExplanation(false);
+                            }}
+                            className={`flex-1 h-1.5 rounded-full transition-all cursor-pointer ${segColor} ${isCurrent ? 'ring-2 ring-[#C9A84C]/35' : 'opacity-85 hover:opacity-100'}`}
+                            title={`Jump to Question ${idx + 1}${qProg?.answered ? (qProg.correct ? ' (Correct)' : ' (Incorrect)') : ' (Pending)'}`}
+                          />
+                        );
+                      })}
+                    </div>
+
                     <div className="flex flex-wrap justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 gap-2">
                       <div className="flex items-center gap-1.5">
                         <button
@@ -7219,9 +7282,9 @@ export default function App() {
                         {/* Action buttons or Explanation */}
                         <div className="pt-5 border-t border-slate-100 dark:border-slate-800 mt-5 space-y-3.5">
                           {!hasSubmittedPractice ? (
-                            <div className="bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 rounded-xl p-3 text-center text-xs font-bold flex items-center justify-center gap-2">
-                              <Info size={14} className="text-indigo-500 shrink-0" />
-                              <span>Click an option (or press <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 font-mono text-[10px]">A</kbd>–<kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 font-mono text-[10px]">D</kbd>) to validate • Use <strong className="font-mono">✕</strong> to rule out distractors.</span>
+                            <div className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 rounded-xl p-3 text-center text-xs font-bold flex items-center justify-center gap-2">
+                              <Info size={14} className="text-[#C9A84C] shrink-0" />
+                              <span>Click an option (or press <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">A</kbd>–<kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">D</kbd>) to validate • Use <strong className="font-mono">✕</strong> to rule out distractors.</span>
                             </div>
                           ) : (
                             <div className="space-y-3.5 animate-fadeIn">
@@ -7255,8 +7318,8 @@ export default function App() {
 
                               {/* Explanation Box */}
                               <div className="bg-slate-50 dark:bg-slate-900/80 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-inner">
-                                <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-black text-xs uppercase tracking-wider mb-1.5">
-                                  <Lightbulb size={14} /> Statutory &amp; Calculation Reconciliation
+                                <div className="flex items-center gap-2 text-slate-800 dark:text-[#C9A84C] font-black text-xs uppercase tracking-wider mb-1.5">
+                                  <Lightbulb size={14} className="text-[#C9A84C]" /> Statutory &amp; Calculation Reconciliation
                                 </div>
                                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
                                   <HighlightedText text={currentQuestion.explanation} boldPrefix={false} />
@@ -7329,57 +7392,111 @@ export default function App() {
                 </div>
               )) : (
                 <>
-                  {/* General MCQ Split: Concept & Formula Reference on the Left, Pro MCQ Console on the Right */}
+                  {/* General MCQ Split: Concept & Visual Blueprint Reference on the Left, Pro MCQ Console on the Right */}
                   <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[380px] max-h-[580px] md:max-h-none md:h-[680px]">
-                    <div className="flex justify-between items-start border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 gap-2">
-                      <div>
-                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded border border-indigo-200/60 dark:border-indigo-800/50">
-                          Chapter Crux &amp; Statutory Companion
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 gap-2.5">
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                          Chapter Reference &amp; Statutory Companion
                         </span>
-                        <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1.5 break-words whitespace-normal leading-snug" title={getPlainChapterName(selectedChapterObj?.name)}>
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-0.5 break-words whitespace-normal leading-snug" title={getPlainChapterName(selectedChapterObj?.name)}>
                           {getPlainChapterName(selectedChapterObj?.name) || "Concept Review"}
                         </h2>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedRevisionChapterId(selectedChapterId);
-                          setRevisionSubView('study');
-                          setActiveTab('revision');
-                        }}
-                        className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
-                        title="Open Full Chapter Revision Deck"
-                      >
-                        <BookOpen size={12} className="text-[#C9A84C]" />
-                        <span>Full Notes</span>
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[10px] font-extrabold">
+                          <button
+                            type="button"
+                            onClick={() => setArenaLeftView('primary')}
+                            className={`px-2 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                              arenaLeftView === 'primary'
+                                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-[#C9A84C] shadow-2xs'
+                                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                            }`}
+                          >
+                            <ClipboardList size={11} />
+                            <span>Summary</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setArenaLeftView('visualizer')}
+                            className={`px-2 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                              arenaLeftView === 'visualizer'
+                                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-[#C9A84C] shadow-2xs'
+                                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                            }`}
+                          >
+                            <BarChart2 size={11} />
+                            <span>Visual Blueprint</span>
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedRevisionChapterId(selectedChapterId);
+                            setRevisionSubView('study');
+                            setActiveTab('revision');
+                          }}
+                          className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                          title="Open Full Chapter Revision Deck"
+                        >
+                          <BookOpen size={12} className="text-[#C9A84C]" />
+                          <span className="hidden sm:inline">Full Deck</span>
+                        </button>
+                      </div>
                     </div>
-                    {/* Notes List */}
-                    <div className="flex-1 overflow-y-auto pr-2 scrollbar-thin space-y-4">
-                      {selectedChapterObj?.summaryNotes && selectedChapterObj.summaryNotes.length > 0 ? (
-                        selectedChapterObj.summaryNotes.map((section, sIdx) => (
-                          <div key={sIdx} className="bg-slate-50/70 dark:bg-slate-900/60 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
-                            <h4 className="text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-indigo-300 mb-2.5 flex items-center gap-1.5">
-                              <span className="w-1.5 h-3 bg-indigo-600 rounded-sm inline-block"></span>
-                              {section.title}
-                            </h4>
-                            <ul className="space-y-1.5">
-                              {section.bullets.map((b, bIdx) => (
-                                <li key={bIdx} className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pl-3 border-l border-slate-200 dark:border-slate-700 font-medium font-sans break-words whitespace-normal">
-                                  <HighlightedText text={b} />
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="text-xs text-slate-400 italic text-center py-10">No summary notes available for this chapter.</p>
-                      )}
-                    </div>
+                    {/* Notes List OR Interactive Chapter Visual Blueprint */}
+                    {arenaLeftView === 'primary' ? (
+                      <div className="flex-1 overflow-y-auto pr-2 scrollbar-thin space-y-4">
+                        {selectedChapterObj?.summaryNotes && selectedChapterObj.summaryNotes.length > 0 ? (
+                          selectedChapterObj.summaryNotes.map((section, sIdx) => (
+                            <div key={sIdx} className="bg-slate-50/70 dark:bg-slate-900/60 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
+                              <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 mb-2.5 flex items-center gap-1.5">
+                                <span className="w-1.5 h-3 bg-[#C9A84C] rounded-sm inline-block"></span>
+                                {section.title}
+                              </h4>
+                              <ul className="space-y-1.5">
+                                {section.bullets.map((b, bIdx) => (
+                                  <li key={bIdx} className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pl-3 border-l border-slate-200 dark:border-slate-700 font-medium font-sans break-words whitespace-normal">
+                                    <HighlightedText text={b} />
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="text-xs text-slate-400 italic text-center py-10">No summary notes available for this chapter.</p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex-1 overflow-y-auto pr-2 scrollbar-thin">
+                        <Suspense
+                          fallback={
+                            <div className="py-12 text-center text-xs font-bold text-slate-400">
+                              Loading Chapter Visual Blueprint…
+                            </div>
+                          }
+                        >
+                          <ChapterVisualizer
+                            chapterId={selectedChapterId}
+                            chapterName={selectedChapterObj?.name || `Chapter ${selectedChapterId}`}
+                          />
+                        </Suspense>
+                      </div>
+                    )}
                   </div>
 
                   {/* Right Column: Standalone General MCQ Pro Arena Console */}
                   <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[400px] md:h-[680px]">
+                    {/* Visual Standalone MCQ Progress Rail */}
+                    <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+                      <div
+                        className="h-full bg-gradient-to-r from-[#C9A84C] to-emerald-500 rounded-full transition-all duration-300"
+                        style={{
+                          width: `${chapterMCQs.length > 0 ? Math.round(((safeGeneralIndex + 1) / chapterMCQs.length) * 100) : 0}%`
+                        }}
+                      />
+                    </div>
                     <div className="flex flex-wrap justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 gap-2">
                       <div className="flex items-center gap-1.5 flex-shrink-0">
                         <button
@@ -7548,9 +7665,9 @@ export default function App() {
                         {/* Action buttons or Explanation */}
                         <div className="pt-5 border-t border-slate-100 dark:border-slate-800 mt-5 space-y-3.5">
                           {!hasSubmittedGeneral ? (
-                            <div className="bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 rounded-xl p-3 text-center text-xs font-bold flex items-center justify-center gap-2">
-                              <Info size={14} className="text-indigo-500 shrink-0" />
-                              <span>Select an option (or press <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 font-mono text-[10px]">A</kbd>–<kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 font-mono text-[10px]">D</kbd>) to validate • Use <strong className="font-mono">✕</strong> to eliminate wrong choices.</span>
+                            <div className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 rounded-xl p-3 text-center text-xs font-bold flex items-center justify-center gap-2">
+                              <Info size={14} className="text-[#C9A84C] shrink-0" />
+                              <span>Select an option (or press <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">A</kbd>–<kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">D</kbd>) to validate • Use <strong className="font-mono">✕</strong> to eliminate wrong choices.</span>
                             </div>
                           ) : (
                             <div className="space-y-3.5 font-sans animate-fadeIn">
@@ -7584,8 +7701,8 @@ export default function App() {
 
                               {/* Explanation box */}
                               <div className="bg-slate-50 dark:bg-slate-900/80 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-inner overflow-y-auto max-h-[160px] scrollbar-thin">
-                                <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-black text-xs uppercase tracking-wider mb-1.5">
-                                  <Lightbulb size={14} /> Correct Option {currentMCQ.correctOption} — Explanation
+                                <div className="flex items-center gap-2 text-slate-800 dark:text-[#C9A84C] font-black text-xs uppercase tracking-wider mb-1.5">
+                                  <Lightbulb size={14} className="text-[#C9A84C]" /> Correct Option {currentMCQ.correctOption} — Explanation
                                 </div>
                                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line font-medium">
                                   <HighlightedText text={currentMCQ.explanation} boldPrefix={false} />
