@@ -5167,19 +5167,6 @@ export default function App() {
                 <Sparkles size={12} className="text-[#C9A84C] shrink-0" />
                 <span>What&apos;s New</span>
               </button>
-
-              {/* Tagline divider & text on 2xl+ screens */}
-              <div className="hidden 2xl:block h-6 w-[1px] bg-slate-800 self-center"></div>
-              <div className="hidden 2xl:flex flex-col text-left">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[11px] text-slate-200 tracking-wide font-extrabold leading-tight whitespace-nowrap">
-                    {activeSubject === 'setA' ? 'SPOM Set A: Corporate & Economic Laws' : 'SPOM Set B: Strategic Cost Management'}
-                  </span>
-                  <span className="text-[9px] uppercase text-[#C9A84C] font-extrabold tracking-widest leading-none whitespace-nowrap">
-                    Plan &nbsp; Revise &nbsp; Analyse &nbsp; Correct &nbsp; Track
-                  </span>
-                </div>
-              </div>
             </div>
 
             {/* Right Side: Desktop Nav Tabs + Community Links + Always-Visible Theme & Profile Avatar */}
@@ -5678,11 +5665,7 @@ export default function App() {
                 </div>
 
                 {/* Center Core Title Information */}
-                <div className="flex-1 text-center lg:text-left space-y-2 min-w-0">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-slate-100 dark:bg-[#171f3a] text-slate-700 dark:text-[#C9A84C] border border-slate-200 dark:border-[#C9A84C]/30">
-                    <Sparkles size={11} className="text-[#C9A84C]" />
-                    <span>{activeSubject === 'setA' ? 'ICAI SPOM Set A • Corporate & Economic Laws' : 'ICAI SPOM Set B • Strategic Cost Management'}</span>
-                  </div>
+                <div className="flex-1 text-center lg:text-left space-y-1.5 min-w-0">
                   <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
                     {activeSubject === 'setA' ? "Corporate and Economic Laws" : "Strategic Cost Management & Performance Evaluation"}
                   </h2>
@@ -7929,9 +7912,6 @@ export default function App() {
               </div>
               <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1.5 max-w-2xl">
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/35 text-[#C9A84C] text-[10px] font-black uppercase tracking-widest">
-                    <span>{activeSubject === 'setA' ? 'SPOM Set A : Corporate & Economic Laws' : 'SPOM Set B : Strategic Cost & Performance Management'}</span>
-                  </div>
                   <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
                     {activeSubject === 'setA' ? 'Statutory Sections, Thresholds & Case Law Companion' : 'Formula, Concept & Strategic Framework Companion'}
                   </h2>
@@ -9278,9 +9258,6 @@ export default function App() {
                   <div className="w-14 h-14 bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
                     <Timer size={28} />
                   </div>
-                  <span className="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-white/10 text-[#C9A84C] mb-1.5">
-                    {activeSubject === 'setA' ? 'SPOM Set A : Corporate & Economic Laws' : 'SPOM Set B : Strategic Cost & Performance Management'}
-                  </span>
                   <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                     {activeSubject === 'setA' ? 'Corporate & Economic Laws Timed SPOM Mock' : 'SCM & PM Full-Length SPOM Mock Exam'}
                   </h2>
