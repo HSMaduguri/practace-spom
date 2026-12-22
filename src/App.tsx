@@ -89,6 +89,7 @@ import {
   supabaseKey,
   isSupabaseConfigured,
   toAppUser,
+  formatAuthErrorMessage,
   initialUrlAuthSnapshot,
   setPasswordRecoveryActive,
   clearInitialAuthError,
@@ -203,6 +204,10 @@ export default function App() {
   const [confirmPasswordInput, setConfirmPasswordInput] = useState<string>('');
   const [fullNameInput, setFullNameInput] = useState<string>('');
   const [recoveryLinkOrCodeInput, setRecoveryLinkOrCodeInput] = useState<string>('');
+  const [pendingConfirmationEmail, setPendingConfirmationEmail] = useState<string | null>(null);
+  const [isResendingConfirmation, setIsResendingConfirmation] = useState<boolean>(false);
+  const [isChangingPasswordInSession, setIsChangingPasswordInSession] = useState<boolean>(false);
+  const [syncRetryNonce, setSyncRetryNonce] = useState<number>(0);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState<boolean>(() => initialUrlAuthSnapshot.isRecovery);
   const [isAuthErrorGate, setIsAuthErrorGate] = useState<boolean>(() => Boolean(initialUrlAuthSnapshot.errorDescription));
   const [isGoogleProviderEnabled, setIsGoogleProviderEnabled] = useState<boolean>(false);
@@ -233,12 +238,20 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (initialUrlAuthSnapshot.errorDescription) {
+      const isRecoveryFlow =
+        initialUrlAuthSnapshot.isRecovery || initialUrlAuthSnapshot.verifyType === 'recovery';
       const friendlyError =
         initialUrlAuthSnapshot.errorCode === 'otp_expired'
-          ? 'This password reset link has expired or has already been used. Please request a fresh reset link below, or paste your reset link/code.'
+          ? isRecoveryFlow
+            ? 'This password reset link has expired or has already been used. Please request a fresh reset link below, or paste your reset link/code.'
+            : 'This email confirmation link has expired or has already been used. Please sign in below or resend a fresh confirmation email.'
           : initialUrlAuthSnapshot.errorDescription;
       setAuthError(friendlyError);
-      setAuthMode('forgot');
+      setAuthMode(isRecoveryFlow ? 'forgot' : 'signin');
+      if (!isRecoveryFlow) {
+        setPasswordRecoveryActive(false);
+        setIsPasswordRecovery(false);
+      }
       setIsAuthErrorGate(true);
       clearInitialAuthError();
       window.history.replaceState(null, '', `${window.location.origin}${window.location.pathname}`);
@@ -248,9 +261,17 @@ export default function App() {
   useEffect(() => {
     if (!supabase || !initialUrlAuthSnapshot.tokenHash) return;
     const tokenHash = initialUrlAuthSnapshot.tokenHash;
-    const verifyType = (initialUrlAuthSnapshot.verifyType as 'recovery' | 'email' | 'invite' | 'email_change') || 'recovery';
+    const verifyType =
+      (initialUrlAuthSnapshot.verifyType as
+        | 'recovery'
+        | 'signup'
+        | 'email'
+        | 'invite'
+        | 'email_change'
+        | 'magiclink') || 'recovery';
+    const isRecoveryVerify = verifyType === 'recovery';
     initialUrlAuthSnapshot.tokenHash = null;
-    if (verifyType === 'recovery') {
+    if (isRecoveryVerify) {
       setPasswordRecoveryActive(true);
       setIsPasswordRecovery(true);
     }
@@ -261,13 +282,30 @@ export default function App() {
           setPasswordRecoveryActive(false);
           setIsPasswordRecovery(false);
           setIsAuthErrorGate(true);
-          setAuthMode('forgot');
-          setAuthError(error.message || 'This password reset link is invalid or has expired. Please request a new one.');
-        } else if (verifyType === 'recovery' || isRecoverySession(data.session)) {
+          setAuthMode(isRecoveryVerify ? 'forgot' : 'signin');
+          setAuthError(
+            formatAuthErrorMessage(
+              error,
+              isRecoveryVerify
+                ? 'This password reset link is invalid or has expired. Please request a new one.'
+                : 'This email confirmation link is invalid or has expired. Please sign in or request a new confirmation email.'
+            )
+          );
+        } else if (isRecoveryVerify || isRecoverySession(data.session)) {
           setPasswordRecoveryActive(true);
           setIsPasswordRecovery(true);
           setIsAuthErrorGate(false);
           setAuthError(null);
+        } else {
+          setIsAuthErrorGate(false);
+          setAuthError(null);
+          setPendingConfirmationEmail(null);
+          if (data.session) {
+            setShowLandingPage(false);
+          } else {
+            setAuthMode('signin');
+            setAuthMessage('Your email has been verified! You can now sign in with your password.');
+          }
         }
         window.history.replaceState(null, '', `${window.location.origin}${window.location.pathname}`);
       })
@@ -275,8 +313,15 @@ export default function App() {
         setPasswordRecoveryActive(false);
         setIsPasswordRecovery(false);
         setIsAuthErrorGate(true);
-        setAuthMode('forgot');
-        setAuthError(err?.message || 'Unable to verify password reset link.');
+        setAuthMode(isRecoveryVerify ? 'forgot' : 'signin');
+        setAuthError(
+          formatAuthErrorMessage(
+            err,
+            isRecoveryVerify
+              ? 'Unable to verify password reset link.'
+              : 'Unable to verify email confirmation link.'
+          )
+        );
       });
   }, []);
 
@@ -711,11 +756,29 @@ export default function App() {
   }, [practiceProgress, savedBookmarks, flashcardPerformance, frameworkCardAssessments, caseNotes, globalNotepadText]);
 
   const hydratedUidRef = useRef<string | null>(null);
+  const lastHydratedRetryNonceRef = useRef<number>(0);
   const lastSyncedJsonRef = useRef<{ practice: string; flashcards: string; notes: string }>({
     practice: '',
     flashcards: '',
     notes: ''
   });
+
+  const updateSessionUserStable = (nextUser: AppUser | null) => {
+    setSessionUser((prev) => {
+      if (!prev && !nextUser) return prev;
+      if (
+        prev &&
+        nextUser &&
+        prev.id === nextUser.id &&
+        prev.email === nextUser.email &&
+        prev.displayName === nextUser.displayName &&
+        prev.photoURL === nextUser.photoURL
+      ) {
+        return prev;
+      }
+      return nextUser;
+    });
+  };
 
   const upsertProgressSection = async (
     userId: string,
@@ -749,7 +812,7 @@ export default function App() {
           setIsPasswordRecovery(true);
           setIsAuthErrorGate(false);
         }
-        setSessionUser(data.session?.user ? toAppUser(data.session.user) : null);
+        updateSessionUserStable(data.session?.user ? toAppUser(data.session.user) : null);
         setIsAuthLoading(false);
       })
       .catch((err) => {
@@ -773,8 +836,11 @@ export default function App() {
       } else if (event === 'SIGNED_OUT') {
         setPasswordRecoveryActive(false);
         setIsPasswordRecovery(false);
+        setIsChangingPasswordInSession(false);
+      } else if (event === 'SIGNED_IN' && session?.user) {
+        setPendingConfirmationEmail(null);
       }
-      setSessionUser(session?.user ? toAppUser(session.user) : null);
+      updateSessionUserStable(session?.user ? toAppUser(session.user) : null);
       setIsAuthLoading(false);
     });
 
@@ -786,7 +852,7 @@ export default function App() {
 
   // Hydrate or initialize cloud profile & progress whenever authenticated sessionUser changes
   useEffect(() => {
-    if (!supabase || !sessionUser || isPasswordRecovery || isAuthErrorGate) {
+    if (!supabase || !sessionUser || (isPasswordRecovery && !isChangingPasswordInSession) || isAuthErrorGate) {
       hydratedUidRef.current = null;
       lastSyncedJsonRef.current = { practice: '', flashcards: '', notes: '' };
       setCurrentUser(null);
@@ -796,6 +862,29 @@ export default function App() {
 
     const client = supabase;
     let cancelled = false;
+
+    // If this user is already hydrated and no manual retry was requested, avoid wiping in-memory state on metadata/token updates
+    if (
+      hydratedUidRef.current === sessionUser.id &&
+      lastHydratedRetryNonceRef.current === syncRetryNonce
+    ) {
+      setCurrentUser(sessionUser);
+      client
+        .from('profiles')
+        .upsert(
+          {
+            id: sessionUser.id,
+            email: sessionUser.email,
+            display_name: sessionUser.displayName,
+            photo_url: sessionUser.photoURL
+          },
+          { onConflict: 'id' }
+        )
+        .then(({ error }) => {
+          if (error) console.warn('Profile metadata sync warning:', error);
+        });
+      return;
+    }
 
     const hydrateCloudState = async () => {
       hydratedUidRef.current = null;
@@ -855,6 +944,7 @@ export default function App() {
             notes: JSON.stringify(notesPayload)
           };
           hydratedUidRef.current = sessionUser.id;
+          lastHydratedRetryNonceRef.current = syncRetryNonce;
         } else {
           // Existing cloud account: apply server progress buckets
           const sectionMap = new Map<string, any>();
@@ -893,6 +983,7 @@ export default function App() {
           setGlobalNotepadText(nextGlobalNotepad);
 
           hydratedUidRef.current = sessionUser.id;
+          lastHydratedRetryNonceRef.current = syncRetryNonce;
         }
 
         if (!cancelled) {
@@ -915,7 +1006,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [sessionUser, isPasswordRecovery, isAuthErrorGate]);
+  }, [sessionUser, isPasswordRecovery, isChangingPasswordInSession, isAuthErrorGate, syncRetryNonce]);
 
   // Real-time cross-device cloud listeners via Supabase Realtime (keeps mobile & desktop synchronized live while signed in)
   useEffect(() => {
@@ -1209,13 +1300,65 @@ export default function App() {
     return null;
   };
 
+  const handleRetrySync = () => {
+    if (!currentUser) return;
+    if (hydratedUidRef.current !== currentUser.id) {
+      setSyncRetryNonce((n) => n + 1);
+    } else {
+      flushAllProgressToCloud(currentUser);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    if (!supabase) {
+      setAuthError('Authentication service is not configured for this environment.');
+      return;
+    }
+    const targetEmail = (pendingConfirmationEmail || emailInput).trim().toLowerCase();
+    if (!targetEmail || !targetEmail.includes('@')) {
+      setAuthError('Please enter your email address first so we can resend the confirmation email.');
+      return;
+    }
+    setIsResendingConfirmation(true);
+    setAuthError(null);
+    setAuthMessage(null);
+    try {
+      const redirectTo = `${window.location.origin}${window.location.pathname}`;
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: targetEmail,
+        options: { emailRedirectTo: redirectTo }
+      });
+      if (error) {
+        setAuthError(
+          formatAuthErrorMessage(
+            error,
+            'Could not resend the confirmation email right now. Please wait a minute and try again.'
+          )
+        );
+      } else {
+        setPendingConfirmationEmail(targetEmail);
+        setAuthMessage(
+          `A fresh confirmation email has been sent to ${targetEmail}. Please check your inbox and spam folder.`
+        );
+      }
+    } catch (error: any) {
+      console.error('Resend confirmation failed:', error);
+      setAuthError(
+        formatAuthErrorMessage(error, 'Could not resend the confirmation email. Please try again.')
+      );
+    } finally {
+      setIsResendingConfirmation(false);
+    }
+  };
+
   const handleEmailAuth = async (e: FormEvent) => {
     e.preventDefault();
     if (!supabase) {
       setAuthError('Authentication service is not configured for this environment.');
       return;
     }
-    const email = emailInput.trim();
+    const email = emailInput.trim().toLowerCase();
     const password = passwordInput;
     if (!email || !email.includes('@')) {
       setAuthError('Please enter a valid email address.');
@@ -1240,35 +1383,59 @@ export default function App() {
       if (authMode === 'signin') {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
-          setAuthError(error.message || 'Invalid email or password.');
+          const isUnconfirmed =
+            (error as any)?.code === 'email_not_confirmed' ||
+            /email not confirmed/i.test(error.message || '');
+          if (isUnconfirmed) {
+            setPendingConfirmationEmail(email);
+          }
+          setAuthError(formatAuthErrorMessage(error, 'Invalid email or password.'));
         } else {
+          setPendingConfirmationEmail(null);
           setShowLandingPage(false);
         }
       } else {
         const redirectTo = `${window.location.origin}${window.location.pathname}`;
+        const safeFullName = fullNameInput.trim().slice(0, 120);
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            data: { full_name: fullNameInput.trim() },
+            data: { full_name: safeFullName },
             emailRedirectTo: redirectTo
           }
         });
         if (error) {
-          setAuthError(error.message || 'Could not create your account. Please try again.');
+          setAuthError(
+            formatAuthErrorMessage(error, 'Could not create your account. Please try again.')
+          );
+        } else if (
+          data.user &&
+          Array.isArray(data.user.identities) &&
+          data.user.identities.length === 0
+        ) {
+          // Supabase returns an empty identities array when signing up with an already-registered email
+          setPendingConfirmationEmail(null);
+          setAuthError(
+            'An account with this email already exists. Please sign in instead, or click "Forgot password?" to reset your password.'
+          );
+          setAuthMode('signin');
+          setPasswordInput('');
         } else if (!data.session) {
+          setPendingConfirmationEmail(email);
           setAuthMessage(
-            'Account created! Please check your email inbox to confirm your address before signing in.'
+            'Account created! Please check your email inbox (and spam folder) to confirm your address before signing in.'
           );
           setAuthMode('signin');
           setPasswordInput('');
         } else {
+          setPendingConfirmationEmail(null);
           setShowLandingPage(false);
         }
       }
     } catch (error: any) {
       console.error('Email authentication failed:', error);
-      setAuthError(error?.message || 'Authentication failed. Please try again.');
+      setAuthError(formatAuthErrorMessage(error, 'Authentication failed. Please try again.'));
     } finally {
       setIsSigningIn(false);
     }
@@ -1280,7 +1447,7 @@ export default function App() {
       setAuthError('Authentication service is not configured for this environment.');
       return;
     }
-    const email = emailInput.trim();
+    const email = emailInput.trim().toLowerCase();
     if (!email || !email.includes('@')) {
       setAuthError('Please enter a valid email address.');
       return;
@@ -1293,7 +1460,12 @@ export default function App() {
       const redirectTo = `${window.location.origin}${window.location.pathname}`;
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
       if (error) {
-        setAuthError(error.message || 'Unable to send password reset email. Please try again.');
+        setAuthError(
+          formatAuthErrorMessage(
+            error,
+            'Unable to send password reset email. Please try again.'
+          )
+        );
       } else {
         setAuthMessage(
           'Password reset email sent! Click the link in your email to open the password reset screen—or if the link fails to open on your device, copy and paste the email link below.'
@@ -1301,7 +1473,9 @@ export default function App() {
       }
     } catch (error: any) {
       console.error('Password reset request failed:', error);
-      setAuthError(error?.message || 'Unable to send password reset email. Please try again.');
+      setAuthError(
+        formatAuthErrorMessage(error, 'Unable to send password reset email. Please try again.')
+      );
     } finally {
       setIsSigningIn(false);
     }
@@ -1462,6 +1636,7 @@ export default function App() {
         setAuthError(null);
         setPasswordRecoveryActive(false, sessionData?.session);
         setIsAuthErrorGate(false);
+        setIsChangingPasswordInSession(false);
         window.history.replaceState(null, '', `${window.location.origin}${window.location.pathname}`);
         setIsPasswordRecovery(false);
         if (!sessionUser) {
@@ -1482,7 +1657,7 @@ export default function App() {
       try {
         const { data: sessionData } = await supabase.auth.getSession();
         setPasswordRecoveryActive(false, sessionData?.session);
-        if (!currentUser) {
+        if (!isChangingPasswordInSession && !currentUser) {
           await supabase.auth.signOut();
         }
       } catch (error) {
@@ -1491,6 +1666,7 @@ export default function App() {
     } else {
       setPasswordRecoveryActive(false);
     }
+    setIsChangingPasswordInSession(false);
     setIsPasswordRecovery(false);
     setIsAuthErrorGate(false);
     setAuthMode('signin');
@@ -4212,6 +4388,27 @@ export default function App() {
                           </div>
                         )}
 
+                        {pendingConfirmationEmail && !isPasswordRecovery && authMode !== 'forgot' && (
+                          <div className="p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-300/80 dark:border-amber-700/50 flex items-center justify-between gap-2 text-left">
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-bold text-amber-900 dark:text-amber-200 truncate">
+                                Didn&apos;t receive the confirmation email for {pendingConfirmationEmail}?
+                              </p>
+                              <p className="text-[10px] text-amber-700 dark:text-amber-300/90">
+                                Check your spam folder or send a fresh verification link.
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={handleResendConfirmation}
+                              disabled={isResendingConfirmation || isSigningIn || !isSupabaseConfigured}
+                              className="shrink-0 px-3 py-1.5 rounded-lg bg-[#021027] hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-50 text-[#C9A84C] border border-[#C9A84C]/40 text-[11px] font-black uppercase tracking-wider cursor-pointer transition-colors"
+                            >
+                              {isResendingConfirmation ? 'Sending...' : 'Resend Email'}
+                            </button>
+                          </div>
+                        )}
+
                         <div className="space-y-4">
                           <div className="rounded-xl bg-slate-50 dark:bg-[#111936] border border-slate-200 dark:border-slate-800 p-4 space-y-3">
                             {isPasswordRecovery ? (
@@ -4416,6 +4613,7 @@ export default function App() {
                                       </label>
                                       <input
                                         type="text"
+                                        maxLength={120}
                                         value={fullNameInput}
                                         onChange={(e) => setFullNameInput(e.target.value)}
                                         placeholder="e.g. Ananya Sharma"
@@ -4483,7 +4681,7 @@ export default function App() {
                                     {isSigningIn ? (
                                       <>
                                         <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                                        <span>Signing in...</span>
+                                        <span>{authMode === 'signin' ? 'Signing in...' : 'Creating account...'}</span>
                                       </>
                                     ) : (
                                       <>
@@ -5368,7 +5566,7 @@ export default function App() {
                       <span className="text-slate-500 dark:text-slate-400 font-semibold">Cloud Sync</span>
                       {syncError ? (
                         <button
-                          onClick={() => flushAllProgressToCloud(currentUser)}
+                          onClick={handleRetrySync}
                           className="font-bold text-rose-500 hover:underline flex items-center gap-1 cursor-pointer"
                         >
                           <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
@@ -5389,6 +5587,7 @@ export default function App() {
                         setConfirmPasswordInput('');
                         setAuthError(null);
                         setAuthMessage(null);
+                        setIsChangingPasswordInSession(true);
                         setPasswordRecoveryActive(true);
                         setIsPasswordRecovery(true);
                       }}

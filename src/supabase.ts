@@ -211,20 +211,59 @@ export const supabase: SupabaseClient | null =
 
 export function toAppUser(user: User): AppUser {
   const meta = user.user_metadata ?? {};
-  const displayName =
+  const rawDisplayName =
     (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
     (typeof meta.name === 'string' && meta.name.trim()) ||
     (typeof meta.display_name === 'string' && meta.display_name.trim()) ||
     '';
-  const photoURL =
+  const rawPhotoURL =
     (typeof meta.avatar_url === 'string' && meta.avatar_url.trim()) ||
     (typeof meta.picture === 'string' && meta.picture.trim()) ||
     '';
 
   return {
     id: user.id,
-    email: user.email || '',
-    displayName,
-    photoURL,
+    email: (user.email || '').trim().slice(0, 254),
+    displayName: rawDisplayName.slice(0, 120),
+    photoURL: rawPhotoURL.slice(0, 2048),
   };
+}
+
+export function formatAuthErrorMessage(
+  error: { message?: string; code?: string; status?: number } | null | undefined,
+  fallback: string
+): string {
+  const code = (error?.code || '').toLowerCase();
+  const msg = (error?.message || '').trim();
+  const lowerMsg = msg.toLowerCase();
+
+  if (code === 'email_not_confirmed' || lowerMsg.includes('email not confirmed')) {
+    return 'Please confirm your email address before signing in. Check your inbox (and spam folder) or resend the confirmation email below.';
+  }
+  if (code === 'invalid_credentials' || lowerMsg.includes('invalid login credentials')) {
+    return 'Invalid email or password. Please double-check your credentials or click "Forgot password?" to reset.';
+  }
+  if (
+    code === 'over_email_send_rate_limit' ||
+    code === 'over_request_rate_limit' ||
+    lowerMsg.includes('rate limit')
+  ) {
+    return 'Too many requests in a short period. Please wait a couple of minutes and try again.';
+  }
+  if (code === 'user_already_exists' || lowerMsg.includes('already registered')) {
+    return 'An account with this email already exists. Please sign in instead, or click "Forgot password?" to reset your password.';
+  }
+  if (code === 'signup_disabled' || lowerMsg.includes('signups not allowed')) {
+    return 'New account registrations are temporarily paused. Please try again shortly.';
+  }
+  if (
+    lowerMsg.includes('failed to fetch') ||
+    lowerMsg.includes('networkerror') ||
+    lowerMsg.includes('load failed') ||
+    lowerMsg.includes('fetch failed')
+  ) {
+    return 'Unable to reach the authentication server right now. Please check your internet connection and try again.';
+  }
+
+  return msg || fallback;
 }
