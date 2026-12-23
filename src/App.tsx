@@ -53,8 +53,6 @@ import type { GeneralMCQ } from './generalMCQs';
 import type { Flashcard } from './flashcardData';
 import type { FormulaDetail } from './data/setBFormulaDetails';
 import { loadSubjectDataset, type SubjectDataset } from './data/subjectLoader';
-// practACE official brand logo asset (subtitle-free, high-contrast 2x Retina WebP, 772x200)
-const practAceLogoImg = `${import.meta.env.BASE_URL}assets/aistudio/PractACE_Logo_336x112.webp?v=3`;
 const ChapterVisualizer = lazy(() => import('./components/ChapterVisualizer'));
 const SetATimeLimitsChart = lazy(() =>
   import('./components/ChapterVisualizer').then((m) => ({ default: m.SetATimeLimitsChart }))
@@ -3786,16 +3784,7 @@ export default function App() {
       >
         <div className="flex flex-col items-center gap-4 text-center">
           <div className="bg-[#021027] px-4 py-3 rounded-2xl">
-            <img
-              src={practAceLogoImg}
-              alt="practACE — Plan Revise Analyse Correct Track"
-              width={386}
-              height={100}
-              fetchPriority="high"
-              decoding="sync"
-              className="h-12 sm:h-14 w-auto object-contain"
-              referrerPolicy="no-referrer"
-            />
+            <PractAceLogo mode="dark" showTagline className="h-12 sm:h-14" />
           </div>
           <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500 dark:text-slate-400">
             <div className="w-4 h-4 border-2 border-[#C9A84C] border-t-transparent rounded-full animate-spin" />
@@ -11828,16 +11817,7 @@ Your text persists continuously in your browser and stays accessible across all 
               {/* Brand Identity Showcase: Logo + Welcome Message */}
               <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
                 <div className="shrink-0">
-                  <img
-                    src={practAceLogoImg}
-                    alt="practACE — Plan Revise Analyse Correct Track"
-                    width={386}
-                    height={100}
-                    fetchPriority="high"
-                    decoding="sync"
-                    className="h-12 sm:h-14 w-auto object-contain"
-                    referrerPolicy="no-referrer"
-                  />
+                  <PractAceLogo mode="dark" showTagline className="h-12 sm:h-14" />
                 </div>
 
                 <div className="space-y-1.5 text-center sm:text-left flex-1">

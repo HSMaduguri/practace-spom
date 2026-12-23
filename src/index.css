@@ -628,27 +628,360 @@ textarea:focus-visible {
 }
 
 /* ============================================================================
-   PRACTACE LANDING PAGE DESIGN SYSTEM (Inspired by pract-ace-1.ai.studio)
-   Scoped to .pa-landing so internal workspace themes remain untouched.
+   PRACTACE LANDING PAGE DESIGN SYSTEM & BRANDMARK TOKENS
+   Verbatim from pract-ace-1.ai.studio
    ============================================================================ */
 
+:root {
+  --brand-gold-1: #d97706;
+  --brand-gold-2: #b45309;
+  --brand-gold-3: #92400e;
+}
+
+.dark {
+  --brand-gold-1: #eac15a;
+  --brand-gold-2: #dda93e;
+  --brand-gold-3: #c28b28;
+}
+
 .pa-landing {
-  background-color: #f4f7fb;
-  background-image:
-    radial-gradient(at 10% 0%, rgba(245, 158, 11, 0.11) 0px, transparent 48%),
-    radial-gradient(at 88% 8%, rgba(56, 189, 248, 0.12) 0px, transparent 48%),
-    radial-gradient(at 50% 85%, rgba(16, 185, 129, 0.08) 0px, transparent 55%);
-  background-attachment: fixed;
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   color: #0f172a;
+  background-color: #dce7f5;
+  background-image:
+    radial-gradient(64% 54% at 8% 4%, #38bdf861, #0000 68%),
+    radial-gradient(56% 48% at 92% 8%, #fbbf2457, #0000 66%),
+    radial-gradient(64% 56% at 48% 95%, #818cf852, #0000 70%),
+    radial-gradient(50% 44% at 84% 58%, #34d39947, #0000 66%),
+    radial-gradient(42% 38% at 14% 78%, #f472b629, #0000 66%),
+    linear-gradient(150deg, #dde8f6, #eaf2fc 48%, #e1eaf7);
+  background-attachment: fixed;
 }
 
 .pa-landing.dark {
   background-color: #051424 !important;
-  background-image:
-    radial-gradient(at 12% 0%, rgba(245, 158, 11, 0.08) 0px, transparent 46%),
-    radial-gradient(at 88% 6%, rgba(56, 189, 248, 0.07) 0px, transparent 44%),
-    radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%) !important;
-  color: #f8fafc !important;
+  background-image: none !important;
+  color: #d4e4fa !important;
+}
+
+/* Light-mode text & border contrast for HomeView surfaces (never affects BrandMark) */
+.pa-landing:not(.dark) main .text-\[\#F8FAFC\] {
+  color: #0f172a !important;
+}
+.pa-landing:not(.dark) main .text-\[\#d8c3ad\] {
+  color: #334155 !important;
+}
+.pa-landing:not(.dark) main .text-\[\#d4e4fa\] {
+  color: #1e293b !important;
+}
+.pa-landing:not(.dark) main .text-\[\#94a3b8\] {
+  color: #475569 !important;
+}
+.pa-landing:not(.dark) main .text-\[\#ffc174\] {
+  color: #b45309 !important;
+}
+.pa-landing:not(.dark) main .text-\[\#f59e0b\] {
+  color: #d97706 !important;
+}
+.pa-landing:not(.dark) main .text-\[\#56e5a9\] {
+  color: #047857 !important;
+}
+.pa-landing:not(.dark) main .text-\[\#7bd0ff\] {
+  color: #0369a1 !important;
+}
+.pa-landing:not(.dark) main .border-white\/\[0\.06\],
+.pa-landing:not(.dark) main .border-white\/\[0\.05\],
+.pa-landing:not(.dark) main .border-white\/\[0\.04\] {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Welcome Intro Curtain & Playing State (Verbatim from pract-ace-1.ai.studio) */
+.welcome-intro-curtain,
+html:not(.dark) .welcome-intro-curtain {
+  --brand-gold-1: #eac15a;
+  --brand-gold-2: #dda93e;
+  --brand-gold-3: #c28b28;
+  background-color: #051424 !important;
+}
+
+html:not(.dark) .welcome-intro-curtain .welcome-skip-btn {
+  color: #e2e8f0 !important;
+  background-color: #0d1c2deb !important;
+  border: 1px solid #ffffff24 !important;
+}
+
+html:not(.dark) .welcome-intro-curtain .welcome-skip-btn:hover {
+  color: #fff !important;
+  background-color: #122131 !important;
+}
+
+.welcome-intro-playing,
+html:not(.dark) .welcome-intro-playing {
+  --brand-gold-1: #eac15a;
+  --brand-gold-2: #dda93e;
+  --brand-gold-3: #c28b28;
+}
+
+html:not(.dark) .welcome-intro-playing .welcome-intro-heading,
+html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
+  color: #fff !important;
+}
+
+.practca-wordmark-pract {
+  color: #0f172a;
+}
+
+.dark .practca-wordmark-pract,
+.practca-wordmark-pract.practca-force-dark {
+  color: #ffffff !important;
+}
+
+.practca-wordmark-pract.practca-force-light {
+  color: #0f172a !important;
+}
+
+/* BrandMark Intro Animation Choreography & Keyframes (Verbatim from pract-ace-1.ai.studio) */
+.practca-anim-item {
+  transform-box: view-box;
+  transform-origin: 50%;
+  opacity: 0;
+}
+.practca-anim-p {
+  --spaced-x: -140px;
+  animation:
+    0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards practca-letter-glow-in,
+    0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s both practca-letter-converge;
+}
+.practca-anim-r {
+  --spaced-x: -45px;
+  animation:
+    0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards practca-letter-glow-in,
+    0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s both practca-letter-converge;
+}
+.practca-anim-a {
+  --spaced-x: 71.5px;
+  animation:
+    0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.5s forwards practca-letter-glow-in,
+    0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s both practca-letter-converge;
+}
+.practca-anim-c {
+  --spaced-x: 157.5px;
+  animation:
+    0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.25s forwards practca-letter-glow-in,
+    0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s both practca-letter-converge;
+}
+.practca-anim-t {
+  --spaced-x: 263px;
+  animation:
+    0.75s cubic-bezier(0.22, 1, 0.36, 1) 3s forwards practca-letter-glow-in,
+    0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s both practca-letter-converge;
+}
+.practca-anim-ace-c {
+  transform-box: view-box;
+  transform-origin: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: 0.87s cubic-bezier(0.45, 0, 0.15, 1) 5.25s both practca-ace-c-seq;
+}
+.practca-anim-ace-a {
+  transform-box: view-box;
+  transform-origin: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: 0.87s cubic-bezier(0.45, 0, 0.15, 1) 5.25s both practca-ace-a-seq;
+}
+.practca-anim-ace-e {
+  transform-box: view-box;
+  transform-origin: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: 0.38s cubic-bezier(0.22, 1, 0.36, 1) 6.08s both practca-ace-e-seq;
+}
+.practca-anim-book {
+  transform-box: fill-box;
+  transform-origin: 50%;
+  opacity: 0;
+  animation: 0.55s cubic-bezier(0.22, 1, 0.36, 1) 6.55s forwards practca-clean-fade-in;
+}
+.practca-anim-arrow {
+  transform-box: fill-box;
+  transform-origin: 50%;
+  opacity: 0;
+  animation: 0.55s cubic-bezier(0.22, 1, 0.36, 1) 7.1s forwards practca-clean-fade-in;
+}
+.practca-sub-words-group {
+  transform-box: fill-box;
+  transform-origin: 50%;
+  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 3.75s forwards practca-sub-words-to-line;
+}
+.practca-sub-word {
+  transform-box: fill-box;
+  transform-origin: 50%;
+  opacity: 0;
+}
+.practca-sub-p {
+  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards practca-subtitle-word-glow-in;
+}
+.practca-sub-r {
+  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards practca-subtitle-word-glow-in;
+}
+.practca-sub-a {
+  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.5s forwards practca-subtitle-word-glow-in;
+}
+.practca-sub-c {
+  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.25s forwards practca-subtitle-word-glow-in;
+}
+.practca-sub-t {
+  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 3s forwards practca-subtitle-word-glow-in;
+}
+.practca-sub-line {
+  transform-box: fill-box;
+  transform-origin: 50%;
+  opacity: 0;
+  animation: 1.5s cubic-bezier(0.22, 1, 0.36, 1) 3.75s forwards practca-sub-line-morph;
+}
+.practca-sub-below-line {
+  transform-box: fill-box;
+  transform-origin: 50%;
+  opacity: 0;
+  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s forwards practca-clean-fade-in;
+}
+
+@keyframes practca-letter-glow-in {
+  0% {
+    opacity: 0;
+    fill: #fff0b3;
+    filter: drop-shadow(0 0 #ffe08200) drop-shadow(0 0 #eac15a00);
+  }
+  40% {
+    opacity: 1;
+    fill: #fff0b3;
+    filter: drop-shadow(0 0 14px #ffe082f2) drop-shadow(0 0 26px #eac15aa6);
+  }
+  75% {
+    opacity: 1;
+    fill: #f5d77f;
+    filter: drop-shadow(0 0 6px #ffe08273) drop-shadow(0 0 12px #eac15a40);
+  }
+  to {
+    opacity: 1;
+    fill: currentColor;
+    filter: drop-shadow(0 0 #ffe08200) drop-shadow(0 0 #eac15a00);
+  }
+}
+
+@keyframes practca-letter-converge {
+  0% {
+    transform: translate3d(var(--spaced-x, 0px), 0, 0);
+  }
+  to {
+    transform: translate(0);
+  }
+}
+
+@keyframes practca-subtitle-word-glow-in {
+  0% {
+    opacity: 0;
+    filter: drop-shadow(0 0 #ffe08200) drop-shadow(0 0 #eac15a00);
+  }
+  40% {
+    opacity: 1;
+    filter: brightness(1.38) drop-shadow(0 0 14px #ffe082eb) drop-shadow(0 0 24px #eac15a94);
+  }
+  75% {
+    opacity: 1;
+    filter: brightness(1.14) drop-shadow(0 0 6px #ffe0826b) drop-shadow(0 0 10px #eac15a38);
+  }
+  to {
+    opacity: 1;
+    filter: drop-shadow(0 0 #ffe08200) drop-shadow(0 0 #eac15a00);
+  }
+}
+
+@keyframes practca-sub-words-to-line {
+  0% {
+    opacity: 1;
+    transform: translate(0) scaleY(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(0.1);
+  }
+}
+
+@keyframes practca-sub-line-morph {
+  0% {
+    opacity: 0;
+    transform: translate(-125px, 4px) scaleX(0.35);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-125px) scaleX(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0) scaleX(1);
+  }
+}
+
+@keyframes practca-clean-fade-in {
+  0% {
+    opacity: 0;
+    filter: none;
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@keyframes practca-ace-c-seq {
+  0% {
+    opacity: 0;
+    transform: translate(-136px);
+  }
+  44% {
+    opacity: 1;
+    transform: translate(-136px);
+  }
+  52% {
+    opacity: 1;
+    transform: translate(-136px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0);
+  }
+}
+
+@keyframes practca-ace-a-seq {
+  0% {
+    opacity: 0;
+    transform: translate(136px);
+  }
+  44% {
+    opacity: 1;
+    transform: translate(136px);
+  }
+  52% {
+    opacity: 1;
+    transform: translate(136px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0);
+  }
+}
+
+@keyframes practca-ace-e-seq {
+  0% {
+    opacity: 0;
+    transform: translate(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0);
+  }
 }
 
 .pa-landing.dark .pa-surface {

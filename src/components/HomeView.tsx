@@ -325,7 +325,6 @@ export default function HomeView({
                 showTagline
                 animated={!isRevealPhase}
                 align="center"
-                mode={isRevealPhase && !darkMode ? 'light' : 'dark'}
                 onClick={!isRevealPhase ? handleSkipIntro : () => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 svgClassName={`transition-[height] duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] max-w-[90vw] ${
                   isCenterPhase
@@ -663,7 +662,11 @@ export default function HomeView({
                 <div className={`relative z-10 flex items-center justify-between px-4 py-3 border rounded-xl gap-3 ${
                   darkMode ? 'bg-[#051424]/80 border-white/[0.05]' : 'bg-white/55 backdrop-blur-md border-white/80'
                 }`}>
-                  <BrandMark size="sm" showIcon mode={darkMode ? 'dark' : 'light'} />
+                  <BrandMark
+                    size="sm"
+                    showIcon
+                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  />
                   <div className="text-right shrink-0">
                     <span className="text-[11px] text-[#56e5a9] font-bold block">
                       CA (ICAI) &amp; CMA (ICMAI) Live
