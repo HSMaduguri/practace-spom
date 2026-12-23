@@ -215,15 +215,7 @@ export default function App() {
   const [showProfileMenu, setShowProfileMenu] = useState<boolean>(false);
   const [showLandingPage, setShowLandingPage] = useState<boolean>(false);
   const [landingCurriculumTab, setLandingCurriculumTab] = useState<'setA' | 'setB'>('setA');
-  const [landingModuleFilter, setLandingModuleFilter] = useState<'all' | 'revision' | 'practice'>('all');
-  const [upcomingModuleFilter, setUpcomingModuleFilter] = useState<'all' | 'planning' | 'revision'>('all');
-  const [showIntroSplash, setShowIntroSplash] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem('practace_intro_seen') !== '1';
-    } catch {
-      return false;
-    }
-  });
+  const [showAuthPassword, setShowAuthPassword] = useState<boolean>(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [activeLegalDoc, setActiveLegalDoc] = useState<
     'sitemap' | 'security' | 'privacy' | 'terms' | 'disclaimer' | 'cookies' | null
@@ -4329,158 +4321,227 @@ export default function App() {
 
           {/* EMBEDDED STUDENT PORTAL ACCESS (#landing-auth-portal) */}
           <section id="landing-auth-portal-section" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
-            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-6 space-y-5 text-left">
-                <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
-                  Student Workspace Access
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
-                  One free account. Synced progress across every device.
-                </h2>
-                <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-xl">
-                  Sign in or create your free student account to save MCQ progress, bookmarked questions, mock test scorecards, and personal revision notes securely in the cloud.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold pa-checklist-text text-slate-700 dark:text-[#d4e4fa]">
-                    <CheckCircle2 size={15} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
-                    <span>Real-time Cloud Sync across devices</span>
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              {/* Left Column: Rich Benefit Showcase Cards */}
+              <div className="lg:col-span-6 space-y-6 text-left">
+                <div className="space-y-3">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/12 border border-amber-500/30 text-xs font-bold text-amber-700 dark:text-[#ffc174]">
+                    <span className="material-symbols-outlined text-[15px]">verified_user</span>
+                    <span>Student Workspace Access · 100% Free</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-semibold pa-checklist-text text-slate-700 dark:text-[#d4e4fa]">
-                    <CheckCircle2 size={15} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
-                    <span>Saved Questions Vault &amp; Notepad</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-semibold pa-checklist-text text-slate-700 dark:text-[#d4e4fa]">
-                    <CheckCircle2 size={15} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
-                    <span>Full Set A &amp; Set B Case Scenarios</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-semibold pa-checklist-text text-slate-700 dark:text-[#d4e4fa]">
-                    <CheckCircle2 size={15} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
-                    <span>One-Click A4 PDF Deck Exporter</span>
-                  </div>
+                  <h2 className="text-2xl sm:text-[32px] sm:leading-[39px] font-extrabold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC] [text-wrap:balance]">
+                    One free account. Synced progress across every device.
+                  </h2>
+                  <p className="text-sm sm:text-[15px] pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-xl">
+                    Create your student profile in seconds to unlock full case scenarios, bookmark high-priority MCQs, track CBT mock accuracy, and back up your study notes automatically in the cloud.
+                  </p>
                 </div>
-              </div>
 
-              {/* Right Column: Existing Embedded Authentication / Quick-Launch Portal (Preserved Intact) */}
-              <div id="landing-auth-portal" ref={authPortalRef} className="lg:col-span-6 w-full">
-                <div className="w-full bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#C9A84C]/40 shadow-2xl overflow-hidden">
-                  {/* Top Executive Navy Hero Strip */}
-                  <div className="bg-[#021027] px-6 py-5 border-b border-[#C9A84C]/30 relative">
-                    <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500" />
-                    <div className="flex items-center gap-3.5 text-left">
-                      <div className="p-2.5 rounded-xl bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] shrink-0">
-                        {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
-                          <ShieldCheck size={24} />
-                        ) : (
-                          <Lock size={24} />
-                        )}
+                {/* 2x2 Feature Mini-Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9] flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="material-symbols-outlined text-[19px]">cloud_done</span>
+                    </div>
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="text-[13px] font-bold text-slate-900 dark:text-[#F8FAFC]">
+                        Real-Time Cloud Sync
                       </div>
-                      <div className="space-y-0.5">
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#C9A84C]">
-                          <ShieldCheck size={11} />
-                          <span>
-                            {currentUser && !isPasswordRecovery && !isAuthErrorGate
-                              ? 'Active Student Session'
-                              : 'Student Portal Access'}
-                          </span>
-                        </span>
-                        <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
-                          {isPasswordRecovery
-                            ? 'Set a New practACE Password'
-                            : authMode === 'forgot'
-                              ? 'Reset Your practACE Password'
-                              : currentUser && !isAuthErrorGate
-                                ? `Welcome back, ${currentUser.displayName || currentUser.email.split('@')[0] || 'Student'}`
-                                : authMode === 'signup'
-                                  ? 'Create Your Free Student Account'
-                                  : 'Sign In to practACE'}
-                        </h2>
-                      </div>
+                      <p className="text-xs text-slate-500 dark:text-[#94a3b8] leading-snug">
+                        Resume seamlessly across laptop, tablet &amp; mobile.
+                      </p>
                     </div>
                   </div>
 
-                  {/* Body: Signed-In Quick Launcher OR Sign-In/Sign-Up/Recovery Form */}
-                  <div className="p-5 sm:p-6 space-y-4">
+                  <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-[#f59e0b] flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="material-symbols-outlined text-[19px]">bookmarks</span>
+                    </div>
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="text-[13px] font-bold text-slate-900 dark:text-[#F8FAFC]">
+                        Saved Vault &amp; Notepad
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-[#94a3b8] leading-snug">
+                        Pin tricky MCQs &amp; jot chapter revision notes.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/25 text-sky-600 dark:text-[#7bd0ff] flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="material-symbols-outlined text-[19px]">quiz</span>
+                    </div>
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="text-[13px] font-bold text-slate-900 dark:text-[#F8FAFC]">
+                        Full Cases &amp; CBT Mocks
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-[#94a3b8] leading-snug">
+                        80+ cases, 800+ MCQs &amp; timed 25-min mock scorecards.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-[#ffc174] flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="material-symbols-outlined text-[19px]">picture_as_pdf</span>
+                    </div>
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="text-[13px] font-bold text-slate-900 dark:text-[#F8FAFC]">
+                        One-Click A4 PDF Decks
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-[#94a3b8] leading-snug">
+                        Download clean, print-ready revision handouts anytime.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-slate-500 dark:text-[#94a3b8]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 size={14} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
+                    <span>No credit card required</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 size={14} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
+                    <span>Encrypted Supabase Auth</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 size={14} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
+                    <span>Instant SPOM Set A &amp; B unlock</span>
+                  </span>
+                </div>
+              </div>
+
+              {/* Right Column: Elevated Glassmorphic / Midnight-Navy Authentication Card */}
+              <div id="landing-auth-portal" ref={authPortalRef} className="lg:col-span-6 w-full">
+                <div className="w-full pa-auth-card rounded-3xl border overflow-hidden relative">
+                  {/* Top Subtle Gold-Sky Shimmer Accent */}
+                  <div className="h-[3px] w-full bg-gradient-to-r from-[#f59e0b] via-[#ffc174] to-[#7bd0ff]" />
+
+                  {/* Cohesive Header */}
+                  <div className="px-6 sm:px-8 pt-6 pb-4 border-b pa-divider flex items-start gap-4 text-left">
+                    <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-[#f59e0b] flex items-center justify-center shrink-0 shadow-xs">
+                      {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
+                        <ShieldCheck size={23} />
+                      ) : (
+                        <span className="material-symbols-outlined text-[24px]">
+                          {authMode === 'signup' ? 'person_add' : 'lock'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="space-y-1 min-w-0">
+                      <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-[#ffc174]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-[#f59e0b]" />
+                        <span>
+                          {currentUser && !isPasswordRecovery && !isAuthErrorGate
+                            ? 'Active Student Session'
+                            : 'Student Portal Access'}
+                        </span>
+                      </div>
+                      <h2 className="text-xl sm:text-[22px] font-extrabold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.02em] leading-snug">
+                        {isPasswordRecovery
+                          ? 'Set a New practACE Password'
+                          : authMode === 'forgot'
+                            ? 'Reset Your practACE Password'
+                            : currentUser && !isAuthErrorGate
+                              ? `Welcome back, ${currentUser.displayName || currentUser.email.split('@')[0] || 'Student'}`
+                              : authMode === 'signup'
+                                ? 'Create Your Free Student Account'
+                                : 'Sign In to Your Workspace'}
+                      </h2>
+                      <p className="text-xs text-slate-500 dark:text-[#94a3b8]">
+                        {currentUser && !isPasswordRecovery && !isAuthErrorGate
+                          ? 'Your cloud sync is active. Pick a module below to continue.'
+                          : authMode === 'signup'
+                            ? 'Takes under 15 seconds · Free access to SPOM Set A & Set B'
+                            : 'Enter your credentials to load your saved progress & bookmarks'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Card Body: Signed-In Quick Launcher OR Auth Form */}
+                  <div className="p-6 sm:p-8 space-y-5">
                     {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
                       <div className="space-y-4 text-left">
-                        <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between gap-2">
+                        <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-xs font-black text-slate-900 dark:text-white truncate">
+                            <p className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC] truncate">
                               {currentUser.email}
                             </p>
-                            <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">
-                              Cloud Sync Active • All Progress Backed Up
+                            <p className="text-[11px] text-emerald-700 dark:text-[#56e5a9] font-semibold">
+                              Cloud Sync Active · All Progress Backed Up
                             </p>
                           </div>
-                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                         </div>
 
-                        <div className="space-y-2">
-                          <p className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            Jump Directly Into a Study Workspace:
+                        <div className="space-y-2.5">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#94a3b8]">
+                            Jump Directly Into a Study Workspace
                           </p>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <button
                               type="button"
                               onClick={() => handleLaunchFromLanding('dashboard', 'setA')}
-                              className="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 hover:bg-blue-100/80 dark:hover:bg-blue-900/40 border border-blue-200 dark:border-blue-800/60 text-left transition-colors cursor-pointer"
+                              className="p-3.5 rounded-2xl pa-row border text-left transition-all cursor-pointer"
                             >
                               <div className="flex items-center justify-between">
-                                <span className="text-xs font-black text-blue-700 dark:text-blue-300">Set A • Laws</span>
-                                <Scale size={14} className="text-blue-600 dark:text-blue-400" />
+                                <span className="text-xs font-bold text-sky-700 dark:text-[#7bd0ff]">Set A · Laws</span>
+                                <Scale size={14} className="text-sky-600 dark:text-[#7bd0ff]" />
                               </div>
-                              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
+                              <p className="text-[11px] text-slate-500 dark:text-[#94a3b8] mt-1">
                                 Companies Act, SEBI, FEMA, FCRA &amp; IBC
                               </p>
                             </button>
                             <button
                               type="button"
                               onClick={() => handleLaunchFromLanding('dashboard', 'setB')}
-                              className="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/25 hover:bg-amber-100/80 dark:hover:bg-amber-900/35 border border-amber-200 dark:border-[#C9A84C]/40 text-left transition-colors cursor-pointer"
+                              className="p-3.5 rounded-2xl pa-row border text-left transition-all cursor-pointer"
                             >
                               <div className="flex items-center justify-between">
-                                <span className="text-xs font-black text-amber-800 dark:text-[#C9A84C]">Set B • SCMPE</span>
-                                <Calculator size={14} className="text-amber-700 dark:text-[#C9A84C]" />
+                                <span className="text-xs font-bold text-amber-700 dark:text-[#ffc174]">Set B · SCMPE</span>
+                                <Calculator size={14} className="text-amber-600 dark:text-[#f59e0b]" />
                               </div>
-                              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
+                              <p className="text-[11px] text-slate-500 dark:text-[#94a3b8] mt-1">
                                 Strategic Costing, Lean, OEE &amp; Transfer Pricing
                               </p>
                             </button>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-2.5">
                           <button
                             type="button"
                             onClick={() => handleLaunchFromLanding('revision')}
-                            className="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-[#111936] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                            className="h-10 px-3 rounded-xl pa-row border text-slate-800 dark:text-[#F8FAFC] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                           >
-                            <BookOpen size={14} className="text-[#C9A84C]" />
-                            <span>Revision Deck</span>
+                            <BookOpen size={14} className="text-amber-600 dark:text-[#f59e0b]" />
+                            <span>Crux Notes</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleLaunchFromLanding('practice')}
-                            className="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-[#111936] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                            className="h-10 px-3 rounded-xl pa-row border text-slate-800 dark:text-[#F8FAFC] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                           >
-                            <ClipboardList size={14} className="text-blue-500" />
-                            <span>Practice Cases</span>
+                            <ClipboardList size={14} className="text-sky-600 dark:text-[#7bd0ff]" />
+                            <span>Exam Practice</span>
                           </button>
                         </div>
 
                         <button
                           type="button"
                           onClick={() => handleLaunchFromLanding('dashboard')}
-                          className="w-full py-3.5 px-5 bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 rounded-xl text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
+                          className="w-full h-12 px-5 rounded-xl pa-amber-btn text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all group"
                         >
-                          <LayoutDashboard size={16} />
+                          <LayoutDashboard size={17} />
                           <span>Enter Full Study Dashboard</span>
-                          <ArrowRight size={15} />
+                          <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
                         </button>
                       </div>
                     ) : (
                       <>
                         {!isSupabaseConfigured && (
-                          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/60 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-2.5">
+                          <div className="p-3.5 rounded-2xl bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs flex items-start gap-2.5 text-left">
                             <AlertTriangle size={16} className="shrink-0 mt-0.5" />
                             <span>
                               Supabase configuration is missing in this environment. Please set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY before signing in.
@@ -4489,26 +4550,26 @@ export default function App() {
                         )}
 
                         {authMessage && (
-                          <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/60 text-emerald-800 dark:text-emerald-300 text-xs flex items-start gap-2.5">
+                          <div className="p-3.5 rounded-2xl bg-emerald-500/12 border border-emerald-500/35 text-emerald-800 dark:text-[#56e5a9] text-xs flex items-start gap-2.5 text-left">
                             <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
                             <span>{authMessage}</span>
                           </div>
                         )}
 
                         {authError && (
-                          <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700/60 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2.5">
+                          <div className="p-3.5 rounded-2xl bg-rose-500/12 border border-rose-500/35 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2.5 text-left">
                             <AlertTriangle size={16} className="shrink-0 mt-0.5" />
                             <span>{authError}</span>
                           </div>
                         )}
 
                         {pendingConfirmationEmail && !isPasswordRecovery && authMode !== 'forgot' && (
-                          <div className="p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-300/80 dark:border-amber-700/50 flex items-center justify-between gap-2 text-left">
+                          <div className="p-3.5 rounded-2xl pa-amber-banner border flex items-center justify-between gap-3 text-left">
                             <div className="min-w-0">
-                              <p className="text-[11px] font-bold text-amber-900 dark:text-amber-200 truncate">
+                              <p className="text-xs font-bold text-slate-900 dark:text-[#ffc174] truncate">
                                 Didn&apos;t receive the confirmation email for {pendingConfirmationEmail}?
                               </p>
-                              <p className="text-[10px] text-amber-700 dark:text-amber-300/90">
+                              <p className="text-[11px] text-slate-600 dark:text-[#d4e4fa] mt-0.5">
                                 Check your spam folder or send a fresh verification link.
                               </p>
                             </div>
@@ -4516,33 +4577,36 @@ export default function App() {
                               type="button"
                               onClick={handleResendConfirmation}
                               disabled={isResendingConfirmation || isSigningIn || !isSupabaseConfigured}
-                              className="shrink-0 px-3 py-1.5 rounded-lg bg-[#021027] hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-50 text-[#C9A84C] border border-[#C9A84C]/40 text-[11px] font-black uppercase tracking-wider cursor-pointer transition-colors"
+                              className="shrink-0 h-9 px-3.5 rounded-xl pa-amber-btn disabled:opacity-50 text-xs font-bold cursor-pointer transition-all"
                             >
-                              {isResendingConfirmation ? 'Sending...' : 'Resend Email'}
+                              {isResendingConfirmation ? 'Sending...' : 'Resend'}
                             </button>
                           </div>
                         )}
 
                         <div className="space-y-4">
-                          <div className="rounded-xl bg-slate-50 dark:bg-[#111936] border border-slate-200 dark:border-slate-800 p-4 space-y-3">
-                            {isPasswordRecovery ? (
-                              <>
-                                <div className="space-y-1 text-left">
-                                  <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                                    Create a New Password
-                                  </h3>
-                                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                                    Enter a strong password (at least 8 characters with uppercase, lowercase, number &amp; special symbol) to secure your practACE account.
-                                  </p>
-                                </div>
+                          {isPasswordRecovery ? (
+                            <div className="space-y-4 text-left">
+                              <div className="space-y-1">
+                                <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
+                                  Create a New Password
+                                </h3>
+                                <p className="text-xs text-slate-500 dark:text-[#94a3b8]">
+                                  Use at least 8 characters with uppercase, lowercase, number &amp; special symbol.
+                                </p>
+                              </div>
 
-                                <form onSubmit={handleUpdatePassword} className="space-y-2.5 text-left">
-                                  <div>
-                                    <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                                      New Password
-                                    </label>
+                              <form onSubmit={handleUpdatePassword} className="space-y-3.5">
+                                <div>
+                                  <label className="block text-xs font-semibold text-slate-700 dark:text-[#d4e4fa] mb-1.5">
+                                    New Password
+                                  </label>
+                                  <div className="relative">
+                                    <span className="material-symbols-outlined text-[18px] text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                                      lock
+                                    </span>
                                     <input
-                                      type="password"
+                                      type={showAuthPassword ? 'text' : 'password'}
                                       required
                                       minLength={8}
                                       autoComplete="new-password"
@@ -4550,15 +4614,31 @@ export default function App() {
                                       onChange={(e) => setPasswordInput(e.target.value)}
                                       placeholder="Min 8 chars (A-Z, a-z, 0-9 & symbol)"
                                       disabled={isSigningIn || !isSupabaseConfigured}
-                                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070b19] text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/60"
+                                      className="w-full h-11 pl-10 pr-10 rounded-xl border pa-auth-input text-xs sm:text-[13px] font-medium transition-all"
                                     />
+                                    <button
+                                      type="button"
+                                      tabIndex={-1}
+                                      onClick={() => setShowAuthPassword((v) => !v)}
+                                      aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
+                                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                                    >
+                                      <span className="material-symbols-outlined text-[18px]">
+                                        {showAuthPassword ? 'visibility_off' : 'visibility'}
+                                      </span>
+                                    </button>
                                   </div>
-                                  <div>
-                                    <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                                      Confirm New Password
-                                    </label>
+                                </div>
+                                <div>
+                                  <label className="block text-xs font-semibold text-slate-700 dark:text-[#d4e4fa] mb-1.5">
+                                    Confirm New Password
+                                  </label>
+                                  <div className="relative">
+                                    <span className="material-symbols-outlined text-[18px] text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                                      verified_user
+                                    </span>
                                     <input
-                                      type="password"
+                                      type={showAuthPassword ? 'text' : 'password'}
                                       required
                                       minLength={8}
                                       autoComplete="new-password"
@@ -4566,70 +4646,75 @@ export default function App() {
                                       onChange={(e) => setConfirmPasswordInput(e.target.value)}
                                       placeholder="Re-enter your new password"
                                       disabled={isSigningIn || !isSupabaseConfigured}
-                                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070b19] text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/60"
+                                      className="w-full h-11 pl-10 pr-3.5 rounded-xl border pa-auth-input text-xs sm:text-[13px] font-medium transition-all"
                                     />
                                   </div>
-                                  <button
-                                    type="submit"
-                                    disabled={isSigningIn || !isSupabaseConfigured}
-                                    className="w-full py-3.5 px-5 bg-[#C9A84C] hover:bg-[#b0913e] disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 rounded-xl text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/20 flex items-center justify-center gap-2.5 transition-all active:scale-98 cursor-pointer"
-                                  >
-                                    {isSigningIn ? (
-                                      <>
-                                        <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                                        <span>Updating password...</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Lock size={16} />
-                                        <span>Update Password</span>
-                                        <ArrowRight size={15} />
-                                      </>
-                                    )}
-                                  </button>
-                                </form>
+                                </div>
+                                <button
+                                  type="submit"
+                                  disabled={isSigningIn || !isSupabaseConfigured}
+                                  className="w-full h-12 px-5 rounded-xl pa-amber-btn disabled:opacity-60 disabled:cursor-not-allowed text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer group"
+                                >
+                                  {isSigningIn ? (
+                                    <>
+                                      <div className="w-4 h-4 border-2 border-[#451a03] border-t-transparent rounded-full animate-spin" />
+                                      <span>Updating password...</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Lock size={16} />
+                                      <span>Update Password</span>
+                                      <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                                    </>
+                                  )}
+                                </button>
+                              </form>
 
+                              <button
+                                type="button"
+                                onClick={handleCancelPasswordRecovery}
+                                disabled={isSigningIn}
+                                className="w-full py-1.5 text-xs font-semibold text-slate-500 dark:text-[#94a3b8] hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer text-center"
+                              >
+                                {currentUser ? 'Cancel & Return to Dashboard' : 'Cancel & Back to Sign In'}
+                              </button>
+                            </div>
+                          ) : authMode === 'forgot' ? (
+                            <div className="space-y-4 text-left">
+                              <div className="flex items-center justify-between">
                                 <button
                                   type="button"
-                                  onClick={handleCancelPasswordRecovery}
-                                  disabled={isSigningIn}
-                                  className="w-full py-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
+                                  onClick={() => {
+                                    setAuthMode('signin');
+                                    setIsAuthErrorGate(false);
+                                    setAuthError(null);
+                                    setAuthMessage(null);
+                                  }}
+                                  className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 dark:text-[#ffc174] hover:underline transition-colors cursor-pointer"
                                 >
-                                  {currentUser ? 'Cancel & Return to Dashboard' : 'Cancel & Back to Sign In'}
+                                  <ChevronLeft size={14} />
+                                  <span>Back to Sign In</span>
                                 </button>
-                              </>
-                            ) : authMode === 'forgot' ? (
-                              <>
-                                <div className="flex items-center justify-between">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setAuthMode('signin');
-                                      setIsAuthErrorGate(false);
-                                      setAuthError(null);
-                                      setAuthMessage(null);
-                                    }}
-                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-                                  >
-                                    <ChevronLeft size={14} />
-                                    <span>Back to Sign In</span>
-                                  </button>
-                                </div>
+                              </div>
 
-                                <div className="space-y-1 text-left">
-                                  <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                                    Reset Your Password
-                                  </h3>
-                                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                                    Enter your registered student email address and we&apos;ll send you a link to set a new password.
-                                  </p>
-                                </div>
+                              <div className="space-y-1">
+                                <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
+                                  Reset Your Password
+                                </h3>
+                                <p className="text-xs text-slate-500 dark:text-[#94a3b8]">
+                                  Enter your registered student email address and we&apos;ll send you a secure reset link.
+                                </p>
+                              </div>
 
-                                <form onSubmit={handlePasswordResetRequest} className="space-y-2.5 text-left">
-                                  <div>
-                                    <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                                      Email Address
-                                    </label>
+                              <form onSubmit={handlePasswordResetRequest} className="space-y-3.5">
+                                <div>
+                                  <label className="block text-xs font-semibold text-slate-700 dark:text-[#d4e4fa] mb-1.5">
+                                    Email Address
+                                  </label>
+                                  <div className="relative">
+                                    <span className="material-symbols-outlined text-[18px] text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                                      mail
+                                    </span>
                                     <input
                                       type="email"
                                       required
@@ -4638,93 +4723,101 @@ export default function App() {
                                       onChange={(e) => setEmailInput(e.target.value)}
                                       placeholder="student@example.com"
                                       disabled={isSigningIn || !isSupabaseConfigured}
-                                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070b19] text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/60"
+                                      className="w-full h-11 pl-10 pr-3.5 rounded-xl border pa-auth-input text-xs sm:text-[13px] font-medium transition-all"
                                     />
                                   </div>
+                                </div>
+                                <button
+                                  type="submit"
+                                  disabled={isSigningIn || !isSupabaseConfigured}
+                                  className="w-full h-12 px-5 rounded-xl pa-amber-btn disabled:opacity-60 disabled:cursor-not-allowed text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer group"
+                                >
+                                  {isSigningIn ? (
+                                    <>
+                                      <div className="w-4 h-4 border-2 border-[#451a03] border-t-transparent rounded-full animate-spin" />
+                                      <span>Sending reset link...</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Mail size={16} />
+                                      <span>Send Reset Link</span>
+                                      <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                                    </>
+                                  )}
+                                </button>
+                              </form>
+
+                              <div className="pt-3 border-t pa-divider space-y-2.5">
+                                <p className="text-xs font-semibold text-slate-600 dark:text-[#d4e4fa]">
+                                  Link not opening on your device? Paste the reset URL or 6-digit recovery code:
+                                </p>
+                                <form onSubmit={handleManualRecoveryVerify} className="flex flex-col sm:flex-row gap-2">
+                                  <input
+                                    type="text"
+                                    value={recoveryLinkOrCodeInput}
+                                    onChange={(e) => setRecoveryLinkOrCodeInput(e.target.value)}
+                                    placeholder="Paste reset link URL or 6-digit code"
+                                    disabled={isSigningIn || !isSupabaseConfigured}
+                                    className="flex-1 h-10 px-3.5 rounded-xl border pa-auth-input text-xs font-medium transition-all"
+                                  />
                                   <button
                                     type="submit"
-                                    disabled={isSigningIn || !isSupabaseConfigured}
-                                    className="w-full py-3.5 px-5 bg-[#C9A84C] hover:bg-[#b0913e] disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 rounded-xl text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/20 flex items-center justify-center gap-2.5 transition-all active:scale-98 cursor-pointer"
+                                    disabled={isSigningIn || !isSupabaseConfigured || !recoveryLinkOrCodeInput.trim()}
+                                    className="h-10 px-4 rounded-xl pa-row border disabled:opacity-50 disabled:cursor-not-allowed text-amber-700 dark:text-[#ffc174] text-xs font-bold whitespace-nowrap cursor-pointer transition-all"
                                   >
-                                    {isSigningIn ? (
-                                      <>
-                                        <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                                        <span>Sending reset link...</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Mail size={16} />
-                                        <span>Send Reset Link</span>
-                                        <ArrowRight size={15} />
-                                      </>
-                                    )}
+                                    Verify Code
                                   </button>
                                 </form>
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              {/* Sleek Amber Segmented Mode Switcher */}
+                              <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-200/65 dark:bg-[#071322] border border-slate-300/50 dark:border-white/[0.07]">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setAuthMode('signin');
+                                    setAuthError(null);
+                                    setAuthMessage(null);
+                                  }}
+                                  className={`h-10 rounded-xl text-xs sm:text-[13px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                                    authMode === 'signin'
+                                      ? 'bg-[#f59e0b] text-[#451a03] shadow-[0_4px_14px_-2px_rgba(245,158,11,0.45)]'
+                                      : 'text-slate-600 dark:text-[#94a3b8] hover:text-slate-900 dark:hover:text-white'
+                                  }`}
+                                >
+                                  <span className="material-symbols-outlined text-[16px]">login</span>
+                                  <span>Sign In</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setAuthMode('signup');
+                                    setAuthError(null);
+                                    setAuthMessage(null);
+                                  }}
+                                  className={`h-10 rounded-xl text-xs sm:text-[13px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                                    authMode === 'signup'
+                                      ? 'bg-[#f59e0b] text-[#451a03] shadow-[0_4px_14px_-2px_rgba(245,158,11,0.45)]'
+                                      : 'text-slate-600 dark:text-[#94a3b8] hover:text-slate-900 dark:hover:text-white'
+                                  }`}
+                                >
+                                  <span className="material-symbols-outlined text-[16px]">person_add</span>
+                                  <span>Create Account</span>
+                                </button>
+                              </div>
 
-                                <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 text-left space-y-2">
-                                  <p className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                                    Link not opening on your device? Paste the email reset link or 6-digit recovery code here:
-                                  </p>
-                                  <form onSubmit={handleManualRecoveryVerify} className="flex flex-col sm:flex-row gap-2">
-                                    <input
-                                      type="text"
-                                      value={recoveryLinkOrCodeInput}
-                                      onChange={(e) => setRecoveryLinkOrCodeInput(e.target.value)}
-                                      placeholder="Paste email reset link URL or 6-digit code"
-                                      disabled={isSigningIn || !isSupabaseConfigured}
-                                      className="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070b19] text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/60"
-                                    />
-                                    <button
-                                      type="submit"
-                                      disabled={isSigningIn || !isSupabaseConfigured || !recoveryLinkOrCodeInput.trim()}
-                                      className="px-3.5 py-2 rounded-lg bg-[#021027] hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-[#C9A84C] border border-[#C9A84C]/40 text-xs font-black uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors"
-                                    >
-                                      Verify Link / Code
-                                    </button>
-                                  </form>
-                                </div>
-                              </>
-                            ) : (
-                              <>
-                                <div className="grid grid-cols-2 gap-1.5 bg-slate-200/70 dark:bg-[#070b19] p-1 rounded-lg">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setAuthMode('signin');
-                                      setAuthError(null);
-                                      setAuthMessage(null);
-                                    }}
-                                    className={`py-1.5 rounded-md text-xs font-black transition-all cursor-pointer ${
-                                      authMode === 'signin'
-                                        ? 'bg-white dark:bg-[#172142] text-slate-900 dark:text-white shadow-sm'
-                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                                    }`}
-                                  >
-                                    Sign In
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setAuthMode('signup');
-                                      setAuthError(null);
-                                      setAuthMessage(null);
-                                    }}
-                                    className={`py-1.5 rounded-md text-xs font-black transition-all cursor-pointer ${
-                                      authMode === 'signup'
-                                        ? 'bg-white dark:bg-[#172142] text-slate-900 dark:text-white shadow-sm'
-                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                                    }`}
-                                  >
-                                    Create Account
-                                  </button>
-                                </div>
-
-                                <form onSubmit={handleEmailAuth} className="space-y-2.5 text-left">
-                                  {authMode === 'signup' && (
-                                    <div>
-                                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                                        Full Name
-                                      </label>
+                              <form onSubmit={handleEmailAuth} className="space-y-3.5 text-left">
+                                {authMode === 'signup' && (
+                                  <div>
+                                    <label className="block text-xs font-semibold text-slate-700 dark:text-[#d4e4fa] mb-1.5">
+                                      Full Name
+                                    </label>
+                                    <div className="relative">
+                                      <span className="material-symbols-outlined text-[18px] text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                                        person
+                                      </span>
                                       <input
                                         type="text"
                                         maxLength={120}
@@ -4732,14 +4825,20 @@ export default function App() {
                                         onChange={(e) => setFullNameInput(e.target.value)}
                                         placeholder="e.g. Ananya Sharma"
                                         disabled={isSigningIn || !isSupabaseConfigured}
-                                        className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070b19] text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/60"
+                                        className="w-full h-11 pl-10 pr-3.5 rounded-xl border pa-auth-input text-xs sm:text-[13px] font-medium transition-all"
                                       />
                                     </div>
-                                  )}
-                                  <div>
-                                    <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                                      Email Address
-                                    </label>
+                                  </div>
+                                )}
+
+                                <div>
+                                  <label className="block text-xs font-semibold text-slate-700 dark:text-[#d4e4fa] mb-1.5">
+                                    Email Address
+                                  </label>
+                                  <div className="relative">
+                                    <span className="material-symbols-outlined text-[18px] text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                                      mail
+                                    </span>
                                     <input
                                       type="email"
                                       required
@@ -4748,31 +4847,37 @@ export default function App() {
                                       onChange={(e) => setEmailInput(e.target.value)}
                                       placeholder="student@example.com"
                                       disabled={isSigningIn || !isSupabaseConfigured}
-                                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070b19] text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/60"
+                                      className="w-full h-11 pl-10 pr-3.5 rounded-xl border pa-auth-input text-xs sm:text-[13px] font-medium transition-all"
                                     />
                                   </div>
-                                  <div>
-                                    <div className="flex items-center justify-between mb-1">
-                                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                                        Password
-                                      </label>
-                                      {authMode === 'signin' && (
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            setAuthMode('forgot');
-                                            setAuthError(null);
-                                            setAuthMessage(null);
-                                            setPasswordInput('');
-                                          }}
-                                          className="text-[11px] font-bold text-[#9a7b24] dark:text-[#C9A84C] hover:underline cursor-pointer"
-                                        >
-                                          Forgot password?
-                                        </button>
-                                      )}
-                                    </div>
+                                </div>
+
+                                <div>
+                                  <div className="flex items-center justify-between mb-1.5">
+                                    <label className="block text-xs font-semibold text-slate-700 dark:text-[#d4e4fa]">
+                                      Password
+                                    </label>
+                                    {authMode === 'signin' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setAuthMode('forgot');
+                                          setAuthError(null);
+                                          setAuthMessage(null);
+                                          setPasswordInput('');
+                                        }}
+                                        className="text-xs font-bold text-amber-700 dark:text-[#ffc174] hover:underline cursor-pointer"
+                                      >
+                                        Forgot password?
+                                      </button>
+                                    )}
+                                  </div>
+                                  <div className="relative">
+                                    <span className="material-symbols-outlined text-[18px] text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                                      lock
+                                    </span>
                                     <input
-                                      type="password"
+                                      type={showAuthPassword ? 'text' : 'password'}
                                       required
                                       minLength={authMode === 'signup' ? 8 : 6}
                                       autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'}
@@ -4784,40 +4889,58 @@ export default function App() {
                                           : 'Enter your password'
                                       }
                                       disabled={isSigningIn || !isSupabaseConfigured}
-                                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070b19] text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/60"
+                                      className="w-full h-11 pl-10 pr-10 rounded-xl border pa-auth-input text-xs sm:text-[13px] font-medium transition-all"
                                     />
+                                    <button
+                                      type="button"
+                                      tabIndex={-1}
+                                      onClick={() => setShowAuthPassword((v) => !v)}
+                                      aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
+                                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                                    >
+                                      <span className="material-symbols-outlined text-[18px]">
+                                        {showAuthPassword ? 'visibility_off' : 'visibility'}
+                                      </span>
+                                    </button>
                                   </div>
+                                </div>
+
+                                <div className="pt-1">
                                   <button
                                     type="submit"
                                     disabled={isSigningIn || !isSupabaseConfigured}
-                                    className="w-full py-3.5 px-5 bg-[#C9A84C] hover:bg-[#b0913e] disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 rounded-xl text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/20 flex items-center justify-center gap-2.5 transition-all active:scale-98 cursor-pointer"
+                                    className="w-full h-12 px-5 rounded-xl pa-amber-btn disabled:opacity-60 disabled:cursor-not-allowed text-[13px] sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer group"
                                   >
                                     {isSigningIn ? (
                                       <>
-                                        <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+                                        <div className="w-4 h-4 border-2 border-[#451a03] border-t-transparent rounded-full animate-spin" />
                                         <span>{authMode === 'signin' ? 'Signing in...' : 'Creating account...'}</span>
                                       </>
                                     ) : (
                                       <>
-                                        <Mail size={16} />
-                                        <span>{authMode === 'signin' ? 'Sign In with Email' : 'Create Student Account'}</span>
-                                        <ArrowRight size={15} />
+                                        <span className="material-symbols-outlined text-[18px]">
+                                          {authMode === 'signin' ? 'login' : 'rocket_launch'}
+                                        </span>
+                                        <span>
+                                          {authMode === 'signin' ? 'Sign In to Workspace' : 'Create Free Student Account'}
+                                        </span>
+                                        <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
                                       </>
                                     )}
                                   </button>
-                                </form>
-                              </>
-                            )}
-                          </div>
+                                </div>
+                              </form>
+                            </>
+                          )}
 
                           {isGoogleProviderEnabled && !isPasswordRecovery && authMode !== 'forgot' && (
                             <>
-                              <div className="flex items-center gap-3">
-                                <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                              <div className="flex items-center gap-3 pt-1">
+                                <div className="h-px flex-1 bg-slate-200 dark:bg-white/[0.08]" />
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#94a3b8]">
                                   or continue with
                                 </span>
-                                <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                                <div className="h-px flex-1 bg-slate-200 dark:bg-white/[0.08]" />
                               </div>
 
                               <button
@@ -4825,17 +4948,25 @@ export default function App() {
                                 onClick={handleGoogleSignIn}
                                 disabled={isSigningIn || !isSupabaseConfigured}
                                 aria-label="Sign in with Google to access practACE and save progress"
-                                className="w-full py-2.5 px-4 bg-[#021027] hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg text-xs font-black uppercase tracking-wider border border-[#C9A84C]/40 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                                className="w-full h-11 px-4 rounded-xl pa-row border disabled:opacity-60 disabled:cursor-not-allowed text-slate-800 dark:text-[#F8FAFC] text-xs sm:text-[13px] font-bold flex items-center justify-center gap-2.5 transition-all cursor-pointer"
                               >
-                                <CloudLightning size={14} className="text-[#C9A84C]" />
+                                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                  <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z" />
+                                  <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z" />
+                                  <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z" />
+                                  <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 20.4 7.4 23 12 23z" />
+                                </svg>
                                 <span>Continue with Google</span>
                               </button>
                             </>
                           )}
 
-                          <p className="text-[11px] text-center text-slate-500 dark:text-slate-400 font-medium">
-                            100% free student registration • Cloud progress backup across all devices
-                          </p>
+                          <div className="pt-2 border-t pa-divider flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-[#94a3b8] font-medium">
+                            <span className="material-symbols-outlined text-[14px] text-emerald-600 dark:text-[#56e5a9]">
+                              lock
+                            </span>
+                            <span>100% free student registration · Cloud progress backup across devices</span>
+                          </div>
                         </div>
                       </>
                     )}
