@@ -215,6 +215,7 @@ export default function App() {
   const [showProfileMenu, setShowProfileMenu] = useState<boolean>(false);
   const [showLandingPage, setShowLandingPage] = useState<boolean>(false);
   const [landingCurriculumTab, setLandingCurriculumTab] = useState<'setA' | 'setB'>('setA');
+  const [landingModuleFilter, setLandingModuleFilter] = useState<'all' | 'revision' | 'practice'>('all');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [activeLegalDoc, setActiveLegalDoc] = useState<
     'sitemap' | 'security' | 'privacy' | 'terms' | 'disclaimer' | 'cookies' | null
@@ -3986,81 +3987,181 @@ export default function App() {
 
     const openAppWorkspaceFromLanding = handleLaunchFromLanding;
 
+    const coreLandingModules = [
+      {
+        id: 'crux-notes',
+        category: 'revision' as const,
+        title: 'Crux Notes & Blueprints',
+        tag: 'Curated Library',
+        tagColor: 'text-amber-600 dark:text-[#ffc174]',
+        iconBg: 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: BookOpen,
+        desc: 'Condense bulky ICAI modules into high-retention chapter summaries, sections, and costing frameworks.',
+        cta: 'Open Revision Studio',
+        onClick: () => handleLaunchFromLanding('revision', activeSubject, { revisionView: 'study' })
+      },
+      {
+        id: 'flashcards',
+        category: 'revision' as const,
+        title: '3D Active Recall Flashcards',
+        tag: '220+ Cards',
+        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: Award,
+        desc: 'Flip interactive 3D cards, track Known vs. Still Learning status, and test bidirectional recall.',
+        cta: 'Open Flashcards',
+        onClick: () => handleLaunchFromLanding('revision', activeSubject, { revisionView: 'flashcards' })
+      },
+      {
+        id: 'limit-charts',
+        category: 'revision' as const,
+        title: 'Statutory Limit Charts',
+        tag: 'Visual Rules',
+        tagColor: 'text-amber-600 dark:text-[#ffc174]',
+        iconBg: 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: BarChart2,
+        desc: 'Scan every critical statutory time limit (days), approval threshold, and monetary penalty at a glance.',
+        cta: 'View Limit Charts',
+        onClick: () => handleLaunchFromLanding('revision', 'setA', { revisionView: 'study' })
+      },
+      {
+        id: 'pdf-vault',
+        category: 'revision' as const,
+        title: 'Saved Vault & PDF Export',
+        tag: 'A4 Ready',
+        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: Download,
+        desc: 'Bookmark tricky MCQs into your personal vault and download formatted A4 PDF study handouts anytime.',
+        cta: 'Open Saved Vault',
+        onClick: () => handleLaunchFromLanding('dashboard')
+      },
+      {
+        id: 'cases',
+        category: 'practice' as const,
+        title: 'Case Scenario Practice',
+        tag: '80+ Cases',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: ClipboardList,
+        desc: 'Practise full-length integrated SPOM case scenarios with explanations and Examiner Trap warnings.',
+        cta: 'Open Practice Arena',
+        onClick: () => handleLaunchFromLanding('practice', activeSubject, { practiceView: 'cases' })
+      },
+      {
+        id: 'simulators',
+        category: 'practice' as const,
+        title: '9 Live Exam Simulators',
+        tag: 'Interactive',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: Calculator,
+        desc: 'Explore 4 SCMPE costing sandboxes (OEE, Pareto, Target Costing) and 5 Set A legal calculators.',
+        cta: 'Launch Simulators',
+        onClick: () => handleLaunchFromLanding('sandbox')
+      },
+      {
+        id: 'cbt-mock',
+        category: 'practice' as const,
+        title: '25-Min CBT Mock Engine',
+        tag: 'Exam Simulation',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: Timer,
+        desc: 'Run timed exam-grade CBT mocks with question palette, review flags, and chapter accuracy scorecards.',
+        cta: 'Start Mock Test',
+        onClick: () => handleLaunchFromLanding('mock')
+      },
+      {
+        id: 'analytics',
+        category: 'practice' as const,
+        title: 'Accuracy & Cloud Sync',
+        tag: 'Live Telemetry',
+        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: LayoutDashboard,
+        desc: 'Monitor chapter completion, accuracy trends, and synced progress across laptop, tablet, and mobile.',
+        cta: 'Open Dashboard',
+        onClick: () => handleLaunchFromLanding('dashboard')
+      }
+    ];
+
+    const preparationPhases = [
+      {
+        step: '01. First Read',
+        badgeColor: 'text-amber-600 dark:text-[#f59e0b]',
+        iconBg: 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: BookOpen,
+        title: 'Foundation & Syllabus Coverage',
+        desc: 'Master statutory sections and costing frameworks with concise crux summaries and centralized visual blueprints.',
+        items: ['24 core chapters across Set A & Set B', 'High-retention notes & statutory limit charts']
+      },
+      {
+        step: '02. Case Drills',
+        badgeColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: Award,
+        title: 'Application & Active Recall',
+        desc: 'Strengthen exam recall through integrated case scenarios, live formula sandboxes, and 3D spaced-repetition flashcards.',
+        items: ['80+ ICAI-pattern cases & 800+ MCQs', 'Bookmarked tricky questions & trap warnings']
+      },
+      {
+        step: '03. Exam Window',
+        badgeColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: Timer,
+        title: 'CBT Mock & Final Sprint',
+        desc: 'Simulate real exam pressure with 25-minute timed mocks, accuracy scorecards, and downloadable A4 revision sheets.',
+        items: ['Timed CBT mocks with review palette', 'Cloud-synced dashboard across all devices']
+      }
+    ];
+
     return (
       <div
         onContextMenu={(e) => e.preventDefault()}
-        className={`min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans select-none antialiased transition-all duration-200 ${theme === 'dark' ? 'dark bg-[#070b19] text-[#e2e8f0]' : ''}`}
+        className={`min-h-screen pa-landing flex flex-col font-sans select-none antialiased transition-colors duration-200 ${theme === 'dark' ? 'dark' : ''}`}
       >
-        {/* Sticky Executive Landing Navbar */}
-        <header className="sticky top-0 bg-[#021027]/95 backdrop-blur-md border-b border-[#C9A84C]/30 text-white shadow-lg z-40 px-3 sm:px-6 py-2.5 sm:py-3">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <a
-                href="#top"
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="flex-shrink-0 flex items-center justify-center cursor-pointer"
-              >
-                <img
-                  src={practAceLogoImg}
-                  alt="practACE — Plan Revise Analyse Correct Track"
-                  width={386}
-                  height={100}
-                  fetchPriority="high"
-                  decoding="sync"
-                  className="h-8 sm:h-[42px] md:h-[46px] w-auto object-contain"
-                  referrerPolicy="no-referrer"
-                />
-              </a>
-              <div className="hidden sm:flex flex-col text-left border-l border-slate-800 pl-3 min-w-0">
-                <span className="text-xs font-extrabold text-slate-100 tracking-wide truncate">
-                  pract<span className="text-[#C9A84C]">ACE</span> — CA Final SPOM Set A &amp; Set B Suite
-                </span>
-                <span className="text-[10px] uppercase text-[#C9A84C] font-extrabold tracking-widest truncate">
-                  Plan &nbsp; Revise &nbsp; Analyse &nbsp; Correct &nbsp; Track
-                </span>
-              </div>
-            </div>
+        {/* Top Bar — Clean Centered Wordmark + Utility Controls */}
+        <header className="sticky top-0 z-40 border-b pa-divider bg-white/80 dark:bg-[#051424]/88 backdrop-blur-md">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between sm:justify-center relative gap-3">
+            <a
+              href="#top"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="flex items-center gap-2.5 cursor-pointer shrink-0"
+            >
+              <img
+                src={practAceLogoImg}
+                alt="practACE — Plan Revise Analyse Correct Track"
+                width={386}
+                height={100}
+                fetchPriority="high"
+                decoding="sync"
+                className="h-9 sm:h-12 md:h-14 w-auto object-contain"
+                referrerPolicy="no-referrer"
+              />
+            </a>
 
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <a
-                href="https://www.linkedin.com/company/pract-ace/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Follow practACE on LinkedIn"
-                className="hidden md:flex items-center justify-center gap-1.5 px-2.5 py-1.5 bg-slate-800 hover:bg-[#0A66C2]/20 text-slate-300 hover:text-sky-300 rounded-full transition-all border border-slate-700 hover:border-[#0A66C2]/60 text-xs font-bold cursor-pointer shrink-0"
-                title="Follow practACE on LinkedIn"
-              >
-                <Linkedin size={13} className="text-[#0A66C2] dark:text-sky-400" />
-                <span className="hidden xl:inline">LinkedIn</span>
-              </a>
-              <a
-                href="https://discord.gg/buecjd45u"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Join practACE Discord Community"
-                className="hidden md:flex items-center justify-center gap-1.5 px-2.5 py-1.5 bg-slate-800 hover:bg-[#5865F2]/25 text-slate-300 hover:text-indigo-300 rounded-full transition-all border border-slate-700 hover:border-[#5865F2]/60 text-xs font-bold cursor-pointer shrink-0"
-                title="Join practACE Discord Community"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                  className="w-3.5 h-3.5 text-[#5865F2] dark:text-indigo-400"
-                >
-                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-                </svg>
-                <span className="hidden xl:inline">Discord</span>
-              </a>
+            <div className="flex items-center gap-2 sm:absolute sm:right-6">
               <button
+                type="button"
                 onClick={() => setTheme(prev => prev === 'light' ? 'dark' : 'light')}
-                aria-label={theme === 'light' ? 'Toggle Theme to Dark Mode' : 'Toggle Theme to Light Mode'}
-                title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-                className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-full transition-all border border-slate-700 cursor-pointer shrink-0"
+                aria-label={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+                className="h-10 sm:h-11 px-3 sm:px-3.5 rounded-xl pa-surface border text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-amber-500/40 flex items-center gap-2 cursor-pointer transition-all shrink-0"
               >
-                {theme === 'light' ? <Moon size={14} className="text-sky-400" /> : <Sun size={14} className="text-[#C9A84C]" />}
+                {theme === 'light' ? (
+                  <>
+                    <Moon size={15} className="text-sky-600" />
+                    <span className="hidden sm:inline">Dark</span>
+                  </>
+                ) : (
+                  <>
+                    <Sun size={15} className="text-[#f59e0b]" />
+                    <span className="hidden sm:inline">Light</span>
+                  </>
+                )}
               </button>
 
               {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
@@ -4070,184 +4171,456 @@ export default function App() {
                     setShowLandingPage(false);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="px-3 sm:px-3.5 py-1.5 rounded-full bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-md shadow-[#C9A84C]/20 flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap"
+                  className="h-10 sm:h-11 px-4 sm:px-5 rounded-xl pa-amber-btn text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer transition-all whitespace-nowrap"
                 >
+                  <LayoutDashboard size={15} />
                   <span>Dashboard</span>
-                  <ArrowRight size={13} />
                 </button>
               ) : (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => scrollToAuthPortal('signin')}
-                    className="px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] sm:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap"
-                  >
-                    Sign In
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollToAuthPortal('signup')}
-                    className="inline-flex items-center gap-1 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-md shadow-[#C9A84C]/20 cursor-pointer transition-all whitespace-nowrap"
-                  >
-                    <span>Start Free</span>
-                    <ArrowRight size={12} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => scrollToAuthPortal('signin')}
+                  className="h-10 sm:h-11 px-4 sm:px-5 rounded-xl pa-amber-btn text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer transition-all whitespace-nowrap"
+                >
+                  <Lock size={14} />
+                  <span>Sign In</span>
+                </button>
               )}
             </div>
           </div>
         </header>
 
         <main id="top" className="flex-1">
-          {/* HERO SECTION: 2-Column Split (Brand Value Proposition Left + Interactive Auth / Launch Portal Right) */}
-          <section className="relative overflow-hidden py-8 sm:py-14 lg:py-18 px-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800/80">
+          {/* HERO SECTION — 12-Column Split (Left Pitch & CTAs / Right Closed-Loop Workflow Card) */}
+          <section className="py-10 sm:py-16 lg:py-20 px-4 sm:px-6 border-b pa-divider">
             <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              {/* Left Column: Hero Pitch, Motto & Live Metrics (7 Cols) */}
-              <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-left">
-                <div className="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#021027] text-white border border-[#C9A84C]/40 shadow-sm max-w-full">
-                  <Sparkles size={13} className="text-[#C9A84C] shrink-0" />
-                  <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-[#C9A84C]">
-                    ICAI CA Final SPOM Companion
-                  </span>
-                  <span className="text-slate-500 hidden xs:inline">•</span>
-                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-200">
-                    Set A (Laws) &amp; Set B (SCMPE)
-                  </span>
+              {/* Left Column (7 Cols) */}
+              <div className="lg:col-span-7 space-y-6 text-left">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-wide">
+                  <span className="text-amber-600 dark:text-[#ffc174]">Live for CA Final SPOM</span>
+                  <span className="text-slate-400">·</span>
+                  <span className="text-emerald-600 dark:text-[#56e5a9]">Set A (Laws) &amp; Set B (SCMPE)</span>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-none">
-                      pract<span className="text-[#C9A84C]">ACE</span>
+                <div className="space-y-4">
+                  <h1 className="text-3xl sm:text-4xl xl:text-[44px] xl:leading-[52px] font-extrabold tracking-[-0.025em] text-slate-900 dark:text-[#F8FAFC]">
+                    Structured execution for your entire SPOM preparation.{' '}
+                    <span className="text-amber-600 dark:text-[#f59e0b] block mt-1">
+                      Built for Set A &amp; Set B mastery.
                     </span>
-                    <div className="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3.5 gap-y-1 text-[11px] sm:text-sm font-black uppercase tracking-[0.14em] sm:tracking-[0.2em] text-[#9a7b24] dark:text-[#C9A84C]">
-                      <span>Plan</span>
-                      <span>Revise</span>
-                      <span>Analyse</span>
-                      <span>Correct</span>
-                      <span>Track</span>
-                    </div>
-                  </div>
-
-                  <h1 className="text-2xl sm:text-4xl lg:text-[40px] font-black text-slate-900 dark:text-white tracking-tight leading-[1.18]">
-                    Conquer CA Final SPOM{' '}
-                    <span className="text-blue-600 dark:text-blue-400">Set A (Corporate Laws)</span> &amp;{' '}
-                    <span className="text-[#9a7b24] dark:text-[#C9A84C]">Set B (SCMPE)</span> in One Unified Workspace.
                   </h1>
 
-                  <p className="text-xs sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                    Built specifically for the ICAI Self-Paced Online Modules CBT format. Practise 2-mark integrated case scenarios, drill standalone statutory &amp; costing MCQs, test numerical sensitivity on 9 live simulators, and benchmark your speed with timed 25-minute mock exams.
+                  <p className="text-sm sm:text-base pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-2xl">
+                    practACE unifies crux notes, formula simulators, multi-MCQ case scenarios, and timed CBT mocks into one calm workspace—from Day 1 through your final exam sprint.
                   </p>
                 </div>
 
-                {/* Primary Hero CTAs */}
-                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
-                  {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => handleLaunchFromLanding('dashboard')}
-                        className="w-full sm:w-auto justify-center px-6 py-3.5 rounded-xl bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/25 flex items-center gap-2 cursor-pointer transition-all"
-                      >
-                        <LayoutDashboard size={17} />
-                        <span>Launch Study Dashboard</span>
-                        <ArrowRight size={16} />
-                      </button>
-                      <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => handleLaunchFromLanding('practice', 'setA')}
-                          className="w-full sm:w-auto justify-center px-4 sm:px-5 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-black uppercase tracking-wider shadow-md flex items-center gap-2 cursor-pointer transition-all"
-                        >
-                          <Scale size={15} className="shrink-0" />
-                          <span>Set A (Laws)</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleLaunchFromLanding('practice', 'setB')}
-                          className="w-full sm:w-auto justify-center px-4 sm:px-5 py-3.5 rounded-xl bg-[#021027] hover:bg-slate-800 text-[#C9A84C] border border-[#C9A84C]/40 text-xs sm:text-sm font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all"
-                        >
-                          <Calculator size={15} className="shrink-0" />
-                          <span>Set B (SCMPE)</span>
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => scrollToAuthPortal('signup')}
-                        className="w-full sm:w-auto justify-center px-6 py-3.5 rounded-xl bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/25 flex items-center gap-2 cursor-pointer transition-all"
-                      >
-                        <span>Start Practising Free</span>
-                        <ArrowRight size={16} />
-                      </button>
-                      <a
-                        href="#spom-curriculum"
-                        className="w-full sm:w-auto justify-center px-5 py-3.5 rounded-xl bg-white dark:bg-[#0c1228] hover:bg-slate-100 dark:hover:bg-[#141d3b] text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors"
-                      >
-                        <BookOpen size={16} className="text-[#C9A84C] shrink-0" />
-                        <span>Explore Set A &amp; Set B Syllabus</span>
-                      </a>
-                    </>
-                  )}
+                {/* Primary 2-Column CTA Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      currentUser && !isPasswordRecovery && !isAuthErrorGate
+                        ? handleLaunchFromLanding('dashboard')
+                        : scrollToAuthPortal('signup')
+                    }
+                    className="h-12 px-5 rounded-xl pa-amber-btn text-sm font-bold flex items-center justify-between gap-3 cursor-pointer transition-all"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <LayoutDashboard size={17} />
+                      <span>{currentUser && !isPasswordRecovery && !isAuthErrorGate ? 'Enter Dashboard' : 'Start Practising Free'}</span>
+                    </span>
+                    <ArrowRight size={16} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      currentUser && !isPasswordRecovery && !isAuthErrorGate
+                        ? handleLaunchFromLanding('practice', activeSubject, { practiceView: 'cases' })
+                        : scrollToAuthPortal('signin')
+                    }
+                    className="h-12 px-5 rounded-xl pa-surface border hover:border-sky-400/50 text-slate-900 dark:text-[#F8FAFC] text-sm font-bold flex items-center justify-between gap-3 cursor-pointer transition-all"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <ClipboardList size={17} className="text-sky-600 dark:text-[#7bd0ff]" />
+                      <span>Open Practice Arena</span>
+                    </span>
+                    <ArrowRight size={16} className="text-slate-400" />
+                  </button>
                 </div>
 
-                {/* 4 Key Curriculum Metric Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-2">
-                  <div className="p-3.5 rounded-xl bg-white dark:bg-[#0c1228] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between h-full">
-                    <div className="text-base sm:text-xl font-black text-blue-600 dark:text-blue-400 leading-tight">Set A + Set B</div>
-                    <div className="mt-1">
-                      <div className="text-[11px] font-extrabold text-slate-800 dark:text-slate-200">24 Core Chapters</div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">Laws &amp; SCMPE Full Syllabus</div>
-                    </div>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-white dark:bg-[#0c1228] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between h-full">
-                    <div className="text-base sm:text-xl font-black text-[#9a7b24] dark:text-[#C9A84C] leading-tight">80+ Cases</div>
-                    <div className="mt-1">
-                      <div className="text-[11px] font-extrabold text-slate-800 dark:text-slate-200">&amp; 800+ MCQs</div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">With Examiner Trap Warnings</div>
-                    </div>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-white dark:bg-[#0c1228] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between h-full">
-                    <div className="text-base sm:text-xl font-black text-emerald-600 dark:text-emerald-400 leading-tight">220+ Cards</div>
-                    <div className="mt-1">
-                      <div className="text-[11px] font-extrabold text-slate-800 dark:text-slate-200">3D Active Recall</div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">Flashcards &amp; Formula Quizzes</div>
-                    </div>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-white dark:bg-[#0c1228] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between h-full">
-                    <div className="text-base sm:text-xl font-black text-indigo-600 dark:text-indigo-400 leading-tight">9 Simulators</div>
-                    <div className="mt-1">
-                      <div className="text-[11px] font-extrabold text-slate-800 dark:text-slate-200">+ 25-Min CBT Mock</div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">Live Sensitivity &amp; Cloud Sync</div>
-                    </div>
-                  </div>
+                {/* Onboarding Quick-Jump Callout Strip */}
+                <div className="pa-amber-banner border rounded-2xl p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-xs sm:text-[13px] text-slate-700 dark:text-[#d4e4fa] leading-relaxed">
+                    <span className="font-bold text-slate-900 dark:text-[#ffc174]">Quick-jump your syllabus in 10 seconds:</span>{' '}
+                    Pick Set A (Corporate &amp; Economic Laws) or Set B (SCMPE) to explore chapters, MCQs &amp; flashcards.
+                  </p>
+                  <a
+                    href="#spom-curriculum"
+                    className="shrink-0 h-9 px-4 rounded-xl pa-amber-btn text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-all"
+                  >
+                    <span>Explore Set A / Set B</span>
+                  </a>
                 </div>
 
-                {/* Highlights Checklist Strip */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
-                    <span>Real-time Cloud Sync across laptop, tablet &amp; mobile</span>
+                {/* 3-Column Highlight Strip */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <div className="pa-surface border rounded-xl px-4 py-3">
+                    <div className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC]">Full-Cycle Roadmap</div>
+                    <div className="text-[11px] text-slate-500 dark:text-[#94a3b8] mt-0.5 tabular-nums">24 Core Chapters</div>
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
-                    <span>Statutory Time-Limit &amp; Monetary Penalty Visualizers</span>
+                  <div className="pa-surface border rounded-xl px-4 py-3">
+                    <div className="text-xs font-bold text-emerald-600 dark:text-[#56e5a9]">Case &amp; MCQ Vault</div>
+                    <div className="text-[11px] text-slate-500 dark:text-[#94a3b8] mt-0.5 tabular-nums">80+ Cases · 800+ MCQs</div>
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
-                    <span>One-Click A4 PDF Export for Cases &amp; Revision Decks</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
-                    <span>Saved Questions Vault &amp; Persistent Study Notepad</span>
+                  <div className="pa-surface border rounded-xl px-4 py-3">
+                    <div className="text-xs font-bold text-sky-600 dark:text-[#7bd0ff]">CBT Mock Sprint</div>
+                    <div className="text-[11px] text-slate-500 dark:text-[#94a3b8] mt-0.5 tabular-nums">9 Simulators · 25-Min Mock</div>
                   </div>
                 </div>
               </div>
 
-              {/* Right Column: Embedded Authentication / Quick-Launch Portal (5 Cols) */}
-              <div id="landing-auth-portal" ref={authPortalRef} className="lg:col-span-5 w-full">
+              {/* Right Column (5 Cols) — Preparation Workflow Card */}
+              <div className="lg:col-span-5 w-full">
+                <div className="pa-surface border rounded-2xl overflow-hidden text-left">
+                  <div className="px-5 py-4 border-b pa-divider flex items-center justify-between gap-3">
+                    <span className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">Preparation Workflow</span>
+                    <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">Closed-Loop System</span>
+                  </div>
+
+                  <div className="p-4 sm:p-5 space-y-3">
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchFromLanding('revision', activeSubject, { revisionView: 'study' })}
+                      className="w-full pa-row border rounded-xl p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer transition-all"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-amber-500/12 border border-amber-500/25 text-amber-600 dark:text-[#f59e0b] flex items-center justify-center shrink-0">
+                          <BookOpen size={17} />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC] truncate tabular-nums">
+                            01. Learn Concepts
+                          </div>
+                          <div className="text-xs text-slate-500 dark:text-[#94a3b8] truncate">
+                            Crux summaries, sections &amp; costing frameworks
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-bold text-amber-600 dark:text-[#ffc174] whitespace-nowrap shrink-0 tabular-nums">
+                        24 Chapters
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchFromLanding('revision', activeSubject, { revisionView: 'flashcards' })}
+                      className="w-full pa-row border rounded-xl p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer transition-all"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-sky-500/12 border border-sky-500/25 text-sky-600 dark:text-[#7bd0ff] flex items-center justify-center shrink-0">
+                          <Award size={17} />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC] truncate tabular-nums">
+                            02. Track Revisions
+                          </div>
+                          <div className="text-xs text-slate-500 dark:text-[#94a3b8] truncate">
+                            3D flashcards &amp; statutory limit visualizers
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-bold text-emerald-600 dark:text-[#56e5a9] whitespace-nowrap shrink-0 tabular-nums">
+                        220+ Cards
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchFromLanding('mock')}
+                      className="w-full pa-row border rounded-xl p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer transition-all"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-emerald-500/12 border border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9] flex items-center justify-center shrink-0">
+                          <Timer size={17} />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC] truncate tabular-nums">
+                            03. Practice Papers
+                          </div>
+                          <div className="text-xs text-slate-500 dark:text-[#94a3b8] truncate">
+                            Case scenarios, sandboxes &amp; timed CBT drills
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-bold text-sky-600 dark:text-[#7bd0ff] whitespace-nowrap shrink-0">
+                        Exam-Ready
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="px-5 py-3.5 bg-slate-100/80 dark:bg-[#051424]/80 border-t pa-divider flex items-center justify-between gap-3">
+                    <img
+                      src={practAceLogoImg}
+                      alt="practACE"
+                      width={386}
+                      height={100}
+                      className="h-6 w-auto object-contain"
+                      referrerPolicy="no-referrer"
+                    />
+                    <div className="text-right">
+                      <div className="text-[11px] font-bold text-emerald-600 dark:text-[#56e5a9]">
+                        Set A &amp; Set B Live
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-[#94a3b8]">
+                        Plan · Revise · Analyse · Correct · Track
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* SUPPORTED SPOM STREAMS STRIP */}
+          <section className="py-10 sm:py-12 px-4 sm:px-6 border-b pa-divider">
+            <div className="max-w-7xl mx-auto space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-3 border-b pa-divider text-left">
+                <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
+                  Supported SPOM Streams
+                </span>
+                <span className="text-xs text-slate-500 dark:text-[#94a3b8]">
+                  Live for CA Final Self-Paced Online Modules
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLandingCurriculumTab('setA');
+                    document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="pa-surface border rounded-xl p-5 hover:border-amber-500/40 transition-all cursor-pointer text-left space-y-1.5"
+                >
+                  <div className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
+                    SPOM Set A · Laws
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-[#94a3b8] leading-relaxed">
+                    Corporate &amp; Economic Laws covering Directors, Managerial Personnel, SEBI, FEMA, FCRA &amp; IBC.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLandingCurriculumTab('setB');
+                    document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="pa-surface border rounded-xl p-5 hover:border-amber-500/40 transition-all cursor-pointer text-left space-y-1.5"
+                >
+                  <div className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
+                    SPOM Set B · SCMPE
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-[#94a3b8] leading-relaxed">
+                    Strategic Cost &amp; Performance Management covering Lean Systems, Transfer Pricing &amp; Balanced Scorecard.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleLaunchFromLanding('mock')}
+                  className="pa-surface border rounded-xl p-5 hover:border-sky-400/45 transition-all cursor-pointer text-left space-y-1.5"
+                >
+                  <div className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
+                    CBT Mock &amp; Sandboxes
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-[#94a3b8] leading-relaxed">
+                    25-minute exam-grade CBT mocks paired with 9 live statutory &amp; costing sensitivity simulators.
+                  </p>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* CORE PREPARATION MODULES (#features-grid) — Interactive 3-Tab Filter with Opacity Dimming */}
+          <section id="features-grid" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
+            <div className="max-w-7xl mx-auto space-y-8">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 text-left">
+                <div className="space-y-1.5">
+                  <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
+                    Platform Capabilities
+                  </span>
+                  <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
+                    Core Preparation Modules
+                  </h2>
+                  <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad]">
+                    Eight focused tools built to replace scattered PDFs and keep daily SPOM revision on track.
+                  </p>
+                </div>
+
+                {/* 3-Tab Segmented Filter Bar */}
+                <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl pa-surface border w-fit">
+                  {[
+                    { id: 'all' as const, label: 'All Modules' },
+                    { id: 'revision' as const, label: 'Notes & Revision' },
+                    { id: 'practice' as const, label: 'Practice & Simulators' }
+                  ].map((tab) => {
+                    const active = landingModuleFilter === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setLandingModuleFilter(tab.id)}
+                        className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'bg-[#f59e0b] text-[#451a03] shadow-xs'
+                            : 'text-slate-600 dark:text-[#cbd5e1] hover:text-slate-900 dark:hover:text-white'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-left">
+                {coreLandingModules.map((mod) => {
+                  const ModIcon = mod.icon;
+                  const dimmed = landingModuleFilter !== 'all' && landingModuleFilter !== mod.category;
+                  return (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      onClick={mod.onClick}
+                      className={`pa-surface border rounded-2xl p-5 flex flex-col justify-between gap-5 text-left cursor-pointer transition-all duration-200 hover:border-amber-500/45 ${
+                        dimmed ? 'opacity-40' : 'opacity-100'
+                      }`}
+                    >
+                      <div className="space-y-4 w-full">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${mod.iconBg}`}>
+                            <ModIcon size={18} />
+                          </div>
+                          <span className={`text-[11px] font-bold ${mod.tagColor}`}>
+                            {mod.tag}
+                          </span>
+                        </div>
+                        <div className="space-y-1.5">
+                          <h3 className="text-[15px] sm:text-base font-bold text-slate-900 dark:text-[#F8FAFC] leading-snug">
+                            {mod.title}
+                          </h3>
+                          <p className="text-xs pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
+                            {mod.desc}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="w-full pt-3 border-t pa-divider flex items-center justify-between text-xs font-bold text-sky-600 dark:text-[#7bd0ff]">
+                        <span>{mod.cta}</span>
+                        <ArrowRight size={14} />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* THREE-PHASE STUDY STRUCTURE (#preparation-phases) */}
+          <section id="preparation-phases" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
+            <div className="max-w-7xl mx-auto space-y-8 text-left">
+              <div className="space-y-1.5 max-w-2xl">
+                <span className="text-xs font-bold text-amber-600 dark:text-[#f59e0b]">
+                  Preparation Roadmap
+                </span>
+                <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
+                  Three-Phase Study Structure
+                </h2>
+                <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad]">
+                  A clear progression from initial syllabus coverage to your final timed CBT exam sprint.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {preparationPhases.map((phase) => {
+                  const PhaseIcon = phase.icon;
+                  return (
+                    <div
+                      key={phase.step}
+                      className="pa-surface border rounded-2xl p-6 flex flex-col justify-between gap-5"
+                    >
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${phase.iconBg}`}>
+                            <PhaseIcon size={18} />
+                          </div>
+                          <span className={`text-xs font-bold tabular-nums ${phase.badgeColor}`}>
+                            {phase.step}
+                          </span>
+                        </div>
+                        <div className="space-y-1.5">
+                          <h3 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
+                            {phase.title}
+                          </h3>
+                          <p className="text-xs pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
+                            {phase.desc}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t pa-divider space-y-2">
+                        {phase.items.map((item) => (
+                          <div key={item} className="flex items-center gap-2 text-xs pa-checklist-text text-slate-700 dark:text-[#d4e4fa]">
+                            <CheckCircle2 size={14} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
+                            <span>{item}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* EMBEDDED STUDENT PORTAL ACCESS (#landing-auth-portal) */}
+          <section id="landing-auth-portal-section" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-6 space-y-5 text-left">
+                <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
+                  Student Workspace Access
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
+                  One free account. Synced progress across every device.
+                </h2>
+                <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-xl">
+                  Sign in or create your free student account to save MCQ progress, bookmarked questions, mock test scorecards, and personal revision notes securely in the cloud.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <div className="flex items-center gap-2 text-xs font-semibold pa-checklist-text text-slate-700 dark:text-[#d4e4fa]">
+                    <CheckCircle2 size={15} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
+                    <span>Real-time Cloud Sync across devices</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs font-semibold pa-checklist-text text-slate-700 dark:text-[#d4e4fa]">
+                    <CheckCircle2 size={15} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
+                    <span>Saved Questions Vault &amp; Notepad</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs font-semibold pa-checklist-text text-slate-700 dark:text-[#d4e4fa]">
+                    <CheckCircle2 size={15} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
+                    <span>Full Set A &amp; Set B Case Scenarios</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs font-semibold pa-checklist-text text-slate-700 dark:text-[#d4e4fa]">
+                    <CheckCircle2 size={15} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
+                    <span>One-Click A4 PDF Deck Exporter</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Existing Embedded Authentication / Quick-Launch Portal (Preserved Intact) */}
+              <div id="landing-auth-portal" ref={authPortalRef} className="lg:col-span-6 w-full">
                 <div className="w-full bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#C9A84C]/40 shadow-2xl overflow-hidden">
                   {/* Top Executive Navy Hero Strip */}
                   <div className="bg-[#021027] px-6 py-5 border-b border-[#C9A84C]/30 relative">
@@ -4731,98 +5104,43 @@ export default function App() {
             </div>
           </section>
 
-          {/* SECTION 1: THE P-R-A-C-T 5-PILLAR METHODOLOGY */}
-          <section id="pract-method" className="py-14 sm:py-18 px-4 sm:px-6 bg-white/70 dark:bg-[#0a1022]/80 border-b border-slate-200/80 dark:border-slate-800/80">
-            <div className="max-w-7xl mx-auto space-y-10">
-              <div className="text-center max-w-3xl mx-auto space-y-2.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-[#C9A84C]/40 text-[11px] font-black uppercase tracking-widest text-[#9a7b24] dark:text-[#C9A84C]">
-                  <span>The practACE Framework</span>
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Plan &nbsp; Revise &nbsp; Analyse &nbsp; Correct &nbsp; Track
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Every feature in practACE is engineered around a five-stage preparation loop designed to help CA Final students clear ICAI SPOM Set A and Set B with 75%+ accuracy.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                {practPillars.map((pillar) => {
-                  const PillarIcon = pillar.icon;
-                  return (
-                    <div
-                      key={pillar.word}
-                      className="rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200/90 dark:border-slate-800 p-5 flex flex-col justify-between gap-4 shadow-sm hover:border-[#C9A84C]/60 transition-all text-left group"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div className="w-10 h-10 rounded-xl bg-[#021027] border border-[#C9A84C]/40 flex items-center justify-center text-base font-black text-[#C9A84C] shadow-xs">
-                            {pillar.letter}
-                          </div>
-                          <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[#151e3d] text-[10px] font-bold text-slate-600 dark:text-slate-300">
-                            {pillar.badge}
-                          </span>
-                        </div>
-                        <div>
-                          <div className="text-xs font-black uppercase tracking-widest text-[#9a7b24] dark:text-[#C9A84C]">
-                            {pillar.word}
-                          </div>
-                          <h3 className="text-sm font-black text-slate-900 dark:text-white mt-0.5 leading-snug">
-                            {pillar.title}
-                          </h3>
-                        </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                          {pillar.desc}
-                        </p>
-                      </div>
-                      <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                        <span>SPOM Set A &amp; Set B</span>
-                        <PillarIcon size={14} className="text-[#C9A84C]" />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* SECTION 2: DUAL-SUBJECT SPOM CURRICULUM EXPLORER (SET A & SET B) */}
-          <section id="spom-curriculum" className="py-14 sm:py-18 px-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800/80">
+          {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
+          <section id="spom-curriculum" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
             <div className="max-w-7xl mx-auto space-y-8">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left">
-                <div className="space-y-2 max-w-2xl">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-[11px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400">
-                    <span>Complete ICAI SPOM Syllabus Coverage</span>
+                <div className="space-y-1.5 max-w-2xl">
+                  <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
+                    Complete ICAI SPOM Syllabus Coverage
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                  <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
                     Interactive Dual-Subject SPOM Curriculum
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                  <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad]">
                     Switch between Set A (Corporate &amp; Economic Laws) and Set B (Strategic Cost &amp; Performance Management) to preview the modules, statutory sections, and costing frameworks inside practACE.
                   </p>
                 </div>
 
                 {/* Subject Switcher Pills */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:inline-flex items-center gap-1.5 bg-slate-200/80 dark:bg-[#0c1228] p-1.5 rounded-xl border border-slate-300/70 dark:border-slate-800 w-full md:w-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:inline-flex items-center gap-1 p-1 rounded-xl pa-surface border w-full md:w-auto">
                   <button
                     type="button"
                     onClick={() => setLandingCurriculumTab('setA')}
-                    className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       landingCurriculumTab === 'setA'
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-[#f59e0b] text-[#451a03] shadow-xs'
+                        : 'text-slate-600 dark:text-[#cbd5e1] hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <Scale size={14} className="shrink-0" />
-                    <span>SPOM Set A: Corporate &amp; Economic Laws</span>
+                    <span>SPOM Set A: Laws</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setLandingCurriculumTab('setB')}
-                    className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       landingCurriculumTab === 'setB'
-                        ? 'bg-[#C9A84C] text-slate-950 shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-[#f59e0b] text-[#451a03] shadow-xs'
+                        : 'text-slate-600 dark:text-[#cbd5e1] hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <Calculator size={14} className="shrink-0" />
@@ -4836,27 +5154,27 @@ export default function App() {
                 {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod) => (
                   <div
                     key={mod.code + mod.title}
-                    className="rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200/90 dark:border-slate-800 p-5 flex flex-col justify-between gap-4 shadow-xs hover:shadow-md hover:border-[#C9A84C]/60 transition-all"
+                    className="pa-surface border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 transition-all"
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
+                          className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
                             landingCurriculumTab === 'setA'
-                              ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
-                              : 'bg-amber-500/10 text-amber-800 dark:text-[#C9A84C] border border-[#C9A84C]/30'
+                              ? 'bg-sky-500/12 text-sky-600 dark:text-[#7bd0ff] border border-sky-500/25'
+                              : 'bg-amber-500/12 text-amber-700 dark:text-[#ffc174] border border-amber-500/25'
                           }`}
                         >
                           {mod.code}
                         </span>
-                        <span className="text-[10px] font-bold text-slate-400">
-                          Notes • Cases • MCQs
+                        <span className="text-[10px] font-semibold text-slate-500 dark:text-[#94a3b8]">
+                          Notes · Cases · MCQs
                         </span>
                       </div>
-                      <h3 className="text-sm font-black text-slate-900 dark:text-white leading-snug">
+                      <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-[#F8FAFC] leading-snug">
                         {mod.title}
                       </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                      <p className="text-xs pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
                         {mod.highlights}
                       </p>
                     </div>
@@ -4864,7 +5182,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleLaunchFromLanding('revision', landingCurriculumTab)}
-                      className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-black text-[#9a7b24] dark:text-[#C9A84C] hover:underline cursor-pointer"
+                      className="pt-3 border-t pa-divider flex items-center justify-between text-xs font-bold text-sky-600 dark:text-[#7bd0ff] hover:underline cursor-pointer"
                     >
                       <span>
                         {currentUser && !isPasswordRecovery && !isAuthErrorGate
@@ -4879,92 +5197,57 @@ export default function App() {
             </div>
           </section>
 
-          {/* SECTION 3: INTERACTIVE SIMULATORS & EXAM TOOLS SHOWCASE */}
-          <section id="live-simulators" className="py-14 sm:py-18 px-4 sm:px-6 bg-white/70 dark:bg-[#0a1022]/80 border-b border-slate-200/80 dark:border-slate-800/80">
-            <div className="max-w-7xl mx-auto space-y-10">
-              <div className="text-center max-w-3xl mx-auto space-y-2.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-[11px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                  <span>Interactive Exam Workbenches</span>
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Built for Application-Based SPOM Case Scenarios
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Go beyond passive PDF reading with interactive calculators, statutory threshold visualizers, 3D spaced-repetition flashcards, and a full CBT mock exam engine.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 text-left">
-                <div className="rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-xs">
-                  <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                    <ClipboardList size={20} />
+          {/* SECTION 2: FOUNDER'S NOTE (#founder-story) */}
+          <section id="founder-story" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
+            <div className="max-w-7xl mx-auto">
+              <div className="pa-surface border rounded-2xl p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
+                {/* Left: Portrait Frame (3 Cols) */}
+                <div className="lg:col-span-3 flex justify-center lg:justify-start">
+                  <div className="w-44 h-56 sm:w-48 sm:h-60 rounded-2xl border border-amber-500/35 bg-gradient-to-b from-slate-100 to-slate-200 dark:from-[#122131] dark:to-[#071320] shadow-xl flex flex-col items-center justify-center gap-3 p-4 text-center">
+                    <div className="w-16 h-16 rounded-full bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-600 dark:text-[#ffc174]">
+                      <Users size={28} />
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">practACE</div>
+                      <div className="text-[11px] font-semibold text-amber-600 dark:text-[#ffc174]">Creator &amp; Team</div>
+                    </div>
                   </div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
-                    ICAI-Pattern Multi-MCQ Case Scenarios
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Practise full-length integrated case scenarios side-by-side with split-screen sticky annotations, instant option validation, detailed reconciliations, and Examiner Trap warnings.
-                  </p>
                 </div>
 
-                <div className="rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-xs">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-[#C9A84C]/40 text-[#9a7b24] dark:text-[#C9A84C] flex items-center justify-center">
-                    <Calculator size={20} />
+                {/* Center: Quote & Narrative (6 Cols) */}
+                <div className="lg:col-span-6 space-y-4">
+                  <div className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
+                    About practACE · Founder&apos;s Note
                   </div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
-                    4 SCMPE Costing &amp; Operations Sandboxes
+                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#F8FAFC] leading-snug tracking-[-0.015em]">
+                    Built from firsthand experience of the professional exam preparation grind.
                   </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Manipulate live parameters for Nakajima OEE &amp; 6 Big Losses, Pareto 80/20 Vital Few Defect Curves, National Airlines Relevant Costing, and Cellwell Target Costing &amp; Normal Wastage.
+                  <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
+                    &ldquo;Preparing for CA Final SPOM shouldn&apos;t mean juggling scattered PDFs, static question banks, and disconnected revision trackers. We built practACE so every aspirant can revise statutory limits, test costing formulas live, and practise exam-grade case scenarios inside one calm, focused workspace.&rdquo;
                   </p>
+                  <div className="pt-3 border-t pa-divider text-xs text-slate-500 dark:text-[#94a3b8]">
+                    Creator, practACE · Dedicated to CA Final SPOM Set A &amp; Set B Students
+                  </div>
                 </div>
 
-                <div className="rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-xs">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                    <Scale size={20} />
-                  </div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
-                    5 Set A Legal Calculators &amp; Limit Charts
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Verify Independent &amp; Rotational Director counts, Board Quorum, Sec 186 Loan/Investment limits, FEMA LRS thresholds, and visual charts of every statutory time limit (days) and penalty (₹).
-                  </p>
-                </div>
-
-                <div className="rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-xs">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                    <Timer size={20} />
-                  </div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
-                    25-Minute Exam-Grade CBT Mock Simulator
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Test under real countdown conditions with configurable 15–30 question pools, question navigation palette, flag-for-review markers, and chapter-wise accuracy breakdown scorecards.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-xs">
-                  <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                    <Award size={20} />
-                  </div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
-                    220+ 3D Flashcards &amp; Formula Quiz Engine
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Flip interactive 3D cards, rate each concept as Known or Still Learning, and challenge yourself with bidirectional quizzes matching statutory rules &amp; derivations to their exact provisions.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-xs">
-                  <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-                    <Download size={20} />
-                  </div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
-                    Saved Questions Vault &amp; A4 PDF Exporter
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Bookmark tricky MCQs into your personal Saved Vault for last-day revision, jot formulas in the persistent Study Notepad, and download formatted A4 PDF study handouts anytime.
-                  </p>
+                {/* Right: Stacked Action CTAs (3 Cols) */}
+                <div className="lg:col-span-3 flex flex-col gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleLaunchFromLanding('revision', activeSubject, { revisionView: 'study' })}
+                    className="h-12 px-5 rounded-xl pa-amber-btn text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all"
+                  >
+                    <BookOpen size={16} />
+                    <span>Open Revision Hub</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleLaunchFromLanding('mock')}
+                    className="h-12 px-5 rounded-xl pa-row border text-slate-900 dark:text-[#F8FAFC] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all"
+                  >
+                    <Timer size={16} className="text-sky-600 dark:text-[#7bd0ff]" />
+                    <span>Start CBT Mock</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -5063,9 +5346,9 @@ export default function App() {
           </section>
         </main>
 
-        {/* Landing Page Footer — Full-Width Evenly Distributed Executive Footer */}
-        <footer className="w-full bg-[#021027] text-slate-400 text-xs pt-10 pb-8 px-6 sm:px-10 lg:px-14 xl:px-20 border-t border-[#C9A84C]/35 tracking-wide relative">
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C]/80 via-amber-300/60 to-blue-500/80" />
+        {/* Landing Page Footer — Full-Width Midnight Navy Footer */}
+        <footer className="w-full pa-footer text-slate-400 text-xs pt-12 pb-8 px-6 sm:px-10 lg:px-14 xl:px-20 border-t tracking-wide relative">
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#d6a836]/70 to-transparent" />
           <div className="w-full max-w-[1600px] mx-auto space-y-8">
             {/* Top 4-Column Evenly Spread Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 xl:gap-16 items-start justify-between text-left w-full">
@@ -5337,6 +5620,17 @@ export default function App() {
           </div>
         </footer>
         {renderLegalDocumentationModal()}
+
+        {/* Floating Scroll-to-Top Button */}
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll back to top"
+          className="fixed bottom-5 right-5 z-30 h-10 px-3.5 rounded-full bg-[#0d1c2d]/95 hover:bg-[#122131] text-[#ffc174] border border-amber-500/35 text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5 cursor-pointer transition-all pa-landing-scroll-top"
+        >
+          <span>↑</span>
+          <span>Top</span>
+        </button>
       </div>
     );
   }
