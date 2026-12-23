@@ -63,6 +63,7 @@ const SetAMonetaryLimitsChart = lazy(() =>
   import('./components/ChapterVisualizer').then((m) => ({ default: m.SetAMonetaryLimitsChart }))
 );
 import { HighlightedText, getPlainChapterName } from './components/HighlightedText';
+import { PractAceLogo } from './components/PractAceLogo';
 const SetALegalCalculators = lazy(() => import('./components/SetALegalCalculators'));
 
 export interface BookmarkedQuestion {
@@ -216,6 +217,7 @@ export default function App() {
   const [showLandingPage, setShowLandingPage] = useState<boolean>(false);
   const [landingCurriculumTab, setLandingCurriculumTab] = useState<'setA' | 'setB'>('setA');
   const [landingModuleFilter, setLandingModuleFilter] = useState<'all' | 'revision' | 'practice'>('all');
+  const [upcomingModuleFilter, setUpcomingModuleFilter] = useState<'all' | 'planning' | 'revision'>('all');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [activeLegalDoc, setActiveLegalDoc] = useState<
     'sitemap' | 'security' | 'privacy' | 'terms' | 'disclaimer' | 'cookies' | null
@@ -4092,27 +4094,110 @@ export default function App() {
         badgeColor: 'text-amber-600 dark:text-[#f59e0b]',
         iconBg: 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
         icon: BookOpen,
-        title: 'Foundation & Syllabus Coverage',
-        desc: 'Master statutory sections and costing frameworks with concise crux summaries and centralized visual blueprints.',
-        items: ['24 core chapters across Set A & Set B', 'High-retention notes & statutory limit charts']
+        title: 'Foundation & Syllabus Completion',
+        desc: 'Complete lectures, statutory summaries, and core concepts with daily chapter targets and centralized notes.',
+        items: ['SPOM Set A & B crux notes & charts (Live)', 'Always-on focus timer & video vault (Coming Soon)']
       },
       {
-        step: '02. Case Drills',
+        step: '02. R1–R3 Cycles',
         badgeColor: 'text-sky-600 dark:text-[#7bd0ff]',
         iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
         icon: Award,
-        title: 'Application & Active Recall',
-        desc: 'Strengthen exam recall through integrated case scenarios, live formula sandboxes, and 3D spaced-repetition flashcards.',
-        items: ['80+ ICAI-pattern cases & 800+ MCQs', 'Bookmarked tricky questions & trap warnings']
+        title: 'Revision Cycles & Practice',
+        desc: 'Strengthen recall through case scenarios, 3D flashcards, and upcoming R1–R3 revision logs & past-paper drills.',
+        items: ['80+ SPOM cases & 800+ MCQs (Live)', 'Auto-synced R1–R3 logs & RTP archive (Coming Soon)']
       },
       {
         step: '03. Exam Window',
         badgeColor: 'text-emerald-600 dark:text-[#56e5a9]',
         iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
         icon: Timer,
-        title: 'CBT Mock & Final Sprint',
-        desc: 'Simulate real exam pressure with 25-minute timed mocks, accuracy scorecards, and downloadable A4 revision sheets.',
-        items: ['Timed CBT mocks with review palette', 'Cloud-synced dashboard across all devices']
+        title: '1.5-Day Final Sprint & CBT Mock',
+        desc: 'Execute timed CBT mocks today, with automated 1.5-day pre-exam chapter blocks arriving in the full CA & CMA suite.',
+        items: ['25-min timed CBT mock & PDF export (Live)', 'Auto-allocated 1.5-day schedules (Coming Soon)']
+      }
+    ];
+
+    const upcomingCaCmaModules = [
+      {
+        id: 'focus-timer',
+        category: 'planning' as const,
+        title: 'Focus Timer & Study Overlay',
+        tag: 'Real-Time Sync',
+        tagColor: 'text-amber-600 dark:text-[#ffc174]',
+        iconBg: 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: Timer,
+        desc: 'Track study hours alongside lectures with an always-on timer that auto-logs your revision progress.'
+      },
+      {
+        id: 'study-planner',
+        category: 'planning' as const,
+        title: 'Adaptive Study Planner',
+        tag: 'Auto Roadmap',
+        tagColor: 'text-amber-600 dark:text-[#ffc174]',
+        iconBg: 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: Clock,
+        desc: 'Schedule daily targets and auto-generate your 1.5-day pre-exam revision plan from your exam dates.'
+      },
+      {
+        id: 'revision-tracker',
+        category: 'revision' as const,
+        title: 'Multi-Stage Revision Tracker',
+        tag: 'Baseline to R3',
+        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: BarChart2,
+        desc: 'Track chapter completion across initial study and three revision cycles for every paper.'
+      },
+      {
+        id: 'video-vault',
+        category: 'revision' as const,
+        title: 'Statutory Notes & Video Vault',
+        tag: 'Curated Library',
+        tagColor: 'text-amber-600 dark:text-[#ffc174]',
+        iconBg: 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: BookOpen,
+        desc: 'Review concise statutory summaries paired with chapter-wise faculty revision lectures.'
+      },
+      {
+        id: 'past-papers',
+        category: 'revision' as const,
+        title: 'Past Paper & RTP Archive',
+        tag: 'Chapter-Indexed',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: FileText,
+        desc: 'Practice Past Papers, RTPs, and MTPs with priority bookmarking for exam-eve review.'
+      },
+      {
+        id: 'timed-arena',
+        category: 'revision' as const,
+        title: 'Timed Practice Arena',
+        tag: 'Exam Simulation',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: ClipboardList,
+        desc: 'Build exam speed with timed MCQs, case scenarios, and daily answer-writing drills.'
+      },
+      {
+        id: 'syllabus-search',
+        category: 'planning' as const,
+        title: 'Instant Syllabus Search',
+        tag: 'Quick Lookup',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: Search,
+        desc: 'Jump directly to any Accounting or Auditing Standard, tax section, or chapter across your syllabus.'
+      },
+      {
+        id: 'mind-space',
+        category: 'planning' as const,
+        title: 'Rest & Peer Network',
+        tag: 'Balanced Pace',
+        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: Users,
+        desc: 'Sustain daily momentum with guided rest timers, sleep logs, and an accountability peer group.'
       }
     ];
 
@@ -4132,15 +4217,10 @@ export default function App() {
               }}
               className="flex items-center gap-2.5 cursor-pointer shrink-0"
             >
-              <img
-                src={practAceLogoImg}
-                alt="practACE — Plan Revise Analyse Correct Track"
-                width={386}
-                height={100}
-                fetchPriority="high"
-                decoding="sync"
-                className="h-9 sm:h-12 md:h-14 w-auto object-contain"
-                referrerPolicy="no-referrer"
+              <PractAceLogo
+                mode={theme}
+                showTagline
+                className="h-10 sm:h-12 md:h-[52px] w-auto"
               />
             </a>
 
@@ -4197,21 +4277,24 @@ export default function App() {
               {/* Left Column (7 Cols) */}
               <div className="lg:col-span-7 space-y-6 text-left">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-wide">
-                  <span className="text-amber-600 dark:text-[#ffc174]">Live for CA Final SPOM</span>
+                  <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-[#56e5a9]">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#56e5a9] animate-pulse" />
+                    SPOM Set A &amp; B Live Now
+                  </span>
                   <span className="text-slate-400">·</span>
-                  <span className="text-emerald-600 dark:text-[#56e5a9]">Set A (Laws) &amp; Set B (SCMPE)</span>
+                  <span className="text-amber-600 dark:text-[#ffc174]">CA &amp; CMA Full Modules (Coming Soon)</span>
                 </div>
 
                 <div className="space-y-4">
                   <h1 className="text-3xl sm:text-4xl xl:text-[44px] xl:leading-[52px] font-extrabold tracking-[-0.025em] text-slate-900 dark:text-[#F8FAFC]">
-                    Structured execution for your entire SPOM preparation.{' '}
+                    Structured execution for your entire professional exam preparation.{' '}
                     <span className="text-amber-600 dark:text-[#f59e0b] block mt-1">
-                      Built for Set A &amp; Set B mastery.
+                      SPOM Set A &amp; B are live today.
                     </span>
                   </h1>
 
                   <p className="text-sm sm:text-base pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-2xl">
-                    practACE unifies crux notes, formula simulators, multi-MCQ case scenarios, and timed CBT mocks into one calm workspace—from Day 1 through your final exam sprint.
+                    Revise CA Final SPOM Set A &amp; Set B right now with crux notes, formula simulators, case scenarios, and timed CBT mocks—while the full CA &amp; CMA workspace (focus timer, R1–R3 tracker, RTP archive &amp; 1.5-day sprint planner) rolls out next.
                   </p>
                 </div>
 
@@ -4361,14 +4444,21 @@ export default function App() {
                   </div>
 
                   <div className="px-5 py-3.5 bg-slate-100/80 dark:bg-[#051424]/80 border-t pa-divider flex items-center justify-between gap-3">
-                    <img
-                      src={practAceLogoImg}
-                      alt="practACE"
-                      width={386}
-                      height={100}
-                      className="h-6 w-auto object-contain"
-                      referrerPolicy="no-referrer"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowLandingPage(true);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      aria-label="Go to practACE Landing Home Page"
+                      className="cursor-pointer focus:outline-none"
+                    >
+                      <PractAceLogo
+                        mode={theme}
+                        showTagline={false}
+                        className="h-6 sm:h-7 w-auto"
+                      />
+                    </button>
                     <div className="text-right">
                       <div className="text-[11px] font-bold text-emerald-600 dark:text-[#56e5a9]">
                         Set A &amp; Set B Live
@@ -4383,80 +4473,102 @@ export default function App() {
             </div>
           </section>
 
-          {/* SUPPORTED SPOM STREAMS STRIP */}
+          {/* SUPPORTED PROFESSIONAL STREAMS STRIP — SPOM Live + CA/CMA Coming Soon */}
           <section className="py-10 sm:py-12 px-4 sm:px-6 border-b pa-divider">
             <div className="max-w-7xl mx-auto space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-3 border-b pa-divider text-left">
                 <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
-                  Supported SPOM Streams
+                  Supported Professional Streams
                 </span>
                 <span className="text-xs text-slate-500 dark:text-[#94a3b8]">
-                  Live for CA Final Self-Paced Online Modules
+                  SPOM Set A &amp; Set B Published · Full CA &amp; CMA Tracks Coming Soon
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
                 <button
                   type="button"
                   onClick={() => {
-                    setLandingCurriculumTab('setA');
                     document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="pa-surface border rounded-xl p-5 hover:border-amber-500/40 transition-all cursor-pointer text-left space-y-1.5"
+                  className="pa-surface border border-emerald-500/40 rounded-xl p-5 hover:border-emerald-400/70 transition-all cursor-pointer text-left space-y-2"
                 >
-                  <div className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
-                    SPOM Set A · Laws
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
+                      CA Final SPOM
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-[#56e5a9]">
+                      Live Now
+                    </span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-[#94a3b8] leading-relaxed">
-                    Corporate &amp; Economic Laws covering Directors, Managerial Personnel, SEBI, FEMA, FCRA &amp; IBC.
+                    Set A (Corporate &amp; Economic Laws) &amp; Set B (SCMPE) — 24 chapters, 80+ cases, 800+ MCQs, 220+ cards &amp; CBT mocks.
                   </p>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLandingCurriculumTab('setB');
-                    document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="pa-surface border rounded-xl p-5 hover:border-amber-500/40 transition-all cursor-pointer text-left space-y-1.5"
-                >
-                  <div className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
-                    SPOM Set B · SCMPE
+                <div className="pa-surface border rounded-xl p-5 text-left space-y-2 opacity-90">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
+                      CA / CMA Foundation
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/12 border border-amber-500/30 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#ffc174]">
+                      Coming Soon
+                    </span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-[#94a3b8] leading-relaxed">
-                    Strategic Cost &amp; Performance Management covering Lean Systems, Transfer Pricing &amp; Balanced Scorecard.
+                    Core foundation subjects covering accounting, business laws, quantitative aptitude &amp; economics.
                   </p>
-                </button>
+                </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleLaunchFromLanding('mock')}
-                  className="pa-surface border rounded-xl p-5 hover:border-sky-400/45 transition-all cursor-pointer text-left space-y-1.5"
-                >
-                  <div className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
-                    CBT Mock &amp; Sandboxes
+                <div className="pa-surface border rounded-xl p-5 text-left space-y-2 opacity-90">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
+                      CA / CMA Inter
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/12 border border-amber-500/30 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#ffc174]">
+                      Coming Soon
+                    </span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-[#94a3b8] leading-relaxed">
-                    25-minute exam-grade CBT mocks paired with 9 live statutory &amp; costing sensitivity simulators.
+                    CA Intermediate and CMA Intermediate curriculum across Group I &amp; Group II.
                   </p>
-                </button>
+                </div>
+
+                <div className="pa-surface border rounded-xl p-5 text-left space-y-2 opacity-90">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
+                      CA / CMA Final
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/12 border border-amber-500/30 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#ffc174]">
+                      Coming Soon
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-[#94a3b8] leading-relaxed">
+                    Advanced CA Final and CMA Final curriculum across both groups.
+                  </p>
+                </div>
               </div>
             </div>
           </section>
 
-          {/* CORE PREPARATION MODULES (#features-grid) — Interactive 3-Tab Filter with Opacity Dimming */}
+          {/* ACTIVE NOW: SPOM CORE PREPARATION MODULES (#features-grid) */}
           <section id="features-grid" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
             <div className="max-w-7xl mx-auto space-y-8">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 text-left">
                 <div className="space-y-1.5">
-                  <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
-                    Platform Capabilities
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-emerald-600 dark:text-[#56e5a9]">
+                      Published &amp; Active Now
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-[#56e5a9]">
+                      Live
+                    </span>
+                  </div>
                   <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
-                    Core Preparation Modules
+                    SPOM Set A &amp; Set B Modules
                   </h2>
                   <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad]">
-                    Eight focused tools built to replace scattered PDFs and keep daily SPOM revision on track.
+                    Eight live tools ready today to master Corporate &amp; Economic Laws and SCMPE.
                   </p>
                 </div>
 
@@ -4523,6 +4635,93 @@ export default function App() {
                         <ArrowRight size={14} />
                       </div>
                     </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* COMING SOON: FULL CA & CMA PLATFORM MODULES (#ca-cma-coming-soon) */}
+          <section id="ca-cma-coming-soon" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
+            <div className="max-w-7xl mx-auto space-y-8">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 text-left">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
+                      Full CA &amp; CMA Workspace
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/12 border border-amber-500/30 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#ffc174]">
+                      Coming Soon
+                    </span>
+                  </div>
+                  <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
+                    Upcoming CA &amp; CMA Preparation Modules
+                  </h2>
+                  <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad]">
+                    Eight additional tools planned for the full CA (ICAI) and CMA (ICMAI) suite across Foundation, Inter &amp; Final.
+                  </p>
+                </div>
+
+                <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl pa-surface border w-fit">
+                  {[
+                    { id: 'all' as const, label: 'All Modules' },
+                    { id: 'planning' as const, label: 'Planning & Focus' },
+                    { id: 'revision' as const, label: 'Revision & Practice' }
+                  ].map((tab) => {
+                    const active = upcomingModuleFilter === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setUpcomingModuleFilter(tab.id)}
+                        className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'bg-[#f59e0b] text-[#451a03] shadow-xs'
+                            : 'text-slate-600 dark:text-[#cbd5e1] hover:text-slate-900 dark:hover:text-white'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-left">
+                {upcomingCaCmaModules.map((mod) => {
+                  const ModIcon = mod.icon;
+                  const dimmed = upcomingModuleFilter !== 'all' && upcomingModuleFilter !== mod.category;
+                  return (
+                    <div
+                      key={mod.id}
+                      className={`pa-surface border rounded-2xl p-5 flex flex-col justify-between gap-5 text-left transition-all duration-200 ${
+                        dimmed ? 'opacity-40' : 'opacity-95'
+                      }`}
+                    >
+                      <div className="space-y-4 w-full">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${mod.iconBg}`}>
+                            <ModIcon size={18} />
+                          </div>
+                          <span className={`text-[11px] font-bold ${mod.tagColor}`}>
+                            {mod.tag}
+                          </span>
+                        </div>
+                        <div className="space-y-1.5">
+                          <h3 className="text-[15px] sm:text-base font-bold text-slate-900 dark:text-[#F8FAFC] leading-snug">
+                            {mod.title}
+                          </h3>
+                          <p className="text-xs pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
+                            {mod.desc}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="w-full pt-3 border-t pa-divider flex items-center justify-between text-xs font-bold text-amber-700 dark:text-[#ffc174]">
+                        <span>Coming Soon</span>
+                        <Clock size={13} />
+                      </div>
+                    </div>
                   );
                 })}
               </div>
@@ -5223,10 +5422,10 @@ export default function App() {
                     Built from firsthand experience of the professional exam preparation grind.
                   </h3>
                   <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
-                    &ldquo;Preparing for CA Final SPOM shouldn&apos;t mean juggling scattered PDFs, static question banks, and disconnected revision trackers. We built practACE so every aspirant can revise statutory limits, test costing formulas live, and practise exam-grade case scenarios inside one calm, focused workspace.&rdquo;
+                    &ldquo;During my own exam preparation, I experienced how much time and mental energy gets lost managing disconnected spreadsheets, scattered revision videos, and last-minute 1.5-day exam plans. I built practACE so fellow aspirants can focus entirely on conceptual clarity, disciplined revisions, and past-paper practice within one calm workspace.&rdquo;
                   </p>
                   <div className="pt-3 border-t pa-divider text-xs text-slate-500 dark:text-[#94a3b8]">
-                    Creator, practACE · Dedicated to CA Final SPOM Set A &amp; Set B Students
+                    Founder &amp; Creator, practACE · SPOM Set A &amp; B Live · Full CA &amp; CMA Coming Soon
                   </div>
                 </div>
 
@@ -5354,26 +5553,21 @@ export default function App() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 xl:gap-16 items-start justify-between text-left w-full">
               {/* Column 1: Brand Identity, Motto & Community */}
               <div className="space-y-3.5">
-                <div className="flex items-center gap-3">
-                  <img
-                    src={practAceLogoImg}
-                    alt="practACE Logo"
-                    width={386}
-                    height={100}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-9 sm:h-10 w-auto object-contain shrink-0"
-                    referrerPolicy="no-referrer"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowLandingPage(true);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  aria-label="Go to practACE Landing Home Page"
+                  className="cursor-pointer focus:outline-none"
+                >
+                  <PractAceLogo
+                    mode="dark"
+                    showTagline
+                    className="h-10 sm:h-11 w-auto"
                   />
-                  <div className="text-left space-y-0.5">
-                    <span className="text-white font-black text-sm tracking-wide block leading-tight">
-                      pract<span className="text-[#C9A84C]">ACE</span>
-                    </span>
-                    <span className="text-[10px] uppercase font-extrabold tracking-widest text-[#C9A84C] block">
-                      Plan &nbsp; Revise &nbsp; Analyse &nbsp; Correct &nbsp; Track
-                    </span>
-                  </div>
-                </div>
+                </button>
                 <p className="text-[11px] text-slate-400 leading-relaxed max-w-sm">
                   Complete CA Final Self-Paced Online Module (SPOM) preparation workspace for <strong className="text-slate-200">Set A (Corporate &amp; Economic Laws)</strong> and <strong className="text-slate-200">Set B (Strategic Cost &amp; Performance Management)</strong>.
                 </p>
@@ -5650,20 +5844,19 @@ export default function App() {
             {/* Left Side: practACE Logo, Desktop Set A/B Switcher & What's New */}
             <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
               <button
-                onClick={() => setActiveTab('dashboard')}
-                aria-label="practACE Home — Go to Dashboard"
+                type="button"
+                onClick={() => {
+                  setShowLandingPage(true);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                aria-label="practACE Home — Go to Landing Page"
                 className="relative flex-shrink-0 select-none flex items-center justify-center p-0 m-0 cursor-pointer group focus:outline-none"
-                title="practACE — Plan Revise Analyse Correct Track"
+                title="practACE — Go to Home Page"
               >
-                <img
-                  src={practAceLogoImg}
-                  alt="practACE — Plan Revise Analyse Correct Track"
-                  width={386}
-                  height={100}
-                  fetchPriority="high"
-                  decoding="sync"
-                  className="h-8 sm:h-[42px] md:h-[46px] w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
-                  referrerPolicy="no-referrer"
+                <PractAceLogo
+                  mode="dark"
+                  showTagline
+                  className="h-8 sm:h-[42px] md:h-[46px] w-auto transition-transform duration-200 group-hover:scale-[1.02]"
                 />
               </button>
 
@@ -11929,26 +12122,21 @@ Your text persists continuously in your browser and stays accessible across all 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 xl:gap-16 items-start justify-between text-left w-full">
             {/* Column 1: Brand Identity, Motto & Community */}
             <div className="space-y-3.5">
-              <div className="flex items-center gap-3">
-                <img
-                  src={practAceLogoImg}
-                  alt="practACE Logo"
-                  width={386}
-                  height={100}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-9 sm:h-10 w-auto object-contain shrink-0"
-                  referrerPolicy="no-referrer"
+              <button
+                type="button"
+                onClick={() => {
+                  setShowLandingPage(true);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                aria-label="practACE Home — Go to Landing Page"
+                className="cursor-pointer focus:outline-none text-left"
+              >
+                <PractAceLogo
+                  mode="dark"
+                  showTagline
+                  className="h-10 sm:h-11 w-auto"
                 />
-                <div className="text-left space-y-0.5">
-                  <span className="text-white font-black text-sm tracking-wide block leading-tight">
-                    pract<span className="text-[#C9A84C]">ACE</span>
-                  </span>
-                  <span className="text-[10px] uppercase font-extrabold tracking-widest text-[#C9A84C] block">
-                    Plan &nbsp; Revise &nbsp; Analyse &nbsp; Correct &nbsp; Track
-                  </span>
-                </div>
-              </div>
+              </button>
               <p className="text-[11px] text-slate-400 leading-relaxed max-w-sm">
                 Complete CA Final Self-Paced Online Module (SPOM) preparation workspace for <strong className="text-slate-200">Set A (Corporate &amp; Economic Laws)</strong> and <strong className="text-slate-200">Set B (Strategic Cost &amp; Performance Management)</strong>.
               </p>
