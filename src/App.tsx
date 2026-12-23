@@ -64,6 +64,7 @@ const SetAMonetaryLimitsChart = lazy(() =>
 );
 import { HighlightedText, getPlainChapterName } from './components/HighlightedText';
 import { PractAceLogo } from './components/PractAceLogo';
+import { IntroSplash } from './components/IntroSplash';
 const SetALegalCalculators = lazy(() => import('./components/SetALegalCalculators'));
 
 export interface BookmarkedQuestion {
@@ -218,6 +219,13 @@ export default function App() {
   const [landingCurriculumTab, setLandingCurriculumTab] = useState<'setA' | 'setB'>('setA');
   const [landingModuleFilter, setLandingModuleFilter] = useState<'all' | 'revision' | 'practice'>('all');
   const [upcomingModuleFilter, setUpcomingModuleFilter] = useState<'all' | 'planning' | 'revision'>('all');
+  const [showIntroSplash, setShowIntroSplash] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem('practace_intro_seen') !== '1';
+    } catch {
+      return false;
+    }
+  });
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [activeLegalDoc, setActiveLegalDoc] = useState<
     'sitemap' | 'security' | 'privacy' | 'terms' | 'disclaimer' | 'cookies' | null
@@ -4206,6 +4214,9 @@ export default function App() {
         onContextMenu={(e) => e.preventDefault()}
         className={`min-h-screen pa-landing flex flex-col font-sans select-none antialiased transition-colors duration-200 ${theme === 'dark' ? 'dark' : ''}`}
       >
+        {showIntroSplash && !isPasswordRecovery && !isAuthErrorGate && (
+          <IntroSplash onComplete={() => setShowIntroSplash(false)} />
+        )}
         {/* Top Bar — Clean Centered Wordmark + Utility Controls */}
         <header className="sticky top-0 z-40 border-b pa-divider bg-white/80 dark:bg-[#051424]/88 backdrop-blur-md">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between sm:justify-center relative gap-3">
