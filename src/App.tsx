@@ -4340,7 +4340,7 @@ export default function App() {
                 {/* 2x2 Feature Mini-Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9] flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-9 h-9 rounded-xl pa-tile pa-tile-emerald flex items-center justify-center shrink-0 mt-0.5">
                       <span className="material-symbols-outlined text-[19px]">cloud_done</span>
                     </div>
                     <div className="space-y-0.5 min-w-0">
@@ -4354,7 +4354,7 @@ export default function App() {
                   </div>
 
                   <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-[#f59e0b] flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-9 h-9 rounded-xl pa-tile pa-tile-amber flex items-center justify-center shrink-0 mt-0.5">
                       <span className="material-symbols-outlined text-[19px]">bookmarks</span>
                     </div>
                     <div className="space-y-0.5 min-w-0">
@@ -4368,7 +4368,7 @@ export default function App() {
                   </div>
 
                   <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/25 text-sky-600 dark:text-[#7bd0ff] flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-9 h-9 rounded-xl pa-tile pa-tile-sky flex items-center justify-center shrink-0 mt-0.5">
                       <span className="material-symbols-outlined text-[19px]">quiz</span>
                     </div>
                     <div className="space-y-0.5 min-w-0">
@@ -4382,7 +4382,7 @@ export default function App() {
                   </div>
 
                   <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-[#ffc174] flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-9 h-9 rounded-xl pa-tile pa-tile-amber flex items-center justify-center shrink-0 mt-0.5">
                       <span className="material-symbols-outlined text-[19px]">picture_as_pdf</span>
                     </div>
                     <div className="space-y-0.5 min-w-0">
@@ -4420,7 +4420,7 @@ export default function App() {
 
                   {/* Cohesive Header */}
                   <div className="px-6 sm:px-8 pt-6 pb-4 border-b pa-divider flex items-start gap-4 text-left">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-[#f59e0b] flex items-center justify-center shrink-0 shadow-xs">
+                    <div className="w-12 h-12 rounded-2xl pa-tile pa-tile-amber flex items-center justify-center shrink-0">
                       {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
                         <ShieldCheck size={23} />
                       ) : (

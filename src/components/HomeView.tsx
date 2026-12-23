@@ -203,7 +203,7 @@ export default function HomeView({
       footerLabel: 'Start Exam Practice',
       icon: 'quiz',
       accentText: darkMode ? 'text-[#f59e0b]' : 'text-amber-700',
-      accentBg: darkMode ? 'bg-[#f59e0b]/15' : 'bg-amber-50 border border-amber-200/80',
+      accentBg: 'pa-tile pa-tile-amber',
       category: 'practice',
       onClick: () => launchSpom('practice', undefined, { practiceView: 'cases' })
     },
@@ -215,7 +215,7 @@ export default function HomeView({
       footerLabel: 'Read Crux Notes',
       icon: 'menu_book',
       accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
-      accentBg: darkMode ? 'bg-[#ffc174]/15' : 'bg-amber-50 border border-amber-200/80',
+      accentBg: 'pa-tile pa-tile-amber',
       category: 'revision',
       onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
     },
@@ -227,7 +227,7 @@ export default function HomeView({
       footerLabel: 'Take Timed Mock Test',
       icon: 'timer',
       accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
-      accentBg: darkMode ? 'bg-[#7bd0ff]/15' : 'bg-sky-50 border border-sky-200/80',
+      accentBg: 'pa-tile pa-tile-sky',
       category: 'practice',
       onClick: () => launchSpom('mock')
     },
@@ -239,7 +239,7 @@ export default function HomeView({
       footerLabel: 'Open 3D Flashcards',
       icon: 'style',
       accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
-      accentBg: darkMode ? 'bg-[#56e5a9]/15' : 'bg-emerald-50 border border-emerald-200/80',
+      accentBg: 'pa-tile pa-tile-emerald',
       category: 'revision',
       onClick: () => launchSpom('revision', undefined, { revisionView: 'flashcards' })
     },
@@ -251,7 +251,7 @@ export default function HomeView({
       footerLabel: 'Launch Simulators',
       icon: 'calculate',
       accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
-      accentBg: darkMode ? 'bg-[#7bd0ff]/15' : 'bg-sky-50 border border-sky-200/80',
+      accentBg: 'pa-tile pa-tile-sky',
       category: 'practice',
       onClick: () => launchSpom('sandbox')
     },
@@ -263,7 +263,7 @@ export default function HomeView({
       footerLabel: 'View Accuracy Dashboard',
       icon: 'insights',
       accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
-      accentBg: darkMode ? 'bg-[#56e5a9]/15' : 'bg-emerald-50 border border-emerald-200/80',
+      accentBg: 'pa-tile pa-tile-emerald',
       category: 'practice',
       onClick: () => launchSpom('dashboard')
     },
@@ -275,7 +275,7 @@ export default function HomeView({
       footerLabel: 'Open Saved Vault',
       icon: 'bookmarks',
       accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
-      accentBg: darkMode ? 'bg-[#ffc174]/15' : 'bg-amber-50 border border-amber-200/80',
+      accentBg: 'pa-tile pa-tile-amber',
       category: 'revision',
       onClick: () => launchSpom('practice', undefined, { practiceView: 'saved' })
     },
@@ -287,7 +287,7 @@ export default function HomeView({
       footerLabel: 'Export PDF Handouts',
       icon: 'picture_as_pdf',
       accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
-      accentBg: darkMode ? 'bg-[#56e5a9]/15' : 'bg-emerald-50 border border-emerald-200/80',
+      accentBg: 'pa-tile pa-tile-emerald',
       category: 'revision',
       onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
     }
@@ -309,7 +309,7 @@ export default function HomeView({
         'Track study hours alongside lectures with an always-on timer that auto-logs your revision progress.',
       icon: 'timelapse',
       accentText: darkMode ? 'text-[#f59e0b]' : 'text-amber-700',
-      accentBg: darkMode ? 'bg-[#f59e0b]/15' : 'bg-amber-50 border border-amber-200/80',
+      accentBg: 'pa-tile pa-tile-amber',
       category: 'core'
     },
     {
@@ -319,7 +319,7 @@ export default function HomeView({
         'Schedule daily targets and auto-generate your 1.5-day pre-exam revision plan from your exam dates.',
       icon: 'calendar_today',
       accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
-      accentBg: darkMode ? 'bg-[#ffc174]/15' : 'bg-amber-50 border border-amber-200/80',
+      accentBg: 'pa-tile pa-tile-amber',
       category: 'core'
     },
     {
@@ -329,7 +329,7 @@ export default function HomeView({
         'Track chapter completion across initial study and three revision cycles for every paper.',
       icon: 'insights',
       accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
-      accentBg: darkMode ? 'bg-[#56e5a9]/15' : 'bg-emerald-50 border border-emerald-200/80',
+      accentBg: 'pa-tile pa-tile-emerald',
       category: 'syllabus'
     },
     {
@@ -339,7 +339,7 @@ export default function HomeView({
         'Review concise statutory summaries paired with chapter-wise faculty revision lectures.',
       icon: 'menu_book',
       accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
-      accentBg: darkMode ? 'bg-[#ffc174]/15' : 'bg-amber-50 border border-amber-200/80',
+      accentBg: 'pa-tile pa-tile-amber',
       category: 'syllabus'
     },
     {
@@ -349,7 +349,7 @@ export default function HomeView({
         'Practice Past Papers, RTPs, and MTPs with priority bookmarking for exam-eve review.',
       icon: 'library_books',
       accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
-      accentBg: darkMode ? 'bg-[#7bd0ff]/15' : 'bg-sky-50 border border-sky-200/80',
+      accentBg: 'pa-tile pa-tile-sky',
       category: 'syllabus'
     },
     {
@@ -359,7 +359,7 @@ export default function HomeView({
         'Build exam speed with timed MCQs, case scenarios, and daily answer-writing drills.',
       icon: 'history_edu',
       accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
-      accentBg: darkMode ? 'bg-[#7bd0ff]/15' : 'bg-sky-50 border border-sky-200/80',
+      accentBg: 'pa-tile pa-tile-sky',
       category: 'syllabus'
     },
     {
@@ -369,7 +369,7 @@ export default function HomeView({
         'Jump directly to any Accounting or Auditing Standard, tax section, or chapter across your syllabus.',
       icon: 'search',
       accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
-      accentBg: darkMode ? 'bg-[#7bd0ff]/15' : 'bg-sky-50 border border-sky-200/80',
+      accentBg: 'pa-tile pa-tile-sky',
       category: 'core'
     },
     {
@@ -379,7 +379,7 @@ export default function HomeView({
         'Sustain daily momentum with guided rest timers, sleep logs, and an accountability peer group.',
       icon: 'self_improvement',
       accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
-      accentBg: darkMode ? 'bg-[#56e5a9]/15' : 'bg-emerald-50 border border-emerald-200/80',
+      accentBg: 'pa-tile pa-tile-emerald',
       category: 'core'
     }
   ];
@@ -735,7 +735,7 @@ export default function HomeView({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                        darkMode ? 'bg-[#f59e0b]/15 text-[#f59e0b]' : 'bg-amber-50 border border-amber-200/80 text-amber-700'
+                        'pa-tile pa-tile-amber'
                       }`}>
                         <span className="material-symbols-outlined text-[18px]">menu_book</span>
                       </div>
@@ -763,7 +763,7 @@ export default function HomeView({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                        darkMode ? 'bg-[#7bd0ff]/15 text-[#7bd0ff]' : 'bg-sky-50 border border-sky-200/80 text-sky-700'
+                        'pa-tile pa-tile-sky'
                       }`}>
                         <span className="material-symbols-outlined text-[18px]">quiz</span>
                       </div>
@@ -789,7 +789,7 @@ export default function HomeView({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                        darkMode ? 'bg-[#56e5a9]/15 text-[#56e5a9]' : 'bg-emerald-50 border border-emerald-200/80 text-emerald-700'
+                        'pa-tile pa-tile-emerald'
                       }`}>
                         <span className="material-symbols-outlined text-[18px]">timer</span>
                       </div>
@@ -1292,10 +1292,10 @@ export default function HomeView({
                   : 'bg-white/58 backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_16px_38px_-12px_rgba(15,35,66,0.14)]'
               }`}
             >
-              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="relative z-10 grid grid-cols-1 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)] gap-6 md:gap-8 lg:gap-12 items-center">
                 {/* Static Dedicated Portrait Frame for the Founder */}
-                <div className="lg:col-span-3 flex flex-col items-center lg:items-start">
-                  <div className={`relative w-44 h-56 sm:w-48 sm:h-60 rounded-2xl border overflow-hidden flex flex-col items-center justify-center shadow-xl shrink-0 ${
+                <div className="flex flex-col items-center md:items-start">
+                  <div className={`relative w-44 h-56 sm:w-48 sm:h-60 md:w-52 md:h-64 rounded-2xl border overflow-hidden flex flex-col items-center justify-center shadow-xl shrink-0 ${
                     darkMode
                       ? 'bg-gradient-to-b from-[#122131] to-[#071320] border-[#f59e0b]/35'
                       : 'bg-gradient-to-b from-[#fffbeb] to-[#f4f7fb] border-amber-300/80 shadow-md'
@@ -1327,22 +1327,22 @@ export default function HomeView({
                 </div>
 
                 {/* About the Founder Note */}
-                <div className="lg:col-span-6 flex flex-col space-y-3.5 text-center lg:text-left">
-                  <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs font-bold text-[#f59e0b] tracking-wide">
+                <div className="flex flex-col space-y-4 text-center md:text-left min-w-0">
+                  <div className="inline-flex flex-wrap items-center justify-center md:justify-start gap-2 text-xs font-bold text-[#f59e0b] tracking-wide">
                     <span>About the Founder</span>
                     <span className="text-slate-600" aria-hidden="true">·</span>
                     <span className="text-[#ffc174]">Founder&apos;s Note</span>
                   </div>
 
-                  <h3 className="text-xl sm:text-2xl font-bold text-[#F8FAFC] tracking-[-0.02em] [text-wrap:balance]">
+                  <h3 className="text-xl sm:text-2xl lg:text-[28px] lg:leading-[36px] font-bold text-[#F8FAFC] tracking-[-0.02em] [text-wrap:balance]">
                     Built from firsthand experience of the professional exam preparation grind.
                   </h3>
 
-                  <p className="text-[14px] leading-[22px] text-[#d8c3ad]">
+                  <p className="text-[14px] sm:text-[15px] leading-[24px] text-[#d8c3ad] max-w-4xl">
                     &ldquo;During my own exam preparation, I experienced how much time and mental energy gets lost managing disconnected spreadsheets, scattered revision videos, and last-minute 1.5-day exam plans. I built <strong className="text-[#F8FAFC] font-semibold">practACE</strong> so fellow aspirants can focus entirely on conceptual clarity, disciplined revisions, and past-paper practice within one calm workspace.&rdquo;
                   </p>
 
-                  <div className="pt-1 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-center lg:justify-start gap-1 sm:gap-3 text-xs">
+                  <div className="pt-1 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-center md:justify-start gap-1 sm:gap-3 text-xs">
                     <span className="font-bold text-[#F8FAFC]">
                       Founder &amp; Creator, practACE
                     </span>
@@ -1353,35 +1353,6 @@ export default function HomeView({
                   </div>
                 </div>
 
-                {/* Aligned SPOM Actions */}
-                <div className="lg:col-span-3 flex flex-col sm:flex-row lg:flex-col gap-3 justify-end">
-                  <motion.button
-                    type="button"
-                    onClick={() => launchSpom('revision', undefined, { revisionView: 'study' })}
-                    animate={{ backgroundColor: '#f59e0b', color: '#451a03' }}
-                    whileHover={{ scale: 1.02, backgroundColor: '#fbbf24', color: '#451a03' }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                    className="h-12 px-5 rounded-xl font-bold text-xs sm:text-[13px] flex items-center justify-center gap-2 shadow-[0_0_24px_-4px_rgba(245,158,11,0.4)] cursor-pointer whitespace-nowrap"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">menu_book</span>
-                    <span>Open SPOM Revision Hub</span>
-                  </motion.button>
-                  <motion.button
-                    type="button"
-                    onClick={() => launchSpom('mock')}
-                    animate={{ backgroundColor: secondaryBtnBg, color: secondaryBtnText }}
-                    whileHover={{ scale: 1.02, backgroundColor: secondaryBtnHoverBg, color: secondaryBtnHoverText }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                    className={`h-12 px-5 rounded-xl font-semibold text-xs sm:text-[13px] border flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
-                      darkMode ? 'border-white/[0.06]' : 'border-[#dce4ef] shadow-xs'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[18px] text-[#7bd0ff]">timer</span>
-                    <span>Start 25-Min CBT Mock</span>
-                  </motion.button>
-                </div>
               </div>
             </div>
           </div>

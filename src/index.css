@@ -1125,6 +1125,65 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
   outline: none !important;
 }
 
+/* ============================================================================
+   PRO ICON TILES: gradient glass tiles, filled glyphs, soft accent glow
+   ============================================================================ */
+.pa-tile {
+  --t: 245, 158, 11;
+  --tc: #ffc174;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tc) !important;
+  background: linear-gradient(145deg, rgba(var(--t), 0.34) 0%, rgba(var(--t), 0.08) 100%) !important;
+  border: 1px solid rgba(var(--t), 0.42) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -6px 10px -6px rgba(var(--t), 0.28),
+    0 8px 18px -8px rgba(var(--t), 0.6);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.pa-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, 0.28), transparent 55%);
+  pointer-events: none;
+}
+.pa-tile .material-symbols-outlined,
+.pa-tile svg {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 2px 5px rgba(var(--t), 0.55));
+}
+.pa-tile .material-symbols-outlined {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+.group:hover .pa-tile,
+.pa-tile:hover {
+  transform: translateY(-2px) scale(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -6px 10px -6px rgba(var(--t), 0.35),
+    0 12px 24px -8px rgba(var(--t), 0.8);
+}
+.pa-tile-amber { --t: 245, 158, 11; --tc: #ffc174; }
+.pa-tile-sky { --t: 56, 189, 248; --tc: #7bd0ff; }
+.pa-tile-emerald { --t: 16, 185, 129; --tc: #56e5a9; }
+
+.pa-landing:not(.dark) .pa-tile {
+  background: linear-gradient(145deg, #ffffff 0%, rgba(var(--t), 0.2) 100%) !important;
+  border-color: rgba(var(--t), 0.45) !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 8px 18px -8px rgba(var(--t), 0.55);
+}
+.pa-landing:not(.dark) .pa-tile-amber { --tc: #b45309; }
+.pa-landing:not(.dark) .pa-tile-sky { --tc: #0369a1; }
+.pa-landing:not(.dark) .pa-tile-emerald { --tc: #047857; }
+
 .app-min-dvh {
   min-height: 100dvh;
 }
