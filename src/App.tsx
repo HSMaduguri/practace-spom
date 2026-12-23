@@ -4210,8 +4210,14 @@ export default function App() {
             userName={currentUser && !isPasswordRecovery && !isAuthErrorGate ? (currentUser.displayName || currentUser.email || 'Student') : null}
             onTriggerSignIn={() => scrollToAuthPortal('signin')}
             onTriggerSignOut={handleSignOut}
-            hasCourseLevelSelected={false}
-            onOpenCourseLevelModal={() => document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' })}
+            skipIntro={isPasswordRecovery || isAuthErrorGate}
+            onLaunchSpom={handleLaunchFromLanding}
+            onSelectSpomCurriculum={(subj) => {
+              setLandingCurriculumTab(subj);
+              window.setTimeout(() => {
+                document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
+              }, 20);
+            }}
             onOpenSearch={() => document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' })}
             onNavigate={(view: AppViewId) => {
               if (view === 'home') {
@@ -4226,7 +4232,100 @@ export default function App() {
                 handleLaunchFromLanding('dashboard');
               }
             }}
-          />
+            spomMidSections={
+              <>
+          {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
+          <section id="spom-curriculum" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
+            <div className="max-w-7xl mx-auto space-y-8">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left">
+                <div className="space-y-1.5 max-w-2xl">
+                  <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
+                    Complete ICAI SPOM Syllabus Coverage
+                  </span>
+                  <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
+                    Interactive Dual-Subject SPOM Curriculum
+                  </h2>
+                  <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad]">
+                    Switch between Set A (Corporate &amp; Economic Laws) and Set B (Strategic Cost &amp; Performance Management) to preview the modules, statutory sections, and costing frameworks inside practACE.
+                  </p>
+                </div>
+
+                {/* Subject Switcher Pills */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:inline-flex items-center gap-1 p-1 rounded-xl pa-surface border w-full md:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => setLandingCurriculumTab('setA')}
+                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      landingCurriculumTab === 'setA'
+                        ? 'bg-[#f59e0b] text-[#451a03] shadow-xs'
+                        : 'text-slate-600 dark:text-[#cbd5e1] hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Scale size={14} className="shrink-0" />
+                    <span>SPOM Set A: Laws</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLandingCurriculumTab('setB')}
+                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      landingCurriculumTab === 'setB'
+                        ? 'bg-[#f59e0b] text-[#451a03] shadow-xs'
+                        : 'text-slate-600 dark:text-[#cbd5e1] hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Calculator size={14} className="shrink-0" />
+                    <span>SPOM Set B: SCMPE</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Module Cards Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
+                {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod) => (
+                  <div
+                    key={mod.code + mod.title}
+                    className="pa-surface border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 transition-all"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                            landingCurriculumTab === 'setA'
+                              ? 'bg-sky-500/12 text-sky-600 dark:text-[#7bd0ff] border border-sky-500/25'
+                              : 'bg-amber-500/12 text-amber-700 dark:text-[#ffc174] border border-amber-500/25'
+                          }`}
+                        >
+                          {mod.code}
+                        </span>
+                        <span className="text-[10px] font-semibold text-slate-500 dark:text-[#94a3b8]">
+                          Notes · Cases · MCQs
+                        </span>
+                      </div>
+                      <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-[#F8FAFC] leading-snug">
+                        {mod.title}
+                      </h3>
+                      <p className="text-xs pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
+                        {mod.highlights}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchFromLanding('revision', landingCurriculumTab)}
+                      className="pt-3 border-t pa-divider flex items-center justify-between text-xs font-bold text-sky-600 dark:text-[#7bd0ff] hover:underline cursor-pointer"
+                    >
+                      <span>
+                        {currentUser && !isPasswordRecovery && !isAuthErrorGate
+                          ? `Open ${landingCurriculumTab === 'setA' ? 'Set A' : 'Set B'} Module`
+                          : 'Sign In to Unlock Module'}
+                      </span>
+                      <ArrowRight size={13} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
 
           {/* EMBEDDED STUDENT PORTAL ACCESS (#landing-auth-portal) */}
           <section id="landing-auth-portal-section" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
@@ -4745,99 +4844,9 @@ export default function App() {
               </div>
             </div>
           </section>
-
-          {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
-          <section id="spom-curriculum" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
-            <div className="max-w-7xl mx-auto space-y-8">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left">
-                <div className="space-y-1.5 max-w-2xl">
-                  <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
-                    Complete ICAI SPOM Syllabus Coverage
-                  </span>
-                  <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
-                    Interactive Dual-Subject SPOM Curriculum
-                  </h2>
-                  <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad]">
-                    Switch between Set A (Corporate &amp; Economic Laws) and Set B (Strategic Cost &amp; Performance Management) to preview the modules, statutory sections, and costing frameworks inside practACE.
-                  </p>
-                </div>
-
-                {/* Subject Switcher Pills */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:inline-flex items-center gap-1 p-1 rounded-xl pa-surface border w-full md:w-auto">
-                  <button
-                    type="button"
-                    onClick={() => setLandingCurriculumTab('setA')}
-                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      landingCurriculumTab === 'setA'
-                        ? 'bg-[#f59e0b] text-[#451a03] shadow-xs'
-                        : 'text-slate-600 dark:text-[#cbd5e1] hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <Scale size={14} className="shrink-0" />
-                    <span>SPOM Set A: Laws</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLandingCurriculumTab('setB')}
-                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      landingCurriculumTab === 'setB'
-                        ? 'bg-[#f59e0b] text-[#451a03] shadow-xs'
-                        : 'text-slate-600 dark:text-[#cbd5e1] hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <Calculator size={14} className="shrink-0" />
-                    <span>SPOM Set B: SCMPE</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Module Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
-                {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod) => (
-                  <div
-                    key={mod.code + mod.title}
-                    className="pa-surface border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 transition-all"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
-                            landingCurriculumTab === 'setA'
-                              ? 'bg-sky-500/12 text-sky-600 dark:text-[#7bd0ff] border border-sky-500/25'
-                              : 'bg-amber-500/12 text-amber-700 dark:text-[#ffc174] border border-amber-500/25'
-                          }`}
-                        >
-                          {mod.code}
-                        </span>
-                        <span className="text-[10px] font-semibold text-slate-500 dark:text-[#94a3b8]">
-                          Notes · Cases · MCQs
-                        </span>
-                      </div>
-                      <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-[#F8FAFC] leading-snug">
-                        {mod.title}
-                      </h3>
-                      <p className="text-xs pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
-                        {mod.highlights}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleLaunchFromLanding('revision', landingCurriculumTab)}
-                      className="pt-3 border-t pa-divider flex items-center justify-between text-xs font-bold text-sky-600 dark:text-[#7bd0ff] hover:underline cursor-pointer"
-                    >
-                      <span>
-                        {currentUser && !isPasswordRecovery && !isAuthErrorGate
-                          ? `Open ${landingCurriculumTab === 'setA' ? 'Set A' : 'Set B'} Module`
-                          : 'Sign In to Unlock Module'}
-                      </span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
+              </>
+            }
+          />
 
           {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) */}
           <section id="landing-faq" className="py-14 sm:py-18 px-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800/80">
