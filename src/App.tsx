@@ -63,6 +63,7 @@ const SetAMonetaryLimitsChart = lazy(() =>
 import { HighlightedText, getPlainChapterName } from './components/HighlightedText';
 import { PractAceLogo } from './components/PractAceLogo';
 import HomeView, { resetWelcomeIntroForReplay, type AppViewId } from './components/HomeView';
+import { motion } from 'motion/react';
 import SubjectIconSwitcher from './components/SubjectIconSwitcher';
 const SetALegalCalculators = lazy(() => import('./components/SetALegalCalculators'));
 
@@ -585,6 +586,45 @@ export default function App() {
   const [arenaLeftView, setArenaLeftView] = useState<'primary' | 'visualizer'>('primary');
   const [arenaGeneralDifficulty, setArenaGeneralDifficulty] = useState<'ALL' | 'Easy' | 'Moderate' | 'Tough'>('ALL');
   const [arenaStatusFilter, setArenaStatusFilter] = useState<'ALL' | 'PENDING' | 'SOLVED' | 'INCORRECT'>('ALL');
+
+  // Directional stage choreography for main workspace tabs, subject switches & sub-tabs
+  const prevStageRef = useRef({
+    subject: activeSubject,
+    tab: activeTab,
+    practiceSub: practiceSubTab,
+    revisionSub: revisionSubView
+  });
+  const mainTabOrder: Record<string, number> = { dashboard: 0, revision: 1, practice: 2, mock: 3, sandbox: 4 };
+  const practiceSubOrder: Record<string, number> = { cases: 0, general: 1, saved: 2 };
+  const revisionSubOrder: Record<string, number> = { study: 0, flashcards: 1, frameworks: 2 };
+
+  const tabStageClass =
+    prevStageRef.current.subject !== activeSubject
+      ? activeSubject === 'setA'
+        ? 'pa-tab-stage-left'
+        : 'pa-tab-stage-right'
+      : (mainTabOrder[activeTab] ?? 0) < (mainTabOrder[prevStageRef.current.tab] ?? 0)
+        ? 'pa-tab-stage-left'
+        : 'pa-tab-stage-right';
+
+  const practiceSubStageClass =
+    (practiceSubOrder[practiceSubTab] ?? 0) < (practiceSubOrder[prevStageRef.current.practiceSub] ?? 0)
+      ? 'pa-tab-stage-left'
+      : 'pa-tab-stage-right';
+
+  const revisionSubStageClass =
+    (revisionSubOrder[revisionSubView] ?? 0) < (revisionSubOrder[prevStageRef.current.revisionSub] ?? 0)
+      ? 'pa-tab-stage-left'
+      : 'pa-tab-stage-right';
+
+  useEffect(() => {
+    prevStageRef.current = {
+      subject: activeSubject,
+      tab: activeTab,
+      practiceSub: practiceSubTab,
+      revisionSub: revisionSubView
+    };
+  }, [activeSubject, activeTab, practiceSubTab, revisionSubView]);
 
   const toggleEliminateOption = (questionKey: string, opt: 'A' | 'B' | 'C' | 'D', e: ReactMouseEvent) => {
     e.stopPropagation();
@@ -4776,40 +4816,40 @@ export default function App() {
                             </div>
                           ) : (
                             <>
-                              {/* Sleek Amber Segmented Mode Switcher */}
+                              {/* Sleek Amber Segmented Mode Switcher with Spring-Gliding Pill */}
                               <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-200/65 dark:bg-[#071322] border border-slate-300/50 dark:border-white/[0.07]">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setAuthMode('signin');
-                                    setAuthError(null);
-                                    setAuthMessage(null);
-                                  }}
-                                  className={`h-10 rounded-xl text-xs sm:text-[13px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                                    authMode === 'signin'
-                                      ? 'bg-[#f59e0b] text-[#451a03] shadow-[0_4px_14px_-2px_rgba(245,158,11,0.45)]'
-                                      : 'text-slate-600 dark:text-[#94a3b8] hover:text-slate-900 dark:hover:text-white'
-                                  }`}
-                                >
-                                  <span className="material-symbols-outlined text-[16px]">login</span>
-                                  <span>Sign In</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setAuthMode('signup');
-                                    setAuthError(null);
-                                    setAuthMessage(null);
-                                  }}
-                                  className={`h-10 rounded-xl text-xs sm:text-[13px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                                    authMode === 'signup'
-                                      ? 'bg-[#f59e0b] text-[#451a03] shadow-[0_4px_14px_-2px_rgba(245,158,11,0.45)]'
-                                      : 'text-slate-600 dark:text-[#94a3b8] hover:text-slate-900 dark:hover:text-white'
-                                  }`}
-                                >
-                                  <span className="material-symbols-outlined text-[16px]">person_add</span>
-                                  <span>Create Account</span>
-                                </button>
+                                {([
+                                  { id: 'signin' as const, label: 'Sign In', icon: 'login' },
+                                  { id: 'signup' as const, label: 'Create Account', icon: 'person_add' }
+                                ]).map((tab) => {
+                                  const isSelected = authMode === tab.id;
+                                  return (
+                                    <button
+                                      key={tab.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setAuthMode(tab.id);
+                                        setAuthError(null);
+                                        setAuthMessage(null);
+                                      }}
+                                      className={`relative h-10 rounded-xl text-xs sm:text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                                        isSelected
+                                          ? 'text-[#451a03]'
+                                          : 'text-slate-600 dark:text-[#94a3b8] hover:text-slate-900 dark:hover:text-white'
+                                      }`}
+                                    >
+                                      {isSelected && (
+                                        <motion.span
+                                          layoutId="landing-auth-tab-pill"
+                                          transition={{ type: 'spring', stiffness: 440, damping: 31 }}
+                                          className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] shadow-[0_4px_14px_-2px_rgba(245,158,11,0.48)]"
+                                        />
+                                      )}
+                                      <span className="relative z-10 material-symbols-outlined text-[16px]">{tab.icon}</span>
+                                      <span className="relative z-10">{tab.label}</span>
+                                    </button>
+                                  );
+                                })}
                               </div>
 
                               <form key={authMode} onSubmit={handleEmailAuth} className="space-y-3.5 text-left pa-mode-fade">
@@ -5370,10 +5410,10 @@ export default function App() {
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500 opacity-90" />
 
         <div className="max-w-7xl w-full mx-auto flex flex-col gap-2.5">
-          {/* Primary Header Row: Logo + Desktop Subject Switcher + Desktop Nav + Profile & Theme Controls */}
+          {/* Primary Header Row: Balanced 3-Zone Layout (Brand + Centered Study Tabs + Community & Profile) */}
           <div className="flex items-center justify-between gap-2 sm:gap-3 w-full">
-            {/* Left Side: practACE Logo, Desktop Set A/B Switcher & What's New */}
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
+            {/* Zone 1 (Left): practACE Logo, Set A/B Icon Switcher & What's New */}
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -5391,6 +5431,8 @@ export default function App() {
                   className="h-8 sm:h-[42px] md:h-[46px] w-auto transition-transform duration-200 group-hover:scale-[1.02]"
                 />
               </button>
+
+              <span className="hidden sm:block h-6 w-px bg-slate-800/90 shrink-0" aria-hidden="true" />
 
               {/* Compact Persistent Set A / Set B Icon Switcher (All Screen Sizes) */}
               <SubjectIconSwitcher
@@ -5412,10 +5454,12 @@ export default function App() {
               </button>
             </div>
 
-            {/* Right Side: Desktop Nav Tabs + Community Links + Always-Visible Theme & Profile Avatar */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-              {/* Desktop Study Navigation Tabs (lg+) */}
-              <nav className="hidden lg:flex items-center gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800/90">
+            {/* Zone 2 (Center): Desktop Study Navigation Capsule with Spring-Gliding Gold Pill (lg+) */}
+            <div className="hidden lg:flex items-center justify-center flex-1 min-w-0 px-1">
+              <nav
+                aria-label="Workspace Study Modules"
+                className="flex items-center gap-1 bg-slate-950/85 p-1 rounded-2xl border border-slate-800/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]"
+              >
                 {[
                   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
                   { id: 'revision', label: 'Revision Deck', icon: BookOpen },
@@ -5434,18 +5478,36 @@ export default function App() {
                           setHasSubmittedPractice(false);
                         }
                       }}
-                      className={`group px-2.5 xl:px-3 py-1.5 rounded-lg text-xs tracking-wide whitespace-nowrap transition-all relative cursor-pointer font-sans select-none shrink-0 flex items-center gap-1.5 ${
+                      className={`group px-3 xl:px-3.5 py-1.5 rounded-xl text-xs tracking-wide whitespace-nowrap transition-colors relative cursor-pointer font-sans select-none shrink-0 flex items-center gap-1.5 ${
                         isActive
-                          ? 'bg-[#C9A84C]/15 text-[#C9A84C] font-black border border-[#C9A84C]/40 shadow-sm'
-                          : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold border border-transparent'
+                          ? 'text-[#fcd34d] font-black'
+                          : 'text-slate-300 hover:text-white font-semibold'
                       }`}
                     >
-                      <NavIcon size={13} className={isActive ? 'text-[#C9A84C] shrink-0' : 'text-slate-400 group-hover:text-slate-200 shrink-0'} />
-                      <span>{navItem.label}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="ws-desktop-nav-pill"
+                          transition={{ type: 'spring', stiffness: 440, damping: 31 }}
+                          className="absolute inset-0 rounded-xl bg-gradient-to-b from-[#C9A84C]/26 to-[#C9A84C]/10 border border-[#C9A84C]/55 shadow-[0_4px_16px_-3px_rgba(201,168,76,0.42)]"
+                        >
+                          <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-6 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#fde68a] to-transparent" />
+                        </motion.span>
+                      )}
+                      <NavIcon
+                        size={13}
+                        className={`relative z-10 shrink-0 transition-transform duration-200 ${
+                          isActive ? 'text-[#fcd34d] scale-110' : 'text-slate-400 group-hover:text-slate-200'
+                        }`}
+                      />
+                      <span className="relative z-10">{navItem.label}</span>
                     </button>
                   );
                 })}
               </nav>
+            </div>
+
+            {/* Zone 3 (Right): Community Links + Always-Visible Theme & Profile Avatar */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
 
               {/* Desktop Community & Feedback Pills (xl+) */}
               <div className="hidden xl:flex items-center gap-1.5">
@@ -5621,7 +5683,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* Mobile & Tablet Horizontal Quick-Tab Bar (< lg) */}
+          {/* Mobile & Tablet Horizontal Quick-Tab Bar (< lg) with Gliding Active Pill */}
           <nav
             aria-label="Mobile Study Navigation"
             className="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-800/80 w-full"
@@ -5644,14 +5706,21 @@ export default function App() {
                       setHasSubmittedPractice(false);
                     }
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs tracking-wide whitespace-nowrap transition-all cursor-pointer font-sans select-none shrink-0 flex items-center gap-1.5 ${
+                  className={`relative px-3 py-1.5 rounded-xl text-xs tracking-wide whitespace-nowrap transition-colors cursor-pointer font-sans select-none shrink-0 flex items-center gap-1.5 ${
                     isActive
-                      ? 'bg-[#C9A84C]/20 text-[#C9A84C] font-black border border-[#C9A84C]/40 shadow-xs'
-                      : 'bg-slate-900/80 text-slate-300 hover:text-white font-semibold border border-slate-800'
+                      ? 'text-[#fcd34d] font-black'
+                      : 'bg-slate-900/75 text-slate-300 hover:text-white font-semibold border border-slate-800/80'
                   }`}
                 >
-                  <NavIcon size={12} className={isActive ? 'text-[#C9A84C] shrink-0' : 'text-slate-400 shrink-0'} />
-                  <span>{navItem.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="ws-mobile-nav-pill"
+                      transition={{ type: 'spring', stiffness: 440, damping: 31 }}
+                      className="absolute inset-0 rounded-xl bg-gradient-to-b from-[#C9A84C]/25 to-[#C9A84C]/12 border border-[#C9A84C]/50 shadow-xs"
+                    />
+                  )}
+                  <NavIcon size={12} className={`relative z-10 shrink-0 ${isActive ? 'text-[#fcd34d]' : 'text-slate-400'}`} />
+                  <span className="relative z-10">{navItem.label}</span>
                 </button>
               );
             })}
@@ -5699,7 +5768,7 @@ export default function App() {
         <main className={`flex-1 flex flex-col p-4 sm:p-6 min-w-0 transition-all ${showGlobalNotepad ? 'lg:pr-3' : ''}`}>
 
         {/* PERSISTENT GLOBAL SITEMAP & LIVE URL BREADCRUMB BAR (Visible Across All Internal Tabs) */}
-        <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white/90 dark:bg-[#0c1228]/95 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-slate-200/85 dark:border-[#1c243f] shadow-2xs">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2.5 bg-white/90 dark:bg-[#0c1228]/95 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-slate-200/85 dark:border-[#1c243f] shadow-2xs">
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 select-none tracking-wide min-w-0">
             <button
               type="button"
@@ -5721,7 +5790,10 @@ export default function App() {
               {activeSubject === 'setA' ? 'Set A (Laws)' : 'Set B (SCMPE)'}
             </button>
             <ChevronRight size={12} className="text-slate-400 dark:text-slate-600 shrink-0" />
-            <span className="font-extrabold text-slate-900 dark:text-white">
+            <span
+              key={`${activeSubject}-${activeTab}-${practiceSubTab}-${revisionSubView}`}
+              className="pa-breadcrumb-enter font-extrabold text-slate-900 dark:text-white"
+            >
               {activeTab === 'dashboard' && 'Portal Dashboard'}
               {activeTab === 'revision' && (
                 revisionSubView === 'study'
@@ -5742,7 +5814,7 @@ export default function App() {
               )}
               {activeTab === 'practice' && (
                 practiceSubTab === 'cases'
-                  ? `Practice Cases (Ch ${activeSubject === 'setA' ? selectedChapterId - 100 : selectedChapterId} • ${selectedCaseId} • Q${currentQuestionIndex + 1})`
+                  ? `Practice Cases (Ch ${activeSubject === 'setA' ? selectedChapterId - 100 : selectedChapterId} • Case ${Math.max(1, currentCaseScenarios.filter(cs => cs.chapterId === selectedChapterId).findIndex(cs => cs.id === selectedCaseId) + 1)} • Q${currentQuestionIndex + 1})`
                   : practiceSubTab === 'general'
                   ? `Standalone MCQs (Ch ${activeSubject === 'setA' ? selectedChapterId - 100 : selectedChapterId} • Q${currentGeneralIndex + 1})`
                   : `Saved Questions Vault (${activeSubjectBookmarksCount})`
@@ -5758,7 +5830,7 @@ export default function App() {
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setShowGlobalNotepad((prev) => !prev)}
@@ -5772,7 +5844,7 @@ export default function App() {
         
         {/* TAB 1: PORTAL DASHBOARD */}
         {activeTab === 'dashboard' && (
-          <div className="space-y-6 animate-fadeIn">
+          <div key={`${activeSubject}-dashboard`} className={`space-y-6 ${tabStageClass}`}>
 
             {/* Main Subject Prep Header - Executive Panel with Gilded Top Accent */}
             <div className="bg-white text-slate-800 dark:bg-[#0c1228] dark:text-white border border-slate-200/90 dark:border-[#C9A84C]/30 rounded-2xl p-6 shadow-md transition-all duration-200 relative overflow-hidden">
@@ -6415,135 +6487,182 @@ export default function App() {
           const currentChapIdx = currentChapters.findIndex(c => c.id === selectedChapterId);
 
           return (
-          <div className="flex-1 flex flex-col space-y-4 min-h-0 animate-tabEnter">
-            {/* PRO MCQ PRACTICE ARENA EXECUTIVE COMMAND HEADER */}
+          <div key={`${activeSubject}-practice`} className={`flex-1 flex flex-col space-y-4 min-h-0 ${tabStageClass}`}>
+            {/* PRO MCQ PRACTICE ARENA EXECUTIVE COMMAND HEADER — Balanced 2-Tier Executive Grid */}
             <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] text-white rounded-2xl border border-[#C9A84C]/35 p-4 sm:p-5 shadow-md relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500" />
-              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                <div className="space-y-1.5">
+
+              {/* Tier 1: Full-Width Chapter Heading on Left + Telemetry Pod on Right */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+                <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] text-[10px] font-black uppercase tracking-widest">
                       <Sparkles size={11} />
                       <span>Pro MCQ Practice Arena</span>
                     </span>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/10">
+                    <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/10">
                       {activeSubject === 'setA' ? `Chapter ${selectedChapterId - 100} of 14` : `Chapter ${selectedChapterId} of 10`}
                     </span>
-                    <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-slate-300 bg-slate-900/80 px-2.5 py-0.5 rounded-full border border-slate-700">
-                      <span>⌨️ Keys: A–D / 1–4 Answer • ←/→ Navigate • ✕ Eliminate</span>
+                    <span
+                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                        activeSubject === 'setA'
+                          ? 'bg-sky-500/15 text-sky-300 border-sky-400/30'
+                          : 'bg-amber-500/15 text-amber-300 border-amber-400/30'
+                      }`}
+                    >
+                      {activeSubject === 'setA' ? 'Set A · Laws' : 'Set B · SCMPE'}
                     </span>
                   </div>
-                  <h2 className="text-lg sm:text-xl font-black text-white tracking-tight leading-snug">
+                  <h2 className="text-lg sm:text-xl lg:text-[21px] font-black text-white tracking-tight leading-snug">
                     {getPlainChapterName(selectedChapterObj?.name) || 'SPOM Practice Arena'}
                   </h2>
                 </div>
 
-                {/* Live Chapter Visual Telemetry, Layout Split & Mode Switcher */}
-                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                  <div className="flex items-center gap-3.5 bg-slate-950/80 border border-slate-800 px-3.5 py-2 rounded-xl text-xs">
-                    <div className="min-w-[115px]">
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-[9px] uppercase font-bold text-slate-400">Chapter Solved</span>
-                        <span className="font-mono font-black text-[11px] text-white">
-                          {chapArenaSolvedQs}/{chapArenaTotalQs} <span className="text-[#C9A84C]">({chapArenaCompletion}%)</span>
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-gradient-to-r from-[#C9A84C] to-amber-300 rounded-full transition-all duration-500"
-                          style={{ width: `${Math.min(100, chapArenaCompletion)}%` }}
-                        />
-                      </div>
+                {/* Live Chapter Visual Telemetry Pod */}
+                <div className="flex items-center gap-4 bg-slate-950/85 border border-slate-800/90 px-4 py-2.5 rounded-xl text-xs shrink-0 self-start lg:self-center shadow-inner">
+                  <div className="min-w-[128px]">
+                    <div className="flex items-center justify-between gap-2.5 mb-1">
+                      <span className="text-[9px] uppercase font-extrabold tracking-wider text-slate-400">Chapter Solved</span>
+                      <span className="font-mono font-black text-[11px] text-white">
+                        {chapArenaSolvedQs}/{chapArenaTotalQs} <span className="text-[#C9A84C]">({chapArenaCompletion}%)</span>
+                      </span>
                     </div>
-                    <div className="h-7 w-[1px] bg-slate-800" />
-                    <div className="min-w-[78px]">
-                      <div className="flex items-center justify-between gap-1.5 mb-1">
-                        <span className="text-[9px] uppercase font-bold text-slate-400">Accuracy</span>
-                        <span className={`font-mono font-black text-[11px] ${chapArenaAccuracy >= 50 ? 'text-emerald-400' : chapArenaSolvedQs > 0 ? 'text-amber-400' : 'text-slate-300'}`}>
-                          {chapArenaAccuracy}%
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${chapArenaAccuracy >= 50 ? 'bg-emerald-500' : 'bg-amber-500'}`}
-                          style={{ width: `${Math.min(100, chapArenaAccuracy)}%` }}
-                        />
-                      </div>
+                    <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-[#C9A84C] to-amber-300 rounded-full transition-all duration-500"
+                        style={{ width: `${Math.min(100, chapArenaCompletion)}%` }}
+                      />
                     </div>
                   </div>
+                  <div className="h-7 w-px bg-slate-800" />
+                  <div className="min-w-[84px]">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-[9px] uppercase font-extrabold tracking-wider text-slate-400">Accuracy</span>
+                      <span className={`font-mono font-black text-[11px] ${chapArenaAccuracy >= 50 ? 'text-emerald-400' : chapArenaSolvedQs > 0 ? 'text-amber-400' : 'text-slate-300'}`}>
+                        {chapArenaAccuracy}%
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${chapArenaAccuracy >= 50 ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                        style={{ width: `${Math.min(100, chapArenaAccuracy)}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-                  {/* Desktop Split Ratio Switcher */}
+              {/* Tier 2: Dedicated Control Rail — Gliding Arena Sub-Tabs on Left + Shortcuts & Split Ratio on Right */}
+              <div className="mt-3.5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+                {/* Mode Switcher with Spring-Gliding Gold Pill */}
+                <div
+                  role="tablist"
+                  aria-label="Practice Arena Mode"
+                  className="bg-slate-950/90 p-1 rounded-xl border border-slate-800/95 flex flex-wrap items-center gap-1"
+                >
+                  {([
+                    {
+                      id: 'cases' as const,
+                      label: `Case Scenarios (${activeChapCases.length})`,
+                      icon: FileText
+                    },
+                    {
+                      id: 'general' as const,
+                      label: `Standalone MCQs (${allChapterMCQs.length})`,
+                      icon: HelpCircle
+                    },
+                    {
+                      id: 'saved' as const,
+                      label: `Vault (${activeSubjectBookmarksCount})`,
+                      icon: Bookmark
+                    }
+                  ]).map((tab) => {
+                    const isActive = practiceSubTab === tab.id;
+                    const TabIcon = tab.icon;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setPracticeSubTab(tab.id)}
+                        className={`relative px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                          isActive
+                            ? 'text-slate-950'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="arena-mode-pill"
+                            transition={{ type: 'spring', stiffness: 450, damping: 31 }}
+                            className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#fde68a] via-[#C9A84C] to-[#eab308] shadow-[0_4px_14px_-2px_rgba(201,168,76,0.5)]"
+                          />
+                        )}
+                        <TabIcon
+                          size={12}
+                          className={`relative z-10 shrink-0 ${
+                            tab.id === 'saved' && (isActive || activeSubjectBookmarksCount > 0) ? 'fill-current' : ''
+                          }`}
+                        />
+                        <span className="relative z-10">{tab.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Right Controls: Keyboard Hint + Gliding Split Ratio Switcher */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="hidden xl:inline-flex items-center gap-1.5 text-[10px] font-mono text-slate-300 bg-slate-950/75 px-2.5 py-1.5 rounded-lg border border-slate-800/90">
+                    <span>⌨️ Keys: A–D / 1–4 Answer • ←/→ Navigate • ✕ Eliminate</span>
+                  </span>
+
                   {practiceSubTab !== 'saved' && (
-                    <div className="hidden lg:inline-flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800 text-[10px] font-extrabold">
+                    <div
+                      role="group"
+                      aria-label="Workspace Split Ratio"
+                      className="hidden lg:inline-flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800/95 text-[10px] font-extrabold gap-0.5"
+                    >
                       {([
                         { id: 'reader', label: '60/40 Reader' },
                         { id: 'balanced', label: '50/50 Split' },
                         { id: 'console', label: '40/60 MCQ' }
-                      ] as const).map(mode => (
-                        <button
-                          key={mode.id}
-                          type="button"
-                          onClick={() => setArenaSplitRatio(mode.id)}
-                          className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
-                            arenaSplitRatio === mode.id
-                              ? 'bg-white/15 text-[#C9A84C] font-black'
-                              : 'text-slate-400 hover:text-white'
-                          }`}
-                          title={`Workspace Split Ratio: ${mode.label}`}
-                        >
-                          {mode.label}
-                        </button>
-                      ))}
+                      ] as const).map((mode) => {
+                        const isSelected = arenaSplitRatio === mode.id;
+                        return (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            onClick={() => setArenaSplitRatio(mode.id)}
+                            className={`relative px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                              isSelected ? 'text-[#fcd34d] font-black' : 'text-slate-400 hover:text-white'
+                            }`}
+                            title={`Workspace Split Ratio: ${mode.label}`}
+                          >
+                            {isSelected && (
+                              <motion.span
+                                layoutId="arena-split-pill"
+                                transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                                className="absolute inset-0 rounded-lg bg-white/14 border border-[#C9A84C]/40 shadow-2xs"
+                              />
+                            )}
+                            <span className="relative z-10">{mode.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
-
-                  {/* Mode Switcher: Case Scenarios vs Standalone MCQs vs Saved Vault */}
-                  <div className="bg-slate-950/90 p-1 rounded-xl border border-slate-800 flex items-center gap-1">
-                    <button
-                      onClick={() => setPracticeSubTab('cases')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                        practiceSubTab === 'cases'
-                          ? 'bg-[#C9A84C] text-slate-950 shadow-sm'
-                          : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
-                      }`}
-                    >
-                      <FileText size={12} />
-                      <span>Case Scenarios ({activeChapCases.length})</span>
-                    </button>
-                    <button
-                      onClick={() => setPracticeSubTab('general')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                        practiceSubTab === 'general'
-                          ? 'bg-[#C9A84C] text-slate-950 shadow-sm'
-                          : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
-                      }`}
-                    >
-                      <HelpCircle size={12} />
-                      <span>Standalone MCQs ({allChapterMCQs.length})</span>
-                    </button>
-                    <button
-                      onClick={() => setPracticeSubTab('saved')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                        practiceSubTab === 'saved'
-                          ? 'bg-amber-500 text-slate-950 shadow-sm'
-                          : 'text-slate-300 hover:text-amber-300 hover:bg-slate-800/70'
-                      }`}
-                    >
-                      <Bookmark size={12} className={practiceSubTab === 'saved' || activeSubjectBookmarksCount > 0 ? 'fill-current' : ''} />
-                      <span>Vault ({activeSubjectBookmarksCount})</span>
-                    </button>
-                  </div>
                 </div>
               </div>
             </div>
 
             <div className="flex-1 flex flex-col gap-4 min-h-0">
-            {/* COMPACT ARENA SELECTOR TOOLBAR — clean dropdowns keep 100% of the horizontal screen for the Case & MCQ Arena */}
-            <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-3 sm:p-4 shadow-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-3">
+            {/* COMPACT ARENA SELECTOR TOOLBAR — Baseline-Aligned Side-by-Side Dropdowns */}
+            <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-3.5 sm:p-4 shadow-sm">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3.5 items-end">
                 {practiceSubTab !== 'saved' && (
-                  <div className={`${practiceSubTab === 'cases' ? 'xl:col-span-6' : 'xl:col-span-4'} flex flex-col gap-1 min-w-0`}>
-                    <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center justify-between gap-1">
+                  <div className={`${practiceSubTab === 'cases' ? 'md:col-span-1 xl:col-span-6' : 'md:col-span-2 xl:col-span-4'} flex flex-col gap-1.5 min-w-0`}>
+                    <div className="min-h-[20px] text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center justify-between gap-1">
                       <span className="flex items-center gap-1">
                         <ClipboardList size={11} className="text-[#C9A84C]" /> Chapter Syllabus Unit
                       </span>
@@ -6619,8 +6738,8 @@ export default function App() {
                 )}
 
                 {practiceSubTab === 'cases' && (
-                  <div className="xl:col-span-6 flex flex-col gap-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
+                  <div className="md:col-span-1 xl:col-span-6 flex flex-col gap-1.5 min-w-0">
+                    <div className="min-h-[20px] flex items-center justify-between gap-2">
                       <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1">
                         <FileText size={11} className="text-[#C9A84C]" /> Case Scenario ({activeCaseChapIdx >= 0 ? activeCaseChapIdx + 1 : 1} of {activeChapCases.length})
                       </span>
@@ -6797,11 +6916,14 @@ export default function App() {
             </div>
 
             {/* Full-width Arena: split case reading + question console / general MCQs / saved vault */}
-            <div className={
-              practiceSubTab === 'saved'
-                ? 'w-full space-y-4 min-h-[500px]'
-                : 'w-full grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[500px]'
-            }>
+            <div
+              key={`${activeSubject}-${practiceSubTab}`}
+              className={`${
+                practiceSubTab === 'saved'
+                  ? 'w-full space-y-4 min-h-[500px]'
+                  : 'w-full grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[500px]'
+              } ${practiceSubStageClass}`}
+            >
               {practiceSubTab === 'saved' ? (
                 <div className="space-y-4">
                   {/* Top Control Bar: Search and Quick Stats */}
@@ -7113,32 +7235,36 @@ export default function App() {
                       <div className="flex flex-wrap items-center gap-1.5 flex-shrink-0">
                         {/* Segmented Switcher: Case Facts vs Interactive Chapter Visual Blueprint */}
                         <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[10px] font-extrabold">
-                          <button
-                            type="button"
-                            onClick={() => setArenaLeftView('primary')}
-                            className={`px-2 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
-                              arenaLeftView === 'primary'
-                                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-[#C9A84C] shadow-2xs'
-                                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                            }`}
-                            title="View Case Scenario Facts"
-                          >
-                            <FileText size={11} />
-                            <span>Case Facts</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setArenaLeftView('visualizer')}
-                            className={`px-2 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
-                              arenaLeftView === 'visualizer'
-                                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-[#C9A84C] shadow-2xs'
-                                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                            }`}
-                            title="Open Interactive Chapter Visual Blueprint & Statutory Thresholds"
-                          >
-                            <BarChart2 size={11} />
-                            <span>Visual Blueprint</span>
-                          </button>
+                          {([
+                            { id: 'primary' as const, label: 'Case Facts', icon: FileText, title: 'View Case Scenario Facts' },
+                            { id: 'visualizer' as const, label: 'Visual Blueprint', icon: BarChart2, title: 'Open Interactive Chapter Visual Blueprint & Statutory Thresholds' }
+                          ]).map((vTab) => {
+                            const isSelected = arenaLeftView === vTab.id;
+                            const VIcon = vTab.icon;
+                            return (
+                              <button
+                                key={vTab.id}
+                                type="button"
+                                onClick={() => setArenaLeftView(vTab.id)}
+                                className={`relative px-2.5 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                                  isSelected
+                                    ? 'text-slate-900 dark:text-[#fcd34d]'
+                                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                                }`}
+                                title={vTab.title}
+                              >
+                                {isSelected && (
+                                  <motion.span
+                                    layoutId="arena-case-left-pill"
+                                    transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                                    className="absolute inset-0 rounded-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-[#C9A84C]/35 shadow-2xs"
+                                  />
+                                )}
+                                <VIcon size={11} className="relative z-10" />
+                                <span className="relative z-10">{vTab.label}</span>
+                              </button>
+                            );
+                          })}
                         </div>
 
                         {/* Font Scale Pill */}
@@ -7664,30 +7790,35 @@ export default function App() {
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[10px] font-extrabold">
-                          <button
-                            type="button"
-                            onClick={() => setArenaLeftView('primary')}
-                            className={`px-2 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
-                              arenaLeftView === 'primary'
-                                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-[#C9A84C] shadow-2xs'
-                                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                            }`}
-                          >
-                            <ClipboardList size={11} />
-                            <span>Summary</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setArenaLeftView('visualizer')}
-                            className={`px-2 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
-                              arenaLeftView === 'visualizer'
-                                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-[#C9A84C] shadow-2xs'
-                                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                            }`}
-                          >
-                            <BarChart2 size={11} />
-                            <span>Visual Blueprint</span>
-                          </button>
+                          {([
+                            { id: 'primary' as const, label: 'Summary', icon: ClipboardList },
+                            { id: 'visualizer' as const, label: 'Visual Blueprint', icon: BarChart2 }
+                          ]).map((vTab) => {
+                            const isSelected = arenaLeftView === vTab.id;
+                            const VIcon = vTab.icon;
+                            return (
+                              <button
+                                key={vTab.id}
+                                type="button"
+                                onClick={() => setArenaLeftView(vTab.id)}
+                                className={`relative px-2.5 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                                  isSelected
+                                    ? 'text-slate-900 dark:text-[#fcd34d]'
+                                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                                }`}
+                              >
+                                {isSelected && (
+                                  <motion.span
+                                    layoutId="arena-gen-left-pill"
+                                    transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                                    className="absolute inset-0 rounded-md bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-[#C9A84C]/35 shadow-2xs"
+                                  />
+                                )}
+                                <VIcon size={11} className="relative z-10" />
+                                <span className="relative z-10">{vTab.label}</span>
+                              </button>
+                            );
+                          })}
                         </div>
                         <button
                           type="button"
@@ -8231,7 +8362,7 @@ export default function App() {
 
         {/* REVISION TAB: Revision Notes & Formula Revision Deck */}
         {activeTab === 'revision' && (
-          <div className="space-y-5 flex-1 flex flex-col mb-6 animate-tabEnter">
+          <div key={`${activeSubject}-revision`} className={`space-y-5 flex-1 flex flex-col mb-6 ${tabStageClass}`}>
             {/* Header Banner */}
             <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] text-white rounded-2xl border border-[#C9A84C]/35 p-5 sm:p-6 shadow-md relative overflow-hidden">
               <div className="absolute right-0 bottom-0 top-0 opacity-10 flex items-center pr-8 pointer-events-none">
@@ -8260,59 +8391,88 @@ export default function App() {
               </div>
             </div>
 
-            {/* Sub-view Navigation Bar — Unified Segmented Pill Bar */}
-            <div className="bg-white dark:bg-[#0c1228] p-1.5 rounded-2xl border border-slate-200 dark:border-[#1c243f] shadow-2xs flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              <button
-                id="tab-concept-reader"
-                onClick={() => setRevisionSubView('study')}
-                className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 font-sans whitespace-nowrap cursor-pointer ${
-                  revisionSubView === 'study'
-                    ? (activeSubject === 'setA' ? 'bg-blue-600 text-white shadow-sm' : 'bg-[#021027] dark:bg-indigo-600 text-white shadow-sm')
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-                }`}
-              >
-                <BookOpen size={15} className={revisionSubView === 'study' ? 'text-[#C9A84C]' : 'text-slate-400'} />
-                <span>Concept &amp; Formula Reader</span>
-              </button>
-              <button
-                id="tab-formula-flashcards"
-                onClick={() => {
-                  setRevisionSubView('flashcards');
-                  const keys = Object.keys(currentFormulaDetails);
-                  if (keys.length > 0 && (!currentFlashcardKey || !currentFormulaDetails[currentFlashcardKey])) {
-                    setCurrentFlashcardKey(keys[0]);
+            {/* Sub-view Navigation Bar — Unified Segmented Pill Bar with Spring-Gliding Indicator */}
+            <div
+              role="tablist"
+              aria-label="Revision Deck Views"
+              className="bg-white dark:bg-[#0c1228] p-1.5 rounded-2xl border border-slate-200 dark:border-[#1c243f] shadow-2xs flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+            >
+              {([
+                {
+                  id: 'study' as const,
+                  domId: 'tab-concept-reader',
+                  label: 'Concept & Formula Reader',
+                  icon: BookOpen,
+                  onSelect: () => setRevisionSubView('study')
+                },
+                {
+                  id: 'flashcards' as const,
+                  domId: 'tab-formula-flashcards',
+                  label: activeSubject === 'setA' ? 'Statutory Limit & Formula Flashcards' : 'Formula Flashcards & Quizzes',
+                  icon: Calculator,
+                  onSelect: () => {
+                    setRevisionSubView('flashcards');
+                    const keys = Object.keys(currentFormulaDetails);
+                    if (keys.length > 0 && (!currentFlashcardKey || !currentFormulaDetails[currentFlashcardKey])) {
+                      setCurrentFlashcardKey(keys[0]);
+                    }
+                    if (!quizTargetKey || !currentFormulaDetails[quizTargetKey]) {
+                      handleGenerateQuizQuestion();
+                    }
                   }
-                  if (!quizTargetKey || !currentFormulaDetails[quizTargetKey]) {
-                    handleGenerateQuizQuestion();
+                },
+                {
+                  id: 'frameworks' as const,
+                  domId: 'tab-framework-flashcards',
+                  label: activeSubject === 'setA' ? 'Case Law & Statutory Precedents Deck' : 'Theoretical Frameworks Deck',
+                  icon: Award,
+                  onSelect: () => {
+                    setRevisionSubView('frameworks');
+                    setCurrentFrameworkCardIndex(0);
+                    setIsFrameworkCardFlipped(false);
                   }
-                }}
-                className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 font-sans whitespace-nowrap cursor-pointer ${
-                  revisionSubView === 'flashcards'
-                    ? (activeSubject === 'setA' ? 'bg-blue-600 text-white shadow-sm' : 'bg-[#021027] dark:bg-indigo-600 text-white shadow-sm')
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-                }`}
-              >
-                <Calculator size={15} className={revisionSubView === 'flashcards' ? 'text-[#C9A84C]' : 'text-slate-400'} />
-                <span>{activeSubject === 'setA' ? 'Statutory Limit & Formula Flashcards' : 'Formula Flashcards & Quizzes'}</span>
-              </button>
-              <button
-                id="tab-framework-flashcards"
-                onClick={() => {
-                  setRevisionSubView('frameworks');
-                  setCurrentFrameworkCardIndex(0);
-                  setIsFrameworkCardFlipped(false);
-                }}
-                className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 font-sans whitespace-nowrap cursor-pointer ${
-                  revisionSubView === 'frameworks'
-                    ? (activeSubject === 'setA' ? 'bg-blue-600 text-white shadow-sm' : 'bg-[#021027] dark:bg-indigo-600 text-white shadow-sm')
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-                }`}
-              >
-                <Award size={15} className="text-amber-500" />
-                <span>{activeSubject === 'setA' ? 'Case Law & Statutory Precedents Deck' : 'Theoretical Frameworks Deck'}</span>
-              </button>
+                }
+              ]).map((rTab) => {
+                const isSelected = revisionSubView === rTab.id;
+                const RIcon = rTab.icon;
+                const pillBg =
+                  activeSubject === 'setA'
+                    ? 'bg-gradient-to-r from-[#0284c7] to-[#2563eb] shadow-[0_4px_14px_-2px_rgba(37,99,235,0.45)]'
+                    : 'bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] dark:from-indigo-600 dark:to-blue-600 border border-[#C9A84C]/35 shadow-sm';
+                return (
+                  <button
+                    key={rTab.id}
+                    id={rTab.domId}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={rTab.onSelect}
+                    className={`relative px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center gap-2 font-sans whitespace-nowrap cursor-pointer ${
+                      isSelected
+                        ? 'text-white'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="revision-subview-pill"
+                        transition={{ type: 'spring', stiffness: 440, damping: 31 }}
+                        className={`absolute inset-0 rounded-xl ${pillBg}`}
+                      />
+                    )}
+                    <RIcon
+                      size={15}
+                      className={`relative z-10 shrink-0 ${
+                        isSelected ? 'text-[#fcd34d]' : rTab.id === 'frameworks' ? 'text-amber-500' : 'text-slate-400'
+                      }`}
+                    />
+                    <span className="relative z-10">{rTab.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
+            <div key={`${activeSubject}-${revisionSubView}`} className={`space-y-5 flex-1 flex flex-col ${revisionSubStageClass}`}>
             {revisionSubView === 'study' ? (
               <>
                 {/* Quick Indicators / Search Bar */}
@@ -9571,6 +9731,7 @@ export default function App() {
 
               </div>
             )}
+            </div>
           </div>
         )}
 
@@ -9600,7 +9761,7 @@ export default function App() {
               : 'lg:col-span-6';
 
           return (
-          <div className="flex-1 flex flex-col space-y-4 animate-tabEnter">
+          <div key={`${activeSubject}-mock`} className={`flex-1 flex flex-col space-y-4 ${tabStageClass}`}>
             {/* Setting Screen if not started */}
             {!examStarted ? (
               <div className="max-w-3xl w-full mx-auto bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] overflow-hidden shadow-lg text-center">
@@ -10574,7 +10735,7 @@ export default function App() {
 
         {/* TAB 4: INTERACTIVE CALCULATIONS SANDBOX */}
         {activeTab === 'sandbox' && (
-          <div className="space-y-6 text-left animate-tabEnter">
+          <div key={`${activeSubject}-sandbox`} className={`space-y-6 text-left ${tabStageClass}`}>
             {activeSubject === 'setA' ? (
               <div className="space-y-4">
                 <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] text-white rounded-2xl border border-[#C9A84C]/35 p-5 sm:p-6 shadow-md">
@@ -10613,47 +10774,40 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="bg-slate-950/70 p-1.5 rounded-xl border border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                    <button
-                      onClick={() => setSandboxType('pareto')}
-                      className={`px-3.5 py-2 text-xs font-extrabold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
-                        sandboxType === 'pareto'
-                          ? 'bg-[#C9A84C] text-slate-950 shadow-sm'
-                          : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
-                      }`}
-                    >
-                      Pareto Defect Graph (Case 32)
-                    </button>
-                    <button
-                      onClick={() => setSandboxType('oee')}
-                      className={`px-3.5 py-2 text-xs font-extrabold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
-                        sandboxType === 'oee'
-                          ? 'bg-[#C9A84C] text-slate-950 shadow-sm'
-                          : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
-                      }`}
-                    >
-                      TPM / OEE Loss Calculator (Case 46)
-                    </button>
-                    <button
-                      onClick={() => setSandboxType('relevant')}
-                      className={`px-3.5 py-2 text-xs font-extrabold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
-                        sandboxType === 'relevant'
-                          ? 'bg-[#C9A84C] text-slate-950 shadow-sm'
-                          : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
-                      }`}
-                    >
-                      Airlines Relevant Costing (Case 9)
-                    </button>
-                    <button
-                      onClick={() => setSandboxType('target')}
-                      className={`px-3.5 py-2 text-xs font-extrabold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
-                        sandboxType === 'target'
-                          ? 'bg-[#C9A84C] text-slate-950 shadow-sm'
-                          : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
-                      }`}
-                    >
-                      Target Cost Gap Explorer (Case 4)
-                    </button>
+                  <div
+                    role="tablist"
+                    aria-label="Set B Costing Simulators"
+                    className="bg-slate-950/80 p-1.5 rounded-xl border border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+                  >
+                    {([
+                      { id: 'pareto' as const, label: 'Pareto Defect Graph (Case 32)' },
+                      { id: 'oee' as const, label: 'TPM / OEE Loss Calculator (Case 46)' },
+                      { id: 'relevant' as const, label: 'Airlines Relevant Costing (Case 9)' },
+                      { id: 'target' as const, label: 'Target Cost Gap Explorer (Case 4)' }
+                    ]).map((simTab) => {
+                      const isSelected = sandboxType === simTab.id;
+                      return (
+                        <button
+                          key={simTab.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isSelected}
+                          onClick={() => setSandboxType(simTab.id)}
+                          className={`relative px-3.5 py-2 text-xs font-extrabold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                            isSelected ? 'text-slate-950' : 'text-slate-300 hover:text-white'
+                          }`}
+                        >
+                          {isSelected && (
+                            <motion.span
+                              layoutId="sandbox-type-pill"
+                              transition={{ type: 'spring', stiffness: 450, damping: 31 }}
+                              className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#fde68a] via-[#C9A84C] to-[#eab308] shadow-sm"
+                            />
+                          )}
+                          <span className="relative z-10">{simTab.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 

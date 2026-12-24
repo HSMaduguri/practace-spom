@@ -36,7 +36,7 @@ export default function SubjectIconSwitcher({
 
   const dockClass =
     variant === 'navbar'
-      ? 'bg-slate-950/90 border-slate-700/80 shadow-inner'
+      ? 'bg-slate-950/95 border-slate-700/85 shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]'
       : 'pa-surface border shadow-xs';
 
   return (
@@ -50,8 +50,8 @@ export default function SubjectIconSwitcher({
         const isSetA = item.id === 'setA';
 
         const activePillGradient = isSetA
-          ? 'bg-gradient-to-br from-[#38bdf8] via-[#0ea5e9] to-[#2563eb] shadow-[0_6px_18px_-3px_rgba(14,165,233,0.6)] ring-1 ring-sky-300/60'
-          : 'bg-gradient-to-br from-[#fcd34d] via-[#fbbf24] to-[#f59e0b] shadow-[0_6px_18px_-3px_rgba(245,158,11,0.6)] ring-1 ring-amber-200/70';
+          ? 'bg-gradient-to-br from-[#38bdf8] via-[#0ea5e9] to-[#2563eb] shadow-[0_6px_20px_-3px_rgba(14,165,233,0.65)] ring-1 ring-sky-200/60'
+          : 'bg-gradient-to-br from-[#fde68a] via-[#fbbf24] to-[#f59e0b] shadow-[0_6px_20px_-3px_rgba(245,158,11,0.65)] ring-1 ring-amber-100/75';
 
         const activeIconColor = isSetA ? 'text-white' : 'text-[#451a03]';
         const inactiveIconColor =
@@ -61,10 +61,10 @@ export default function SubjectIconSwitcher({
 
         const badgeClass = isActive
           ? isSetA
-            ? 'bg-white/22 text-white border-white/35'
-            : 'bg-[#451a03]/18 text-[#451a03] border-[#451a03]/25'
+            ? 'bg-white/24 text-white border-white/40 shadow-2xs'
+            : 'bg-[#451a03]/18 text-[#451a03] border-[#451a03]/30 shadow-2xs'
           : variant === 'navbar'
-            ? 'bg-slate-800/90 text-slate-300 border-slate-700'
+            ? 'bg-slate-800/90 text-slate-300 border-slate-700 group-hover/subj:border-slate-500'
             : 'bg-slate-200/80 dark:bg-[#122131] text-slate-700 dark:text-[#cbd5e1] border-slate-300/70 dark:border-white/10';
 
         return (
@@ -78,7 +78,7 @@ export default function SubjectIconSwitcher({
             onClick={() => {
               if (value !== item.id) onChange(item.id);
             }}
-            className={`group/subj relative w-10 h-9 sm:w-11 sm:h-10 rounded-xl flex items-center justify-center cursor-pointer focus:outline-none transition-colors ${
+            className={`group/subj relative w-10 h-9 sm:w-11 sm:h-9.5 rounded-xl flex items-center justify-center cursor-pointer focus:outline-none transition-colors ${
               isActive ? activeIconColor : inactiveIconColor
             }`}
           >
@@ -88,10 +88,12 @@ export default function SubjectIconSwitcher({
                 transition={
                   prefersReducedMotion
                     ? { duration: 0 }
-                    : { type: 'spring', stiffness: 480, damping: 32 }
+                    : { type: 'spring', stiffness: 430, damping: 29, mass: 0.85 }
                 }
-                className={`absolute inset-0 rounded-xl ${activePillGradient}`}
-              />
+                className={`absolute inset-0 rounded-xl overflow-hidden ${activePillGradient}`}
+              >
+                <span className="absolute inset-x-1.5 top-0.5 h-px rounded-full bg-white/55 pointer-events-none" />
+              </motion.span>
             )}
 
             <motion.span
@@ -99,10 +101,10 @@ export default function SubjectIconSwitcher({
                 prefersReducedMotion
                   ? undefined
                   : isActive
-                    ? { scale: 1.08, y: -0.5 }
-                    : { scale: 0.96, y: 0 }
+                    ? { scale: 1.1, y: -0.5, rotate: 0 }
+                    : { scale: 0.94, y: 0, rotate: isSetA ? -5 : 5 }
               }
-              transition={{ type: 'spring', stiffness: 440, damping: 24 }}
+              transition={{ type: 'spring', stiffness: 440, damping: 23 }}
               className="relative z-10 flex items-center justify-center"
             >
               <span

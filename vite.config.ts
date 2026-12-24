@@ -54,7 +54,7 @@ const CRITICAL_SELECTOR_PATTERNS = [
   /\.(?:(?:sm|md|lg|xl|2xl|dark):)*(text-white|text-slate-950|text-slate-900|text-slate-800|text-slate-700|text-slate-600|text-slate-500|text-slate-400|text-slate-300|text-slate-200|text-\[#C9A84C\]|text-amber-700|text-amber-600|text-amber-400|text-amber-300|text-sky-600|text-sky-500|text-sky-400|text-blue-600|text-blue-500|text-blue-400|text-emerald-600|text-emerald-500|text-emerald-400|text-indigo-500|text-indigo-400|text-rose-400|text-xs|text-sm|text-lg|text-xl|text-2xl|text-\[8px\]|text-\[9px\]|text-\[10px\]|text-\[11px\]|text-\[12px\]|text-\[13px\]|text-\[14px\]|text-\[17px\]|text-\[19px\]|text-\[20px\]|font-sans|font-mono|font-black|font-extrabold|font-bold|font-semibold|font-medium|uppercase|tracking-wide|tracking-wider|tracking-widest|tracking-tight|leading-none|leading-tight|leading-snug|leading-normal|leading-relaxed|text-center|text-left|truncate)(?=[:\s,{]|$)/,
   /\.(?:(?:sm|md|lg|xl|2xl|dark):)*(stroke-slate-100|stroke-\[#171f3a\]|stroke-blue-500|stroke-\[#C9A84C\]|fill-amber-500|-rotate-90|transform)(?=[:\s,{]|$)/,
   /\.(?:(?:sm|md|lg|xl|2xl|dark):)*(border|border-2|border-b|border-t|border-l|border-t-0|border-\[#021027\]|border-\[#1c243f\]|border-\[#1e293b\]|border-\[#C9A84C\]\/30|border-\[#C9A84C\]\/50|border-slate-800|border-slate-800\/60|border-slate-700|border-slate-700\/80|border-slate-200|border-slate-200\/50|border-amber-200|border-amber-400\/30|border-amber-900\/50|rounded-md|rounded-lg|rounded-xl|rounded-2xl|rounded-\[12px\]|rounded-full|shadow-xs|shadow-2xs|shadow-md|shadow-lg|shadow-2xl|shadow-inner|shadow-sm|overflow-hidden|overflow-y-auto|object-contain|object-cover|antialiased|select-none|cursor-pointer|backdrop-blur-md|animate-fadeIn|animate-spin|animate-pulse|transition-all|transition-colors|transition-transform|duration-200|duration-300|duration-700|duration-1000)(?=[:\s,{]|$)/,
-  /\.(?:(?:sm|md|lg|xl|2xl|dark):)*(grid-cols-1|grid-cols-2|grid-cols-3|grid-cols-4|grid-cols-5|col-span-1|col-span-2)(?=[:\s,{]|$)/,
+  /\.(?:(?:sm|md|lg|xl|2xl|dark):)*(grid-cols-1|grid-cols-2|grid-cols-3|grid-cols-4|grid-cols-5|grid-cols-12|col-span-1|col-span-2|col-span-3|col-span-4|col-span-5|col-span-6|col-span-7|col-span-8|col-span-9|col-span-12)(?=[:\s,{]|$)/,
 ];
 
 function isCriticalRule(rule: string): boolean {
@@ -187,7 +187,12 @@ function criticalCssPlugin(): Plugin {
           .replace(/\s*([{}:;,])\s*/g, '$1')
           .replace(/;}/g, '}');
         const inlineStyle = `<style id="critical-css">${compactedCss}</style>`;
-        html = html.replace('</head>', `  ${inlineStyle}\n  </head>`);
+        const deferLinkIdx = html.indexOf('<link rel="stylesheet" media="print" data-defer-css="true"');
+        if (deferLinkIdx !== -1) {
+          html = `${html.slice(0, deferLinkIdx)}${inlineStyle}\n    ${html.slice(deferLinkIdx)}`;
+        } else {
+          html = html.replace('</head>', `  ${inlineStyle}\n  </head>`);
+        }
       }
 
       htmlAsset.source = html;

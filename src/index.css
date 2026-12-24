@@ -473,7 +473,7 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -600,20 +600,70 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* Smooth view/panel entrance animation */
+/* Smooth view/panel entrance animation (ends at transform: none so fixed/sticky descendants stay viewport-anchored) */
 @keyframes tabSlideFadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translate3d(0, 8px, 0) scale(0.995);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+  }
+}
+
+@keyframes paTabStageFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 6px, 0) scale(0.993);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes paTabStageFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-22px, 6px, 0) scale(0.993);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes paBreadcrumbReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(8px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
 .animate-tabEnter {
-  animation: tabSlideFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: tabSlideFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pa-tab-stage-right {
+  animation: paTabStageFromRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pa-tab-stage-left {
+  animation: paTabStageFromLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pa-breadcrumb-enter {
+  display: inline-block;
+  animation: paBreadcrumbReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pa-subpanel-enter {
+  animation: tabSlideFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Consistent dark-mode surface & border normalization for internal tab cards */
@@ -1221,6 +1271,10 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
   .pa-subject-card-a,
   .pa-subject-card-b,
   .pa-subject-pill-morph,
+  .pa-tab-stage-right,
+  .pa-tab-stage-left,
+  .pa-breadcrumb-enter,
+  .pa-subpanel-enter,
   .pa-mode-fade,
   .pa-accordion-content,
   .pa-ambient-glow {

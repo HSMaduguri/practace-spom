@@ -29,10 +29,23 @@ window.addEventListener('unhandledrejection', (event) => {
 
 function activateDeferredStyles() {
   const links = document.querySelectorAll<HTMLLinkElement>('link[data-defer-css="true"]');
+  const cleanupCriticalCss = () => {
+    requestAnimationFrame(() => {
+      document.getElementById('critical-css')?.remove();
+    });
+  };
   links.forEach((link) => {
-    if (link.media === 'all') return;
+    if (link.media === 'all') {
+      if (link.sheet) cleanupCriticalCss();
+      return;
+    }
     const enable = () => {
       link.media = 'all';
+      if (link.sheet) {
+        cleanupCriticalCss();
+      } else {
+        link.addEventListener('load', cleanupCriticalCss, { once: true });
+      }
     };
     if (link.sheet) {
       enable();
