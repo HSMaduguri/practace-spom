@@ -1283,25 +1283,34 @@ export default function HomeView({
               </div>
             </div>
 
-            {/* Founder's Note */}
+            {/* Founder's Note — Dedicated Standalone Block Reserved Exclusively for Photo & Founder's Word */}
+          </div>
+        </section>
+
+        <section
+          id="founder-story"
+          className="w-full px-4 sm:px-6 py-12 sm:py-16 border-t border-white/[0.08]"
+        >
+          <div className="max-w-7xl mx-auto">
             <div
-              id="founder-story"
               className={`rounded-2xl border p-6 sm:p-8 lg:p-10 relative overflow-hidden ${
                 darkMode
                   ? 'bg-[#0d1c2d] border-white/[0.06]'
-                  : 'bg-white/58 backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_16px_38px_-12px_rgba(15,35,66,0.14)]'
+                  : 'bg-white/62 backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_16px_38px_-12px_rgba(15,35,66,0.14)]'
               }`}
             >
-              <div className="relative z-10 grid grid-cols-1 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)] gap-6 md:gap-8 lg:gap-12 items-center">
-                {/* Static Dedicated Portrait Frame for the Founder */}
-                <div className="flex flex-col items-center md:items-start">
-                  <div className={`relative w-44 h-56 sm:w-48 sm:h-60 md:w-52 md:h-64 rounded-2xl border overflow-hidden flex flex-col items-center justify-center shadow-xl shrink-0 ${
-                    darkMode
-                      ? 'bg-gradient-to-b from-[#122131] to-[#071320] border-[#f59e0b]/35'
-                      : 'bg-gradient-to-b from-[#fffbeb] to-[#f4f7fb] border-amber-300/80 shadow-md'
-                  }`}>
+              <div className="relative z-10 grid grid-cols-1 sm:grid-cols-[12.5rem_minmax(0,1fr)] md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[15.5rem_minmax(0,1fr)] gap-6 sm:gap-8 lg:gap-12 items-center">
+                {/* Dedicated Portrait Frame for the Founder */}
+                <div className="flex flex-col items-center sm:items-start">
+                  <div
+                    className={`relative w-44 h-56 sm:w-48 sm:h-60 lg:w-56 lg:h-68 rounded-2xl border overflow-hidden flex flex-col items-center justify-center shadow-xl shrink-0 ${
+                      darkMode
+                        ? 'bg-gradient-to-b from-[#122131] to-[#071320] border-[#f59e0b]/35'
+                        : 'bg-gradient-to-b from-[#fffbeb] to-[#f4f7fb] border-amber-300/80 shadow-md'
+                    }`}
+                  >
                     <img
-                      src="/founder-photo.jpg"
+                      src={`${import.meta.env.BASE_URL}founder-photo.jpg`}
                       alt="Founder of practACE"
                       referrerPolicy="no-referrer"
                       onLoad={() => setFounderImgLoaded(true)}
@@ -1310,7 +1319,7 @@ export default function HomeView({
                     />
                     {!founderImgLoaded && (
                       <div className="p-5 flex flex-col items-center justify-center text-center gap-3">
-                        <div className="w-14 h-14 rounded-full bg-[#f59e0b]/15 border border-[#f59e0b]/30 text-[#f59e0b] flex items-center justify-center">
+                        <div className="w-14 h-14 rounded-2xl pa-tile pa-tile-amber flex items-center justify-center">
                           <span className="material-symbols-outlined text-[28px]">person</span>
                         </div>
                         <div className="space-y-1">
@@ -1326,33 +1335,26 @@ export default function HomeView({
                   </div>
                 </div>
 
-                {/* About the Founder Note */}
-                <div className="flex flex-col space-y-4 text-center md:text-left min-w-0">
-                  <div className="inline-flex flex-wrap items-center justify-center md:justify-start gap-2 text-xs font-bold text-[#f59e0b] tracking-wide">
+                {/* Founder's Word */}
+                <div className="flex flex-col space-y-4 text-center sm:text-left min-w-0">
+                  <div className="inline-flex items-center justify-center sm:justify-start gap-2 text-xs font-bold text-[#f59e0b] tracking-wide">
                     <span>About the Founder</span>
-                    <span className="text-slate-600" aria-hidden="true">·</span>
-                    <span className="text-[#ffc174]">Founder&apos;s Note</span>
                   </div>
 
                   <h3 className="text-xl sm:text-2xl lg:text-[28px] lg:leading-[36px] font-bold text-[#F8FAFC] tracking-[-0.02em] [text-wrap:balance]">
                     Built from firsthand experience of the professional exam preparation grind.
                   </h3>
 
-                  <p className="text-[14px] sm:text-[15px] leading-[24px] text-[#d8c3ad] max-w-4xl">
+                  <blockquote className="text-[14px] sm:text-[15.5px] leading-[25px] text-[#d8c3ad] max-w-4xl">
                     &ldquo;During my own exam preparation, I experienced how much time and mental energy gets lost managing disconnected spreadsheets, scattered revision videos, and last-minute 1.5-day exam plans. I built <strong className="text-[#F8FAFC] font-semibold">practACE</strong> so fellow aspirants can focus entirely on conceptual clarity, disciplined revisions, and past-paper practice within one calm workspace.&rdquo;
-                  </p>
+                  </blockquote>
 
-                  <div className="pt-1 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-center md:justify-start gap-1 sm:gap-3 text-xs">
-                    <span className="font-bold text-[#F8FAFC]">
+                  <div className="pt-2 border-t border-white/[0.06] flex items-center justify-center sm:justify-start">
+                    <span className="text-xs sm:text-[13px] font-bold text-[#F8FAFC]">
                       Founder &amp; Creator, practACE
-                    </span>
-                    <span className="hidden sm:inline text-slate-600" aria-hidden="true">·</span>
-                    <span className="text-[#94a3b8]">
-                      SPOM Set A &amp; B Live Now · Full CA &amp; CMA Suite Releasing Soon
                     </span>
                   </div>
                 </div>
-
               </div>
             </div>
           </div>
