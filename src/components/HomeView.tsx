@@ -4,8 +4,11 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
+import { motion, useScroll, useSpring, useReducedMotion } from 'motion/react';
 import BrandMark from './BrandMark';
+
+const CLASSIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const VIEWPORT_ONCE = { once: true, amount: 0.14 } as const;
 
 export type AppViewId =
   | 'home'
@@ -87,6 +90,13 @@ export default function HomeView({
   const [founderImgLoaded, setFounderImgLoaded] = useState(false);
   const dockTimerRef = React.useRef<number | null>(null);
   const revealTimerRef = React.useRef<number | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothScrollProgress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 28,
+    restDelta: 0.001
+  });
 
   const cardSurfaceBg = darkMode ? '#0d1c2d' : 'rgba(255, 255, 255, 0.56)';
   const cardSurfaceHoverBg = darkMode ? '#122131' : 'rgba(255, 255, 255, 0.84)';
@@ -390,6 +400,13 @@ export default function HomeView({
         darkMode ? 'bg-[#051424] text-[#d4e4fa]' : 'bg-transparent text-[#0f172a]'
       } ${!isRevealPhase ? 'app-min-dvh app-max-dvh overflow-y-hidden' : 'app-min-dvh'}`}
     >
+      {/* Classic Top Reading / Scroll Progress Hairline */}
+      {isRevealPhase && !prefersReducedMotion && (
+        <motion.div
+          style={{ scaleX: smoothScrollProgress }}
+          className="fixed top-0 left-0 right-0 h-[2.5px] z-[110] origin-left bg-gradient-to-r from-[#f59e0b] via-[#ffc174] to-[#56e5a9] pointer-events-none"
+        />
+      )}
       {/* Full-Screen Intro Curtain (Shown Automatically on First Open) */}
       <div
         onClick={handleSkipIntro}
@@ -564,32 +581,58 @@ export default function HomeView({
 
         {/* TOP SECTION 1: Core Exam Practice, Crux Notes & SPOM Hero */}
         <section className="relative w-full safe-x-pad sm:px-6 pt-4 sm:pt-6 pb-10 sm:pb-12 overflow-hidden">
-          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
+          {/* Subtle Ambient Breathing Halo */}
+          <div
+            aria-hidden="true"
+            className="pa-ambient-glow absolute -top-24 left-1/4 w-[28rem] h-[18rem] rounded-full bg-[#f59e0b]/[0.07] blur-3xl"
+          />
+
+          <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
             {/* Left Column: Core Exam Practice, Crux Notes & Revision Pitch */}
             <div className="lg:col-span-7 flex flex-col justify-between gap-6">
               <div className="flex flex-col gap-4">
-                <div className="inline-flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide">
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                  animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  transition={{ duration: 0.55, delay: 0.04, ease: CLASSIC_EASE }}
+                  className="inline-flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide"
+                >
                   <span className="inline-flex items-center gap-1.5 text-[#56e5a9]">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                     <span>Live Now · CA Final SPOM Set A &amp; Set B</span>
                   </span>
                   <span className="text-slate-600" aria-hidden="true">·</span>
                   <span className="text-[#ffc174]">Exam Practice · Crux Notes · CBT Mocks</span>
-                </div>
+                </motion.div>
 
-                <h1 className="text-3xl sm:text-4xl xl:text-[42px] xl:leading-[50px] font-extrabold text-[#F8FAFC] leading-tight tracking-[-0.025em] [text-wrap:balance]">
+                <motion.h1
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                  animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+                  transition={{ duration: 0.62, delay: 0.11, ease: CLASSIC_EASE }}
+                  className="text-3xl sm:text-4xl xl:text-[42px] xl:leading-[50px] font-extrabold text-[#F8FAFC] leading-tight tracking-[-0.025em] [text-wrap:balance]"
+                >
                   High-focus exam practice, crux notes &amp; active recall in one workspace.
                   <span className="block text-[#f59e0b] mt-1.5">
                     Live now for CA Final SPOM Set A &amp; Set B.
                   </span>
-                </h1>
+                </motion.h1>
 
-                <p className="text-[15px] sm:text-[16px] leading-[25px] text-[#d8c3ad] max-w-2xl">
+                <motion.p
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                  animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                  transition={{ duration: 0.6, delay: 0.18, ease: CLASSIC_EASE }}
+                  className="text-[15px] sm:text-[16px] leading-[25px] text-[#d8c3ad] max-w-2xl"
+                >
                   Revise faster with concise <strong className="text-[#F8FAFC] font-semibold">crux notes</strong>, drill exam-pattern <strong className="text-[#F8FAFC] font-semibold">case scenarios &amp; MCQs</strong>, test conceptual clarity on <strong className="text-[#F8FAFC] font-semibold">interactive simulators &amp; 3D flashcards</strong>, and benchmark your speed with <strong className="text-[#F8FAFC] font-semibold">timed CBT mock tests</strong>.
-                </p>
+                </motion.p>
 
                 {/* Primary Actions: Exam Practice & Crux Notes Front-and-Center */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 max-w-xl">
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                  animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                  transition={{ duration: 0.58, delay: 0.25, ease: CLASSIC_EASE }}
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 max-w-xl"
+                >
                   <motion.button
                     type="button"
                     onClick={() => launchSpom('practice', undefined, { practiceView: 'cases' })}
@@ -623,10 +666,13 @@ export default function HomeView({
                       arrow_forward
                     </span>
                   </motion.button>
-                </div>
+                </motion.div>
 
                 {/* Quick Access Strip: Timed Mock, 3D Flashcards, Set A & Set B */}
-                <div
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                  animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  transition={{ duration: 0.56, delay: 0.31, ease: CLASSIC_EASE }}
                   className={`mt-1 px-4 py-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
                     darkMode
                       ? 'bg-[#0b1f33]/90 border-amber-400/35 text-slate-200'
@@ -661,55 +707,62 @@ export default function HomeView({
                       3D Flashcards
                     </button>
                   </div>
-                </div>
+                </motion.div>
               </div>
 
               {/* 3 Top Study Capabilities Pillars */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-                <div
-                  onClick={() => launchSpom('revision', undefined, { revisionView: 'study' })}
-                  className={`p-4 rounded-xl border flex flex-col justify-center cursor-pointer transition-colors ${
-                    darkMode ? 'bg-[#0d1c2d] hover:bg-[#122131] border-white/[0.06]' : 'bg-white/56 hover:bg-white/85 backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_10px_28px_-10px_rgba(15,35,66,0.12)]'
-                  }`}
-                >
-                  <span className="text-base font-bold text-[#F8FAFC] tabular-nums">
-                    Crux Notes &amp; Charts
-                  </span>
-                  <span className="text-xs text-[#94a3b8] mt-1">
-                    Concise Summaries &amp; Limits
-                  </span>
-                </div>
-                <div
-                  onClick={() => launchSpom('practice', undefined, { practiceView: 'cases' })}
-                  className={`p-4 rounded-xl border flex flex-col justify-center cursor-pointer transition-colors ${
-                    darkMode ? 'bg-[#0d1c2d] hover:bg-[#122131] border-white/[0.06]' : 'bg-white/56 hover:bg-white/85 backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_10px_28px_-10px_rgba(15,35,66,0.12)]'
-                  }`}
-                >
-                  <span className="text-base font-bold text-[#56e5a9] tabular-nums">
-                    Exam Practice Arena
-                  </span>
-                  <span className="text-xs text-[#94a3b8] mt-1">
-                    80+ Cases &amp; 800+ Exam MCQs
-                  </span>
-                </div>
-                <div
-                  onClick={() => launchSpom('mock')}
-                  className={`p-4 rounded-xl border flex flex-col justify-center cursor-pointer transition-colors ${
-                    darkMode ? 'bg-[#0d1c2d] hover:bg-[#122131] border-white/[0.06]' : 'bg-white/56 hover:bg-white/85 backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_10px_28px_-10px_rgba(15,35,66,0.12)]'
-                  }`}
-                >
-                  <span className="text-base font-bold text-[#7bd0ff] tabular-nums">
-                    CBT Mocks &amp; Recall
-                  </span>
-                  <span className="text-xs text-[#94a3b8] mt-1">
-                    25-Min Mock · 220+ 3D Cards
-                  </span>
-                </div>
+                {[
+                  {
+                    title: 'Crux Notes & Charts',
+                    sub: 'Concise Summaries & Limits',
+                    color: 'text-[#F8FAFC]',
+                    onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
+                  },
+                  {
+                    title: 'Exam Practice Arena',
+                    sub: '80+ Cases & 800+ Exam MCQs',
+                    color: 'text-[#56e5a9]',
+                    onClick: () => launchSpom('practice', undefined, { practiceView: 'cases' })
+                  },
+                  {
+                    title: 'CBT Mocks & Recall',
+                    sub: '25-Min Mock · 220+ 3D Cards',
+                    color: 'text-[#7bd0ff]',
+                    onClick: () => launchSpom('mock')
+                  }
+                ].map((pillar, idx) => (
+                  <motion.div
+                    key={pillar.title}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                    animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                    whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+                    transition={{ duration: 0.52, delay: 0.35 + idx * 0.06, ease: CLASSIC_EASE }}
+                    onClick={pillar.onClick}
+                    className={`p-4 rounded-xl border flex flex-col justify-center cursor-pointer transition-colors ${
+                      darkMode
+                        ? 'bg-[#0d1c2d] hover:bg-[#122131] border-white/[0.06]'
+                        : 'bg-white/56 hover:bg-white/85 backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_10px_28px_-10px_rgba(15,35,66,0.12)]'
+                    }`}
+                  >
+                    <span className={`text-base font-bold ${pillar.color} tabular-nums`}>
+                      {pillar.title}
+                    </span>
+                    <span className="text-xs text-[#94a3b8] mt-1">
+                      {pillar.sub}
+                    </span>
+                  </motion.div>
+                ))}
               </div>
             </div>
 
             {/* Right Column: Closed-Loop Study & Exam Practice Workflow */}
-            <div className="lg:col-span-5 flex">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 22, scale: 0.985 }}
+              animate={isRevealPhase ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 22, scale: 0.985 }}
+              transition={{ duration: 0.68, delay: 0.16, ease: CLASSIC_EASE }}
+              className="lg:col-span-5 flex"
+            >
               <div className={`w-full rounded-2xl border p-6 flex flex-col justify-between gap-5 relative overflow-hidden ${
                 darkMode ? 'bg-[#0d1c2d] border-white/[0.06]' : 'bg-white/58 backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_16px_38px_-12px_rgba(15,35,66,0.14)]'
               }`}>
@@ -725,85 +778,66 @@ export default function HomeView({
                 </div>
 
                 <div className="relative z-10 grid grid-cols-1 gap-3 my-auto">
-                  <div
-                    onClick={() => launchSpom('revision', undefined, { revisionView: 'study' })}
-                    className={`p-3.5 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
-                      darkMode
-                        ? 'bg-[#122131] hover:bg-[#172a3e] border-white/[0.04]'
-                        : 'bg-white/60 hover:bg-white/90 border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.92)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                        'pa-tile pa-tile-amber'
-                      }`}>
-                        <span className="material-symbols-outlined text-[18px]">menu_book</span>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-bold text-[#F8FAFC] truncate">
-                          01. Revise Crux Notes
+                  {[
+                    {
+                      title: '01. Revise Crux Notes',
+                      sub: 'Concise chapter summaries, blueprints & limit charts',
+                      tag: 'Quick Read',
+                      tagColor: 'text-[#ffc174]',
+                      tile: 'pa-tile pa-tile-amber',
+                      icon: 'menu_book',
+                      onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
+                    },
+                    {
+                      title: '02. Exam Practice & Cases',
+                      sub: 'Integrated case scenarios, MCQs & live simulators',
+                      tag: '800+ MCQs',
+                      tagColor: 'text-[#56e5a9]',
+                      tile: 'pa-tile pa-tile-sky',
+                      icon: 'quiz',
+                      onClick: () => launchSpom('practice', undefined, { practiceView: 'cases' })
+                    },
+                    {
+                      title: '03. Timed Mocks & Recall',
+                      sub: '25-min CBT mock exams, 3D flashcards & analytics',
+                      tag: 'Exam-Ready',
+                      tagColor: 'text-[#7bd0ff]',
+                      tile: 'pa-tile pa-tile-emerald',
+                      icon: 'timer',
+                      onClick: () => launchSpom('mock')
+                    }
+                  ].map((step, idx) => (
+                    <motion.div
+                      key={step.title}
+                      initial={prefersReducedMotion ? false : { opacity: 0, x: 14 }}
+                      animate={isRevealPhase ? { opacity: 1, x: 0 } : { opacity: 0, x: 14 }}
+                      whileHover={prefersReducedMotion ? undefined : { x: 4 }}
+                      transition={{ duration: 0.5, delay: 0.26 + idx * 0.075, ease: CLASSIC_EASE }}
+                      onClick={step.onClick}
+                      className={`p-3.5 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer group ${
+                        darkMode
+                          ? 'bg-[#122131] hover:bg-[#172a3e] border-white/[0.04]'
+                          : 'bg-white/60 hover:bg-white/90 border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.92)]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${step.tile}`}>
+                          <span className="material-symbols-outlined text-[18px]">{step.icon}</span>
                         </div>
-                        <div className="text-xs text-[#94a3b8] truncate">
-                          Concise chapter summaries, blueprints &amp; limit charts
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-xs font-bold text-[#ffc174] shrink-0">
-                      Quick Read
-                    </span>
-                  </div>
-
-                  <div
-                    onClick={() => launchSpom('practice', undefined, { practiceView: 'cases' })}
-                    className={`p-3.5 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
-                      darkMode
-                        ? 'bg-[#122131] hover:bg-[#172a3e] border-white/[0.04]'
-                        : 'bg-white/60 hover:bg-white/90 border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.92)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                        'pa-tile pa-tile-sky'
-                      }`}>
-                        <span className="material-symbols-outlined text-[18px]">quiz</span>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-bold text-[#F8FAFC] truncate">
-                          02. Exam Practice &amp; Cases
-                        </div>
-                        <div className="text-xs text-[#94a3b8] truncate">
-                          Integrated case scenarios, MCQs &amp; live simulators
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-xs font-bold text-[#56e5a9] shrink-0">800+ MCQs</span>
-                  </div>
-
-                  <div
-                    onClick={() => launchSpom('mock')}
-                    className={`p-3.5 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
-                      darkMode
-                        ? 'bg-[#122131] hover:bg-[#172a3e] border-white/[0.04]'
-                        : 'bg-white/60 hover:bg-white/90 border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.92)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                        'pa-tile pa-tile-emerald'
-                      }`}>
-                        <span className="material-symbols-outlined text-[18px]">timer</span>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-bold text-[#F8FAFC] truncate">
-                          03. Timed Mocks &amp; Recall
-                        </div>
-                        <div className="text-xs text-[#94a3b8] truncate">
-                          25-min CBT mock exams, 3D flashcards &amp; analytics
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-bold text-[#F8FAFC] truncate">
+                            {step.title}
+                          </div>
+                          <div className="text-xs text-[#94a3b8] truncate">
+                            {step.sub}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <span className="text-xs font-bold text-[#7bd0ff] shrink-0">Exam-Ready</span>
-                  </div>
+                      <span className={`text-xs font-bold ${step.tagColor} shrink-0`}>
+                        {step.tag}
+                      </span>
+                    </motion.div>
+                  ))}
                 </div>
 
                 <div className={`relative z-10 flex items-center justify-between px-4 py-3 border rounded-xl gap-3 ${
@@ -824,14 +858,20 @@ export default function HomeView({
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </section>
 
         {/* TOP SECTION 2: Core Study & Exam Practice Suite (4x2 Focus Top Position Grid) */}
         <section className="w-full px-6 py-10 bg-transparent" id="features-grid">
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-7 gap-5 text-left">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.58, ease: CLASSIC_EASE }}
+              className="flex flex-col lg:flex-row lg:items-end justify-between mb-7 gap-5 text-left"
+            >
               <div>
                 <div className="inline-flex items-center gap-2 text-[#56e5a9] text-xs font-bold tracking-wide mb-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -873,17 +913,28 @@ export default function HomeView({
                   </motion.button>
                 ))}
               </div>
-            </div>
+            </motion.div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch text-left">
-              {liveSpomWorkbenches.map((item) => (
+              {liveSpomWorkbenches.map((item, idx) => (
                 <motion.div
                   key={item.title}
                   onClick={item.onClick}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={VIEWPORT_ONCE}
                   animate={{ backgroundColor: cardSurfaceBg }}
-                  whileHover={{ scale: 1.015, backgroundColor: cardSurfaceHoverBg }}
+                  whileHover={
+                    prefersReducedMotion
+                      ? { backgroundColor: cardSurfaceHoverBg }
+                      : { y: -4, backgroundColor: cardSurfaceHoverBg }
+                  }
                   whileTap={{ scale: 0.99 }}
-                  transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                  transition={{
+                    opacity: { duration: 0.52, delay: idx * 0.045, ease: CLASSIC_EASE },
+                    y: { duration: 0.52, delay: idx * 0.045, ease: CLASSIC_EASE },
+                    default: { type: 'spring', stiffness: 360, damping: 24 }
+                  }}
                   className={`h-full p-5 rounded-2xl border flex flex-col justify-between group cursor-pointer transition-opacity ${
                     darkMode
                       ? 'border-white/[0.06]'
@@ -923,7 +974,13 @@ export default function HomeView({
 
         {/* TOP SECTION 3: Active SPOM Subject Tracks Strip (Set A, Set B & CBT Mock) */}
         <section className="w-full px-6 py-6 bg-transparent">
-          <div className="max-w-7xl mx-auto flex flex-col gap-3.5">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.58, ease: CLASSIC_EASE }}
+            className="max-w-7xl mx-auto flex flex-col gap-3.5"
+          >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-2.5">
               <span className="text-xs font-bold text-[#56e5a9] tracking-wide">
                 Published &amp; Live SPOM Subjects
@@ -953,15 +1010,26 @@ export default function HomeView({
                     'Countdown CBT mock engine with question palette, review flags, chapter accuracy scorecards & interactive sensitivity sandboxes.',
                   onClick: () => launchSpom('mock')
                 }
-              ].map((track) => (
+              ].map((track, idx) => (
                 <motion.button
                   key={track.title}
                   type="button"
                   onClick={track.onClick}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={VIEWPORT_ONCE}
                   animate={{ backgroundColor: cardSurfaceBg }}
-                  whileHover={{ scale: 1.015, backgroundColor: cardSurfaceHoverBg }}
+                  whileHover={
+                    prefersReducedMotion
+                      ? { backgroundColor: cardSurfaceHoverBg }
+                      : { y: -3, backgroundColor: cardSurfaceHoverBg }
+                  }
                   whileTap={{ scale: 0.99 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+                  transition={{
+                    opacity: { duration: 0.5, delay: idx * 0.065, ease: CLASSIC_EASE },
+                    y: { duration: 0.5, delay: idx * 0.065, ease: CLASSIC_EASE },
+                    default: { type: 'spring', stiffness: 400, damping: 22 }
+                  }}
                   className={`h-full p-4 rounded-xl border flex flex-col items-start justify-between text-left cursor-pointer ${
                     darkMode
                       ? 'border-emerald-500/25 hover:border-emerald-400/50'
@@ -982,7 +1050,7 @@ export default function HomeView({
                 </motion.button>
               ))}
             </div>
-          </div>
+          </motion.div>
         </section>
 
         {/* TOP SECTION 4 & 5: Live Dual-Subject SPOM Curriculum + Student Sign-In Portal */}
@@ -997,13 +1065,21 @@ export default function HomeView({
         >
           <div className="max-w-7xl mx-auto space-y-12">
             {/* Prominent RELEASING SOON Banner */}
-            <div
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 22, scale: 0.99 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.65, ease: CLASSIC_EASE }}
               className={`rounded-2xl border p-6 sm:p-8 lg:p-10 relative overflow-hidden text-left ${
                 darkMode
                   ? 'bg-gradient-to-br from-[#0f2238] via-[#0d1c2d] to-[#081523] border-amber-400/40 shadow-[0_0_40px_-12px_rgba(245,158,11,0.22)]'
                   : 'bg-gradient-to-br from-amber-50/95 via-white/90 to-sky-50/90 border-amber-300 shadow-lg'
               }`}
             >
+              <div
+                aria-hidden="true"
+                className="pa-ambient-glow absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#f59e0b]/[0.09] blur-3xl"
+              />
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="space-y-3 max-w-3xl">
                   <div className="inline-flex flex-wrap items-center gap-2">
@@ -1035,10 +1111,16 @@ export default function HomeView({
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
             {/* Upcoming Supported Professional Streams (Under Releasing Soon Banner) */}
-            <div className="flex flex-col gap-3.5 text-left">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.58, ease: CLASSIC_EASE }}
+              className="flex flex-col gap-3.5 text-left"
+            >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-2.5">
                 <span className="text-xs font-bold text-[#ffc174] tracking-wide">
                   Upcoming Professional Streams · Releasing Soon
@@ -1065,11 +1147,15 @@ export default function HomeView({
                     detail:
                       'Advanced CA Final and CMA Final curriculum across both groups.'
                   }
-                ].map((stream) => (
-                  <div
+                ].map((stream, idx) => (
+                  <motion.div
                     key={stream.title}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={VIEWPORT_ONCE}
+                    transition={{ duration: 0.52, delay: idx * 0.065, ease: CLASSIC_EASE }}
                     style={{ backgroundColor: cardSurfaceBg }}
-                    className={`h-full p-4 rounded-xl border flex flex-col items-start justify-between text-left ${
+                    className={`h-full p-4 rounded-xl border flex flex-col items-start justify-between text-left pa-card-lift ${
                       darkMode
                         ? 'border-white/[0.06]'
                         : 'backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_10px_28px_-10px_rgba(15,35,66,0.12)]'
@@ -1086,14 +1172,20 @@ export default function HomeView({
                     <span className="text-xs text-[#94a3b8] mt-1.5 line-clamp-2 w-full">
                       {stream.detail}
                     </span>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
-            </div>
+            </motion.div>
 
             {/* Upcoming CA & CMA Core Preparation Modules (4x2 Grid Under Releasing Soon Banner) */}
             <div className="text-left">
-              <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-7 gap-5">
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={VIEWPORT_ONCE}
+                transition={{ duration: 0.58, ease: CLASSIC_EASE }}
+                className="flex flex-col lg:flex-row lg:items-end justify-between mb-7 gap-5"
+              >
                 <div>
                   <div className="inline-flex items-center gap-2 text-[#ffc174] text-xs font-bold tracking-wide mb-1">
                     <span>Upcoming Platform Capabilities · Releasing Soon</span>
@@ -1134,14 +1226,18 @@ export default function HomeView({
                     </motion.button>
                   ))}
                 </div>
-              </div>
+              </motion.div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-                {upcomingCaCmaModules.map((item) => (
-                  <div
+                {upcomingCaCmaModules.map((item, idx) => (
+                  <motion.div
                     key={item.title}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={VIEWPORT_ONCE}
+                    transition={{ duration: 0.52, delay: idx * 0.045, ease: CLASSIC_EASE }}
                     style={{ backgroundColor: cardSurfaceBg }}
-                    className={`h-full p-5 rounded-2xl border flex flex-col justify-between transition-opacity ${
+                    className={`h-full p-5 rounded-2xl border flex flex-col justify-between transition-opacity pa-card-lift group ${
                       darkMode
                         ? 'border-white/[0.06]'
                         : 'backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_12px_32px_-10px_rgba(15,35,66,0.12)]'
@@ -1172,13 +1268,20 @@ export default function HomeView({
                         schedule
                       </span>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
 
             {/* Upcoming 3-Phase CA & CMA Preparation Lifecycle (Under Releasing Soon Banner) */}
-            <div id="preparation-phases" className="text-left">
+            <motion.div
+              id="preparation-phases"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.6, ease: CLASSIC_EASE }}
+              className="text-left"
+            >
               <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-7 gap-4">
                 <div>
                   <div className="text-xs text-[#f59e0b] font-bold tracking-wide mb-1">
@@ -1194,7 +1297,7 @@ export default function HomeView({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-                <div className={`h-full p-6 rounded-2xl border flex flex-col justify-between ${
+                <div className={`h-full p-6 rounded-2xl border flex flex-col justify-between pa-card-lift ${
                   darkMode ? 'bg-[#0d1c2d] border-white/[0.06]' : 'bg-white/56 backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_12px_32px_-10px_rgba(15,35,66,0.12)]'
                 }`}>
                   <div className="space-y-2.5">
@@ -1223,7 +1326,7 @@ export default function HomeView({
                   </ul>
                 </div>
 
-                <div className={`h-full p-6 rounded-2xl border flex flex-col justify-between ${
+                <div className={`h-full p-6 rounded-2xl border flex flex-col justify-between pa-card-lift ${
                   darkMode ? 'bg-[#0d1c2d] border-white/[0.06]' : 'bg-white/56 backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_12px_32px_-10px_rgba(15,35,66,0.12)]'
                 }`}>
                   <div className="space-y-2.5">
@@ -1252,7 +1355,7 @@ export default function HomeView({
                   </ul>
                 </div>
 
-                <div className={`h-full p-6 rounded-2xl border flex flex-col justify-between ${
+                <div className={`h-full p-6 rounded-2xl border flex flex-col justify-between pa-card-lift ${
                   darkMode ? 'bg-[#0d1c2d] border-white/[0.06]' : 'bg-white/56 backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_12px_32px_-10px_rgba(15,35,66,0.12)]'
                 }`}>
                   <div className="space-y-2.5">
@@ -1281,7 +1384,7 @@ export default function HomeView({
                   </ul>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
             {/* Founder's Note — Dedicated Standalone Block Reserved Exclusively for Photo & Founder's Word */}
           </div>
@@ -1292,7 +1395,11 @@ export default function HomeView({
           className="w-full px-4 sm:px-6 py-12 sm:py-16 border-t border-white/[0.08]"
         >
           <div className="max-w-7xl mx-auto">
-            <div
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.68, ease: CLASSIC_EASE }}
               className={`rounded-2xl border p-6 sm:p-8 lg:p-10 relative overflow-hidden ${
                 darkMode
                   ? 'bg-[#0d1c2d] border-white/[0.06]'
@@ -1356,7 +1463,7 @@ export default function HomeView({
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </section>
       </div>

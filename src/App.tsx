@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import {
   BookOpen,
   Award,
@@ -4272,11 +4272,12 @@ export default function App() {
               </div>
 
               {/* Module Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
-                {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod) => (
+              <div key={landingCurriculumTab} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
+                {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod, idx) => (
                   <div
                     key={mod.code + mod.title}
-                    className="pa-surface border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 transition-all"
+                    style={{ '--stagger-idx': idx } as CSSProperties}
+                    className="pa-surface pa-stagger-card pa-card-lift border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 group"
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
@@ -4339,7 +4340,7 @@ export default function App() {
 
                 {/* 2x2 Feature Mini-Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
+                  <div className="pa-surface pa-card-lift group border rounded-2xl p-4 flex items-start gap-3.5">
                     <div className="w-9 h-9 rounded-xl pa-tile pa-tile-emerald flex items-center justify-center shrink-0 mt-0.5">
                       <span className="material-symbols-outlined text-[19px]">cloud_done</span>
                     </div>
@@ -4353,7 +4354,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
+                  <div className="pa-surface pa-card-lift group border rounded-2xl p-4 flex items-start gap-3.5">
                     <div className="w-9 h-9 rounded-xl pa-tile pa-tile-amber flex items-center justify-center shrink-0 mt-0.5">
                       <span className="material-symbols-outlined text-[19px]">bookmarks</span>
                     </div>
@@ -4367,7 +4368,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
+                  <div className="pa-surface pa-card-lift group border rounded-2xl p-4 flex items-start gap-3.5">
                     <div className="w-9 h-9 rounded-xl pa-tile pa-tile-sky flex items-center justify-center shrink-0 mt-0.5">
                       <span className="material-symbols-outlined text-[19px]">quiz</span>
                     </div>
@@ -4381,7 +4382,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="pa-surface border rounded-2xl p-4 flex items-start gap-3.5">
+                  <div className="pa-surface pa-card-lift group border rounded-2xl p-4 flex items-start gap-3.5">
                     <div className="w-9 h-9 rounded-xl pa-tile pa-tile-amber flex items-center justify-center shrink-0 mt-0.5">
                       <span className="material-symbols-outlined text-[19px]">picture_as_pdf</span>
                     </div>
@@ -4808,7 +4809,7 @@ export default function App() {
                                 </button>
                               </div>
 
-                              <form onSubmit={handleEmailAuth} className="space-y-3.5 text-left">
+                              <form key={authMode} onSubmit={handleEmailAuth} className="space-y-3.5 text-left pa-mode-fade">
                                 {authMode === 'signup' && (
                                   <div>
                                     <label className="block text-xs font-semibold text-slate-700 dark:text-[#d4e4fa] mb-1.5">
@@ -5013,7 +5014,7 @@ export default function App() {
                         />
                       </button>
                       {isOpen && (
-                        <div className="px-5 pb-4 pt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/80">
+                        <div className="px-5 pb-4 pt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/80 pa-accordion-content">
                           {faq.a}
                         </div>
                       )}
