@@ -62,7 +62,7 @@ const SetAMonetaryLimitsChart = lazy(() =>
 );
 import { HighlightedText, getPlainChapterName } from './components/HighlightedText';
 import { PractAceLogo } from './components/PractAceLogo';
-import HomeView, { type AppViewId } from './components/HomeView';
+import HomeView, { resetWelcomeIntroForReplay, type AppViewId } from './components/HomeView';
 const SetALegalCalculators = lazy(() => import('./components/SetALegalCalculators'));
 
 export interface BookmarkedQuestion {
@@ -5374,8 +5374,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
+                  resetWelcomeIntroForReplay();
                   setShowLandingPage(true);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  window.scrollTo({ top: 0, behavior: 'auto' });
                 }}
                 aria-label="practACE Home — Go to Landing Page"
                 className="relative flex-shrink-0 select-none flex items-center justify-center p-0 m-0 cursor-pointer group focus:outline-none"

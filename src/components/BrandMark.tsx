@@ -8,7 +8,7 @@ export interface BrandMarkProps {
   size?: 'sm' | 'md' | 'lg';
   /** Optional explicit theme override for always-dark surfaces (e.g. dark footers/navbars). */
   mode?: 'dark' | 'light';
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
   className?: string;
   svgClassName?: string;
 }

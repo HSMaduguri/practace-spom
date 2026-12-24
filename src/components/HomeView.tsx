@@ -69,6 +69,13 @@ function markWelcomeIntroPlayed(): void {
   } catch {}
 }
 
+export function resetWelcomeIntroForReplay(): void {
+  hasPlayedWelcomeIntroInMemory = false;
+  try {
+    sessionStorage.removeItem(SESSION_KEY_WELCOME_PLAYED);
+  } catch {}
+}
+
 export default function HomeView({
   onNavigate,
   onLaunchSpom,
@@ -87,6 +94,7 @@ export default function HomeView({
   const [introPhase, setIntroPhase] = useState<'center' | 'docking' | 'reveal'>(() =>
     skipIntro || hasWelcomeIntroAlreadyPlayed() ? 'reveal' : 'center'
   );
+  const [introReplayKey, setIntroReplayKey] = useState(0);
   const [founderImgLoaded, setFounderImgLoaded] = useState(false);
   const dockTimerRef = React.useRef<number | null>(null);
   const revealTimerRef = React.useRef<number | null>(null);
@@ -116,6 +124,31 @@ export default function HomeView({
     }
   };
 
+  const startIntroPlayback = (isReplay = false) => {
+    clearIntroTimers();
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
+      mainEl.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    if (isReplay) {
+      resetWelcomeIntroForReplay();
+      setIntroReplayKey((k) => k + 1);
+    }
+    setIntroPhase('center');
+
+    dockTimerRef.current = window.setTimeout(() => {
+      markWelcomeIntroPlayed();
+      setIntroPhase('docking');
+    }, 7800);
+
+    revealTimerRef.current = window.setTimeout(() => {
+      markWelcomeIntroPlayed();
+      setIntroPhase('reveal');
+    }, 8450);
+  };
+
   useEffect(() => {
     const mainEl = document.querySelector('main');
     if (mainEl) {
@@ -128,22 +161,12 @@ export default function HomeView({
       return;
     }
 
-    setIntroPhase('center');
-    clearIntroTimers();
-
-    dockTimerRef.current = window.setTimeout(() => {
-      markWelcomeIntroPlayed();
-      setIntroPhase('docking');
-    }, 7800);
-
-    revealTimerRef.current = window.setTimeout(() => {
-      markWelcomeIntroPlayed();
-      setIntroPhase('reveal');
-    }, 8450);
+    startIntroPlayback(false);
 
     return () => {
       clearIntroTimers();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skipIntro]);
 
   useEffect(() => {
@@ -455,13 +478,24 @@ export default function HomeView({
               </span>
             </div>
 
-            <div className="flex items-center justify-center max-w-full">
+            <div
+              key={introReplayKey}
+              className="flex items-center justify-center max-w-full"
+              title={isRevealPhase ? 'Click to replay intro animation' : 'Skip Intro'}
+            >
               <BrandMark
                 showIcon
                 showTagline
                 animated={!isRevealPhase}
                 align="center"
-                onClick={!isRevealPhase ? handleSkipIntro : () => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (!isRevealPhase) {
+                    handleSkipIntro();
+                  } else {
+                    startIntroPlayback(true);
+                  }
+                }}
                 svgClassName={`transition-[height] duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] max-w-[90vw] ${
                   isCenterPhase
                     ? 'h-20 sm:h-32 md:h-40 lg:h-48'
