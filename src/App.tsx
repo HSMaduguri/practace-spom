@@ -63,6 +63,7 @@ const SetAMonetaryLimitsChart = lazy(() =>
 import { HighlightedText, getPlainChapterName } from './components/HighlightedText';
 import { PractAceLogo } from './components/PractAceLogo';
 import HomeView, { resetWelcomeIntroForReplay, type AppViewId } from './components/HomeView';
+import SubjectIconSwitcher from './components/SubjectIconSwitcher';
 const SetALegalCalculators = lazy(() => import('./components/SetALegalCalculators'));
 
 export interface BookmarkedQuestion {
@@ -4227,57 +4228,59 @@ export default function App() {
             spomMidSections={
               <>
           {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
-          <section id="spom-curriculum" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
+          <section id="spom-curriculum" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider overflow-hidden">
             <div className="max-w-7xl mx-auto space-y-8">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left">
-                <div className="space-y-1.5 max-w-2xl">
-                  <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
-                    Complete ICAI SPOM Syllabus Coverage
-                  </span>
+              <div className="flex items-start sm:items-end justify-between gap-4 text-left">
+                <div className="space-y-2 max-w-2xl min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
+                      Complete ICAI SPOM Syllabus
+                    </span>
+                    <span className="text-slate-400 dark:text-slate-600">·</span>
+                    <span
+                      key={landingCurriculumTab}
+                      className={`pa-subject-pill-morph inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                        landingCurriculumTab === 'setA'
+                          ? 'bg-sky-500/12 text-sky-700 dark:text-[#7bd0ff] border-sky-500/30'
+                          : 'bg-amber-500/12 text-amber-800 dark:text-[#ffc174] border-amber-500/30'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[13px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                        {landingCurriculumTab === 'setA' ? 'balance' : 'calculate'}
+                      </span>
+                      <span>
+                        {landingCurriculumTab === 'setA'
+                          ? 'Set A · Corporate & Economic Laws'
+                          : 'Set B · Strategic Cost & Performance Mgmt.'}
+                      </span>
+                    </span>
+                  </div>
                   <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
                     Interactive Dual-Subject SPOM Curriculum
                   </h2>
                   <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad]">
-                    Switch between Set A (Corporate &amp; Economic Laws) and Set B (Strategic Cost &amp; Performance Management) to preview the modules, statutory sections, and costing frameworks inside practACE.
+                    Tap the Set A or Set B icon on the right to glide between statutory law modules and strategic costing frameworks.
                   </p>
                 </div>
 
-                {/* Subject Switcher Pills */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:inline-flex items-center gap-1 p-1 rounded-xl pa-surface border w-full md:w-auto">
-                  <button
-                    type="button"
-                    onClick={() => setLandingCurriculumTab('setA')}
-                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      landingCurriculumTab === 'setA'
-                        ? 'bg-[#f59e0b] text-[#451a03] shadow-xs'
-                        : 'text-slate-600 dark:text-[#cbd5e1] hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <Scale size={14} className="shrink-0" />
-                    <span>SPOM Set A: Laws</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLandingCurriculumTab('setB')}
-                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      landingCurriculumTab === 'setB'
-                        ? 'bg-[#f59e0b] text-[#451a03] shadow-xs'
-                        : 'text-slate-600 dark:text-[#cbd5e1] hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <Calculator size={14} className="shrink-0" />
-                    <span>SPOM Set B: SCMPE</span>
-                  </button>
+                {/* Compact Space-Saving Icon Switcher */}
+                <div className="pt-1 sm:pt-0 pb-1 shrink-0">
+                  <SubjectIconSwitcher
+                    value={landingCurriculumTab}
+                    onChange={setLandingCurriculumTab}
+                    variant="landing"
+                    layoutGroupId="landing-subject-switcher"
+                  />
                 </div>
               </div>
 
-              {/* Module Cards Grid */}
+              {/* Module Cards Grid with Directional Slide Cascade */}
               <div key={landingCurriculumTab} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
                 {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod, idx) => (
                   <div
                     key={mod.code + mod.title}
                     style={{ '--stagger-idx': idx } as CSSProperties}
-                    className="pa-surface pa-stagger-card pa-card-lift border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 group"
+                    className={`pa-surface ${landingCurriculumTab === 'setA' ? 'pa-subject-card-a' : 'pa-subject-card-b'} pa-card-lift border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 group`}
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
@@ -5389,43 +5392,23 @@ export default function App() {
                 />
               </button>
 
-              {/* Desktop & Tablet Persistent Set A / Set B Switcher (md+) */}
-              <div className="hidden md:flex items-center bg-slate-950/90 dark:bg-slate-900 p-1 rounded-xl border border-slate-700/80 shadow-inner shrink-0">
-                <button
-                  onClick={() => setActiveSubject('setA')}
-                  className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-black tracking-wide whitespace-nowrap transition-all cursor-pointer ${
-                    activeSubject === 'setA'
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 ring-1 ring-blue-400'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                  }`}
-                  title="SPOM Set A: Corporate and Economic Laws"
-                >
-                  <BookOpen size={13} className={activeSubject === 'setA' ? 'text-white shrink-0' : 'text-slate-400 shrink-0'} />
-                  <span>Set A : Laws</span>
-                </button>
+              {/* Compact Persistent Set A / Set B Icon Switcher (All Screen Sizes) */}
+              <SubjectIconSwitcher
+                value={activeSubject}
+                onChange={setActiveSubject}
+                variant="navbar"
+                layoutGroupId="workspace-subject-switcher"
+              />
 
-                <button
-                  onClick={() => setActiveSubject('setB')}
-                  className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-black tracking-wide whitespace-nowrap transition-all cursor-pointer ${
-                    activeSubject === 'setB'
-                      ? 'bg-[#C9A84C] text-slate-950 shadow-md shadow-amber-500/20 ring-1 ring-amber-300'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                  }`}
-                  title="SPOM Set B: Strategic Cost & Performance Management"
-                >
-                  <Calculator size={13} className={activeSubject === 'setB' ? 'text-slate-950 shrink-0' : 'text-slate-400 shrink-0'} />
-                  <span>Set B : SCMPE</span>
-                </button>
-              </div>
-
-              {/* What's New Trigger Button (sm+) */}
+              {/* What's New Trigger Button (Icon on <sm, Pill on sm+) */}
               <button
                 onClick={() => setShowSetAAnnouncement(true)}
-                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-black text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 rounded-lg transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0"
+                className="flex items-center justify-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 text-[11px] font-black text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 rounded-xl sm:rounded-lg transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0"
                 title="View What's New — practACE Rebrand & Set A Addition"
+                aria-label="What's New"
               >
-                <Sparkles size={12} className="text-[#C9A84C] shrink-0" />
-                <span>What&apos;s New</span>
+                <Sparkles size={13} className="text-[#C9A84C] shrink-0" />
+                <span className="hidden sm:inline">What&apos;s New</span>
               </button>
             </div>
 
@@ -5638,42 +5621,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* Mobile Set A / Set B Subject Switcher Row (< md) */}
-          <div className="md:hidden flex items-center gap-1.5 w-full">
-            <div className="grid grid-cols-2 gap-1 bg-slate-950/90 p-1 rounded-xl border border-slate-700/80 flex-1">
-              <button
-                onClick={() => setActiveSubject('setA')}
-                className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-black tracking-wide whitespace-nowrap transition-all cursor-pointer ${
-                  activeSubject === 'setA'
-                    ? 'bg-blue-600 text-white shadow-sm ring-1 ring-blue-400'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <BookOpen size={12} className="shrink-0" />
-                <span>Set A : Laws</span>
-              </button>
-              <button
-                onClick={() => setActiveSubject('setB')}
-                className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-black tracking-wide whitespace-nowrap transition-all cursor-pointer ${
-                  activeSubject === 'setB'
-                    ? 'bg-[#C9A84C] text-slate-950 shadow-sm ring-1 ring-amber-300'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <Calculator size={12} className="shrink-0" />
-                <span>Set B : SCMPE</span>
-              </button>
-            </div>
-            <button
-              onClick={() => setShowSetAAnnouncement(true)}
-              className="sm:hidden flex items-center justify-center p-2 text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 rounded-xl transition-all cursor-pointer shrink-0"
-              title="What's New"
-              aria-label="What's New"
-            >
-              <Sparkles size={14} className="text-[#C9A84C]" />
-            </button>
-          </div>
-
           {/* Mobile & Tablet Horizontal Quick-Tab Bar (< lg) */}
           <nav
             aria-label="Mobile Study Navigation"
@@ -5764,9 +5711,10 @@ export default function App() {
             </button>
             <ChevronRight size={12} className="text-slate-400 dark:text-slate-600 shrink-0" />
             <button
+              key={activeSubject}
               type="button"
               onClick={() => setActiveTab('dashboard')}
-              className={`font-black cursor-pointer hover:underline ${
+              className={`pa-subject-pill-morph font-black cursor-pointer hover:underline ${
                 activeSubject === 'setA' ? 'text-blue-600 dark:text-blue-400' : 'text-amber-700 dark:text-[#C9A84C]'
               }`}
             >
