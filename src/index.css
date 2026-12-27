@@ -1291,6 +1291,38 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
   }
 }
 
+/* On-demand Student Portal popup: overlay fade + card pop */
+@keyframes paAuthOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes paAuthModalPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pa-auth-overlay {
+  animation: paAuthOverlayIn 0.22s ease-out both;
+}
+
+.pa-auth-modal-pop {
+  animation: paAuthModalPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pa-auth-overlay,
+  .pa-auth-modal-pop {
+    animation: none !important;
+  }
+}
+
 /* Premium Glassmorphic & Midnight-Navy Student Auth Portal */
 .pa-landing .pa-auth-card {
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.86) 100%);

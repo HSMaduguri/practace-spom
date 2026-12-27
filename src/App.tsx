@@ -224,19 +224,43 @@ export default function App() {
   >(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const authPortalRef = useRef<HTMLDivElement>(null);
+  const [showAuthModal, setShowAuthModal] = useState<boolean>(
+    () => isPasswordRecovery || isAuthErrorGate
+  );
 
+  // Opens the Sign In / Create Account popup on demand (no permanent on-page block)
   const scrollToAuthPortal = (mode?: 'signin' | 'signup' | 'forgot') => {
     if (mode) {
       setAuthMode(mode);
       setAuthError(null);
       setAuthMessage(null);
     }
-    if (authPortalRef.current) {
-      authPortalRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    setShowAuthModal(true);
   };
+
+  // Auto-open for password recovery / expired-link flows; auto-close after a successful sign-in
+  useEffect(() => {
+    if (isPasswordRecovery || isAuthErrorGate) setShowAuthModal(true);
+  }, [isPasswordRecovery, isAuthErrorGate]);
+
+  useEffect(() => {
+    if (currentUser && !isPasswordRecovery && !isAuthErrorGate) setShowAuthModal(false);
+  }, [currentUser?.id]);
+
+  // Escape to close + lock background scroll while the popup is open
+  useEffect(() => {
+    if (!showAuthModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowAuthModal(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [showAuthModal]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -3354,7 +3378,7 @@ export default function App() {
                         <li key={item.label}>
                           <button
                             type="button"
-                            onClick={item.action}
+                            onClick={() => { item.action(); if (!currentUser) scrollToAuthPortal('signup'); }}
                             className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-[#9a7b24] dark:hover:text-[#C9A84C] font-semibold flex items-center justify-between group transition-colors cursor-pointer"
                           >
                             <span>{item.label}</span>
@@ -3432,7 +3456,7 @@ export default function App() {
                         <li key={item.label}>
                           <button
                             type="button"
-                            onClick={item.action}
+                            onClick={() => { item.action(); if (!currentUser) scrollToAuthPortal('signup'); }}
                             className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 font-semibold flex items-center justify-between group transition-colors cursor-pointer"
                           >
                             <span>{item.label}</span>
@@ -3455,7 +3479,7 @@ export default function App() {
                       <li>
                         <button
                           type="button"
-                          onClick={() => { setShowLandingPage(false); setActiveSubject('setA'); setActiveTab('dashboard'); setActiveLegalDoc(null); }}
+                          onClick={() => { setShowLandingPage(false); setActiveSubject('setA'); setActiveTab('dashboard'); setActiveLegalDoc(null); if (!currentUser) scrollToAuthPortal('signup'); }}
                           className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-between cursor-pointer"
                         >
                           <span>SPOM Set A: Corporate &amp; Economic Laws</span>
@@ -3465,7 +3489,7 @@ export default function App() {
                       <li>
                         <button
                           type="button"
-                          onClick={() => { setShowLandingPage(false); setActiveSubject('setB'); setActiveTab('dashboard'); setActiveLegalDoc(null); }}
+                          onClick={() => { setShowLandingPage(false); setActiveSubject('setB'); setActiveTab('dashboard'); setActiveLegalDoc(null); if (!currentUser) scrollToAuthPortal('signup'); }}
                           className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-950/40 text-amber-700 dark:text-[#C9A84C] font-bold flex items-center justify-between cursor-pointer"
                         >
                           <span>SPOM Set B: Strategic Cost Management</span>
@@ -3538,35 +3562,38 @@ export default function App() {
                             <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800/80">
                               <button
                                 type="button"
-                                onClick={() => {
-                                  setShowLandingPage(false);
-                                  setSelectedRevisionChapterId(chap.id);
-                                  setRevisionSubView('study');
-                                  setActiveTab('revision');
-                                  setActiveLegalDoc(null);
-                                }}
+                                  onClick={() => {
+                                    setShowLandingPage(false);
+                                    setSelectedRevisionChapterId(chap.id);
+                                    setRevisionSubView('study');
+                                    setActiveTab('revision');
+                                    setActiveLegalDoc(null);
+                                    if (!currentUser) scrollToAuthPortal('signup');
+                                  }}
                                 className="px-2 py-1 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 cursor-pointer"
                               >
                                 Revise Notes
                               </button>
                               <button
                                 type="button"
-                                onClick={() => {
-                                  setShowLandingPage(false);
-                                  handleOpenPracticeForChapter(chap.id, 'cases');
-                                  setActiveLegalDoc(null);
-                                }}
+                                  onClick={() => {
+                                    setShowLandingPage(false);
+                                    handleOpenPracticeForChapter(chap.id, 'cases');
+                                    setActiveLegalDoc(null);
+                                    if (!currentUser) scrollToAuthPortal('signup');
+                                  }}
                                 className="px-2 py-1 rounded-md text-[10px] font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-100 cursor-pointer"
                               >
                                 Practice Cases
                               </button>
                               <button
                                 type="button"
-                                onClick={() => {
-                                  setShowLandingPage(false);
-                                  handleOpenPracticeForChapter(chap.id, 'general');
-                                  setActiveLegalDoc(null);
-                                }}
+                                  onClick={() => {
+                                    setShowLandingPage(false);
+                                    handleOpenPracticeForChapter(chap.id, 'general');
+                                    setActiveLegalDoc(null);
+                                    if (!currentUser) scrollToAuthPortal('signup');
+                                  }}
                                 className="px-2 py-1 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 cursor-pointer"
                               >
                                 General MCQs
@@ -4008,8 +4035,8 @@ export default function App() {
       if (options?.practiceView) {
         setPracticeSubTab(options.practiceView);
       }
+      setActiveTab(targetTab);
       if (currentUser && !isPasswordRecovery && !isAuthErrorGate) {
-        setActiveTab(targetTab);
         setShowLandingPage(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
@@ -4362,108 +4389,40 @@ export default function App() {
               </div>
             </div>
           </section>
+              </>
+            }
+          />
 
-          {/* EMBEDDED STUDENT PORTAL ACCESS (#landing-auth-portal) */}
-          <section id="landing-auth-portal-section" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider">
-            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              {/* Left Column: Rich Benefit Showcase Cards */}
-              <div className="lg:col-span-6 space-y-6 text-left">
-                <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/12 border border-amber-500/30 text-xs font-bold text-amber-700 dark:text-[#ffc174]">
-                    <span className="material-symbols-outlined text-[15px]">verified_user</span>
-                    <span>Student Workspace Access · 100% Free</span>
-                  </div>
-                  <h2 className="text-2xl sm:text-[32px] sm:leading-[39px] font-extrabold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC] [text-wrap:balance]">
-                    One free account. Synced progress across every device.
-                  </h2>
-                  <p className="text-sm sm:text-[15px] pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-xl">
-                    Create your student profile in seconds to unlock full case scenarios, bookmark high-priority MCQs, track CBT mock accuracy, and back up your study notes automatically in the cloud.
-                  </p>
-                </div>
-
-                {/* 2x2 Feature Mini-Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="pa-surface pa-card-lift group border rounded-2xl p-4 flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl pa-tile pa-tile-emerald flex items-center justify-center shrink-0 mt-0.5">
-                      <span className="material-symbols-outlined text-[19px]">cloud_done</span>
-                    </div>
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="text-[13px] font-bold text-slate-900 dark:text-[#F8FAFC]">
-                        Real-Time Cloud Sync
-                      </div>
-                      <p className="text-xs text-slate-500 dark:text-[#94a3b8] leading-snug">
-                        Resume seamlessly across laptop, tablet &amp; mobile.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pa-surface pa-card-lift group border rounded-2xl p-4 flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl pa-tile pa-tile-amber flex items-center justify-center shrink-0 mt-0.5">
-                      <span className="material-symbols-outlined text-[19px]">bookmarks</span>
-                    </div>
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="text-[13px] font-bold text-slate-900 dark:text-[#F8FAFC]">
-                        Saved Vault &amp; Notepad
-                      </div>
-                      <p className="text-xs text-slate-500 dark:text-[#94a3b8] leading-snug">
-                        Pin tricky MCQs &amp; jot chapter revision notes.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pa-surface pa-card-lift group border rounded-2xl p-4 flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl pa-tile pa-tile-sky flex items-center justify-center shrink-0 mt-0.5">
-                      <span className="material-symbols-outlined text-[19px]">quiz</span>
-                    </div>
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="text-[13px] font-bold text-slate-900 dark:text-[#F8FAFC]">
-                        Full Cases &amp; CBT Mocks
-                      </div>
-                      <p className="text-xs text-slate-500 dark:text-[#94a3b8] leading-snug">
-                        80+ cases, 800+ MCQs &amp; timed 25-min mock scorecards.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pa-surface pa-card-lift group border rounded-2xl p-4 flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl pa-tile pa-tile-amber flex items-center justify-center shrink-0 mt-0.5">
-                      <span className="material-symbols-outlined text-[19px]">picture_as_pdf</span>
-                    </div>
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="text-[13px] font-bold text-slate-900 dark:text-[#F8FAFC]">
-                        One-Click A4 PDF Decks
-                      </div>
-                      <p className="text-xs text-slate-500 dark:text-[#94a3b8] leading-snug">
-                        Download clean, print-ready revision handouts anytime.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-slate-500 dark:text-[#94a3b8]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 size={14} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
-                    <span>No credit card required</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 size={14} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
-                    <span>Encrypted Supabase Auth</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 size={14} className="text-emerald-600 dark:text-[#56e5a9] shrink-0" />
-                    <span>Instant SPOM Set A &amp; B unlock</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Right Column: Elevated Glassmorphic / Midnight-Navy Authentication Card */}
-              <div id="landing-auth-portal" ref={authPortalRef} className="lg:col-span-6 w-full">
+          {/* ON-DEMAND STUDENT PORTAL POPUP (#landing-auth-portal) — opens only when a Sign In / Sign Up trigger fires */}
+          {showAuthModal && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Student Portal Access"
+              onClick={() => setShowAuthModal(false)}
+              className="fixed inset-0 z-[120] flex items-start sm:items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm overflow-y-auto pa-auth-overlay"
+            >
+              <div
+                id="landing-auth-portal"
+                ref={authPortalRef}
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-md my-auto pa-auth-modal-pop"
+              >
+                <button
+                  type="button"
+                  onClick={() => setShowAuthModal(false)}
+                  aria-label="Close sign in popup"
+                  title="Close (Esc)"
+                  className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full flex items-center justify-center bg-slate-100/90 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-600 dark:text-slate-200 border border-slate-200 dark:border-white/10 cursor-pointer transition-colors"
+                >
+                  <X size={16} />
+                </button>
                 <div className="w-full pa-auth-card rounded-3xl border overflow-hidden relative">
                   {/* Top Subtle Gold-Sky Shimmer Accent */}
                   <div className="h-[3px] w-full bg-gradient-to-r from-[#f59e0b] via-[#ffc174] to-[#7bd0ff]" />
 
                   {/* Cohesive Header */}
-                  <div className="px-6 sm:px-8 pt-6 pb-4 border-b pa-divider flex items-start gap-4 text-left">
+                  <div className="pl-6 sm:pl-8 pr-14 pt-6 pb-4 border-b pa-divider flex items-start gap-4 text-left">
                     <div className="w-12 h-12 rounded-2xl pa-tile pa-tile-amber flex items-center justify-center shrink-0">
                       {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
                         <ShieldCheck size={23} />
@@ -4504,7 +4463,7 @@ export default function App() {
                   </div>
 
                   {/* Card Body: Signed-In Quick Launcher OR Auth Form */}
-                  <div className="p-6 sm:p-8 space-y-5">
+                  <div className="p-5 sm:p-7 space-y-5">
                     {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
                       <div className="space-y-4 text-left">
                         <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2">
@@ -5018,10 +4977,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-          </section>
-              </>
-            }
-          />
+          )}
 
           {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) */}
           <section id="landing-faq" className="py-14 sm:py-18 px-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800/80">
