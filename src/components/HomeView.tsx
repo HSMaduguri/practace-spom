@@ -229,11 +229,11 @@ export default function HomeView({
     onClick: () => void;
   }[] = [
     {
-      title: 'Exam Practice & Case Arena',
+      title: 'Case Scenarios & Chapter MCQs',
       badge: '80+ Cases · 800+ MCQs',
       description:
-        'Practise integrated exam-pattern case scenarios and chapter-wise MCQs with instant explanations & Examiner Trap warnings.',
-      footerLabel: 'Start Exam Practice',
+        'Solve multi-question case scenarios and chapter MCQs with clear explanations and common exam-mistake notes.',
+      footerLabel: 'Practise Questions',
       icon: 'quiz',
       accentText: darkMode ? 'text-[#f59e0b]' : 'text-amber-700',
       accentBg: 'pa-tile pa-tile-amber',
@@ -241,11 +241,11 @@ export default function HomeView({
       onClick: () => launchSpom('practice', undefined, { practiceView: 'cases' })
     },
     {
-      title: 'Crux Notes & Revision Summaries',
-      badge: 'High-Retention Notes',
+      title: 'Chapter Summary Notes',
+      badge: '24 Chapters',
       description:
-        'Revise concise chapter crux notes, concept blueprints, and one-glance statutory time-limit & penalty charts.',
-      footerLabel: 'Read Crux Notes',
+        'Read short, to-the-point chapter summaries along with statutory time-limit and penalty tables for quick revision.',
+      footerLabel: 'Read Notes',
       icon: 'menu_book',
       accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
       accentBg: 'pa-tile pa-tile-amber',
@@ -253,11 +253,11 @@ export default function HomeView({
       onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
     },
     {
-      title: 'Timed CBT Mock Exam Engine',
-      badge: 'Real Exam Simulation',
+      title: 'Timed Mock Tests',
+      badge: 'CBT Format',
       description:
-        'Simulate real countdown CBT exams with question navigation palette, review flags, and chapter accuracy scorecards.',
-      footerLabel: 'Take Timed Mock Test',
+        'Sit for a timed mock exam with a question palette, review flags, and a chapter-wise score breakdown at the end.',
+      footerLabel: 'Start Mock Test',
       icon: 'timer',
       accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
       accentBg: 'pa-tile pa-tile-sky',
@@ -265,11 +265,11 @@ export default function HomeView({
       onClick: () => launchSpom('mock')
     },
     {
-      title: '3D Active Recall Flashcards',
-      badge: '220+ Recall Cards',
+      title: 'Revision Flashcards',
+      badge: '220+ Cards',
       description:
-        'Flip interactive 3D flashcards, rate concepts as Known or Still Learning, and run quick formula & section quizzes.',
-      footerLabel: 'Open 3D Flashcards',
+        'Flip cards to recall section numbers, limits, and costing formulas, and mark each card as known or needs review.',
+      footerLabel: 'Flip Flashcards',
       icon: 'style',
       accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
       accentBg: 'pa-tile pa-tile-emerald',
@@ -277,11 +277,11 @@ export default function HomeView({
       onClick: () => launchSpom('revision', undefined, { revisionView: 'flashcards' })
     },
     {
-      title: 'Interactive Formula & Limit Simulators',
-      badge: '9 Live Simulators',
+      title: 'Formula & Limit Calculators',
+      badge: '9 Calculators',
       description:
-        'Test live numerical sensitivity on costing models and verify statutory legal thresholds & limits interactively.',
-      footerLabel: 'Launch Simulators',
+        'Change numbers to see how costing formulas behave or check Companies Act, SEBI, and IBC threshold rules.',
+      footerLabel: 'Try Calculators',
       icon: 'calculate',
       accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
       accentBg: 'pa-tile pa-tile-sky',
@@ -289,11 +289,11 @@ export default function HomeView({
       onClick: () => launchSpom('sandbox')
     },
     {
-      title: 'Accuracy Dashboard & Telemetry',
-      badge: 'Live Analytics',
+      title: 'Chapter Progress Tracker',
+      badge: 'Progress View',
       description:
-        'Track solved vs. pending questions, chapter completion rings, and subject-wise accuracy trends in real time.',
-      footerLabel: 'View Accuracy Dashboard',
+        'See how many questions you have solved, where your accuracy drops, and which chapters are still pending.',
+      footerLabel: 'Check Progress',
       icon: 'insights',
       accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
       accentBg: 'pa-tile pa-tile-emerald',
@@ -301,11 +301,11 @@ export default function HomeView({
       onClick: () => launchSpom('dashboard')
     },
     {
-      title: 'Saved Questions Vault & Notepad',
-      badge: 'Exam-Eve Review',
+      title: 'Bookmarked Questions & Notepad',
+      badge: 'Quick Review',
       description:
-        'Bookmark tricky MCQs into your personal revision vault and jot key takeaways in a persistent study notepad.',
-      footerLabel: 'Open Saved Vault',
+        'Save tough questions to revisit the night before your exam and keep rough notes alongside your reading.',
+      footerLabel: 'View Saved Questions',
       icon: 'bookmarks',
       accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
       accentBg: 'pa-tile pa-tile-amber',
@@ -313,11 +313,11 @@ export default function HomeView({
       onClick: () => launchSpom('practice', undefined, { practiceView: 'saved' })
     },
     {
-      title: 'One-Click A4 PDF Deck Exporter',
-      badge: 'Print-Ready PDFs',
+      title: 'Printable A4 PDF Notes',
+      badge: 'Offline Study',
       description:
-        'Download clean, formatted A4 PDF study handouts for case scenarios, crux summaries, and revision decks anytime.',
-      footerLabel: 'Export PDF Handouts',
+        'Download clean A4 PDFs of chapter summaries, formula sheets, and case scenarios whenever you prefer reading offline.',
+      footerLabel: 'Download PDFs',
       icon: 'picture_as_pdf',
       accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
       accentBg: 'pa-tile pa-tile-emerald',
@@ -336,80 +336,80 @@ export default function HomeView({
     category: 'core' | 'syllabus';
   }[] = [
     {
-      title: 'Focus Timer & Study Overlay',
-      badge: 'Real-Time Sync',
+      title: 'Study Timer',
+      badge: 'Daily Log',
       description:
-        'Track study hours alongside lectures with an always-on timer that auto-logs your revision progress.',
+        'Log actual study hours while watching classes or solving problems without switching tabs.',
       icon: 'timelapse',
       accentText: darkMode ? 'text-[#f59e0b]' : 'text-amber-700',
       accentBg: 'pa-tile pa-tile-amber',
       category: 'core'
     },
     {
-      title: 'Adaptive Study Planner',
-      badge: 'Auto Roadmap',
+      title: 'Daily Study & 1.5-Day Planner',
+      badge: 'Exam Schedule',
       description:
-        'Schedule daily targets and auto-generate your 1.5-day pre-exam revision plan from your exam dates.',
+        'Break your syllabus into realistic daily targets and build a clear 1.5-day plan before each paper.',
       icon: 'calendar_today',
       accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
       accentBg: 'pa-tile pa-tile-amber',
       category: 'core'
     },
     {
-      title: 'Multi-Stage Revision Tracker',
-      badge: 'Baseline to R3',
+      title: 'R1 to R3 Revision Log',
+      badge: '3 Revisions',
       description:
-        'Track chapter completion across initial study and three revision cycles for every paper.',
+        'Mark each chapter from first reading through three full revisions so nothing slips before exams.',
       icon: 'insights',
       accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
       accentBg: 'pa-tile pa-tile-emerald',
       category: 'syllabus'
     },
     {
-      title: 'Statutory Notes & Video Vault',
-      badge: 'Curated Library',
+      title: 'Summary Notes & Lecture Links',
+      badge: 'Chapter Notes',
       description:
-        'Review concise statutory summaries paired with chapter-wise faculty revision lectures.',
+        'Keep short statutory notes and your go-to faculty revision video links together chapter by chapter.',
       icon: 'menu_book',
       accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
       accentBg: 'pa-tile pa-tile-amber',
       category: 'syllabus'
     },
     {
-      title: 'Past Paper & RTP Archive',
-      badge: 'Chapter-Indexed',
+      title: 'Past Papers, RTPs & MTPs',
+      badge: 'By Chapter',
       description:
-        'Practice Past Papers, RTPs, and MTPs with priority bookmarking for exam-eve review.',
+        'Practise past exam questions, RTPs, and MTPs sorted by chapter, and star tough ones for final review.',
       icon: 'library_books',
       accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
       accentBg: 'pa-tile pa-tile-sky',
       category: 'syllabus'
     },
     {
-      title: 'Timed Practice Arena',
-      badge: 'Exam Simulation',
+      title: 'Timed Writing & MCQ Practice',
+      badge: 'Speed Practice',
       description:
-        'Build exam speed with timed MCQs, case scenarios, and daily answer-writing drills.',
+        'Practise MCQs, case scenarios, and timed descriptive questions to improve your exam speed.',
       icon: 'history_edu',
       accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
       accentBg: 'pa-tile pa-tile-sky',
       category: 'syllabus'
     },
     {
-      title: 'Instant Syllabus Search',
-      badge: 'Quick Lookup',
+      title: 'Quick Section & Standard Lookup',
+      badge: 'Fast Search',
       description:
-        'Jump directly to any Accounting or Auditing Standard, tax section, or chapter across your syllabus.',
+        'Find any Accounting Standard, Auditing Standard, tax section, or chapter in seconds.',
       icon: 'search',
       accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
       accentBg: 'pa-tile pa-tile-sky',
       category: 'core'
     },
     {
-      title: 'Rest & Peer Network',
-      badge: 'Balanced Pace',
+      title: 'Break Timer & Study Group',
+      badge: 'Steady Routine',
       description:
-        'Sustain daily momentum with guided rest timers, sleep logs, and an accountability peer group.',
+        'Take timed breaks, track rest during long study months, and stay accountable with peers.',
       icon: 'self_improvement',
       accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
       accentBg: 'pa-tile pa-tile-emerald',
@@ -633,10 +633,10 @@ export default function HomeView({
                 >
                   <span className="inline-flex items-center gap-1.5 text-[#56e5a9]">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                    <span>Live Now · CA Final SPOM Set A &amp; Set B</span>
+                    <span>Now Open · CA Final SPOM Set A &amp; Set B</span>
                   </span>
                   <span className="text-slate-600" aria-hidden="true">·</span>
-                  <span className="text-[#ffc174]">Exam Practice · Crux Notes · CBT Mocks</span>
+                  <span className="text-[#ffc174]">Chapter Notes · Case MCQs · Mock Tests</span>
                 </motion.div>
 
                 <motion.h1
@@ -645,9 +645,9 @@ export default function HomeView({
                   transition={{ duration: 0.62, delay: 0.11, ease: CLASSIC_EASE }}
                   className="text-3xl sm:text-4xl xl:text-[42px] xl:leading-[50px] font-extrabold text-[#F8FAFC] leading-tight tracking-[-0.025em] [text-wrap:balance]"
                 >
-                  High-focus exam practice, crux notes &amp; active recall in one workspace.
+                  Revise notes, solve case MCQs, and take timed mocks in one study space.
                   <span className="block text-[#f59e0b] mt-1.5">
-                    Live now for CA Final SPOM Set A &amp; Set B.
+                    Built for CA Final SPOM Set A &amp; Set B.
                   </span>
                 </motion.h1>
 
@@ -657,10 +657,10 @@ export default function HomeView({
                   transition={{ duration: 0.6, delay: 0.18, ease: CLASSIC_EASE }}
                   className="text-[15px] sm:text-[16px] leading-[25px] text-[#d8c3ad] max-w-2xl"
                 >
-                  Revise faster with concise <strong className="text-[#F8FAFC] font-semibold">crux notes</strong>, drill exam-pattern <strong className="text-[#F8FAFC] font-semibold">case scenarios &amp; MCQs</strong>, test conceptual clarity on <strong className="text-[#F8FAFC] font-semibold">interactive simulators &amp; 3D flashcards</strong>, and benchmark your speed with <strong className="text-[#F8FAFC] font-semibold">timed CBT mock tests</strong>.
+                  Read short <strong className="text-[#F8FAFC] font-semibold">chapter summaries</strong>, practise exam-style <strong className="text-[#F8FAFC] font-semibold">case scenarios and MCQs</strong>, check legal limits and costing formulas with <strong className="text-[#F8FAFC] font-semibold">calculators and flashcards</strong>, and test yourself with <strong className="text-[#F8FAFC] font-semibold">timed mock exams</strong>.
                 </motion.p>
 
-                {/* Primary Actions: Exam Practice & Crux Notes Front-and-Center (Flush Full Column Width) */}
+                {/* Primary Actions: Exam Practice & Chapter Notes Front-and-Center */}
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                   animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
@@ -677,7 +677,7 @@ export default function HomeView({
                     className="h-12 px-5 rounded-xl text-[13px] font-bold flex items-center justify-center gap-2 shadow-[0_0_24px_-4px_rgba(245,158,11,0.4)] group cursor-pointer whitespace-nowrap"
                   >
                     <span className="material-symbols-outlined text-[19px]">quiz</span>
-                    <span>Start Exam Practice</span>
+                    <span>Practise Case MCQs</span>
                     <span className="material-symbols-outlined text-[17px] transition-transform group-hover:translate-x-1">
                       arrow_forward
                     </span>
@@ -695,14 +695,14 @@ export default function HomeView({
                     }`}
                   >
                     <span className="material-symbols-outlined text-[19px] text-[#7bd0ff]">menu_book</span>
-                    <span>Open Crux Notes</span>
+                    <span>Read Chapter Notes</span>
                     <span className="material-symbols-outlined text-[17px] text-[#7bd0ff] group-hover:translate-x-1 transition-transform">
                       arrow_forward
                     </span>
                   </motion.button>
                 </motion.div>
 
-                {/* Quick Access Strip: Timed Mock, 3D Flashcards, Set A & Set B */}
+                {/* Quick Access Strip: Timed Mock & Flashcards */}
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
                   animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
@@ -715,10 +715,10 @@ export default function HomeView({
                 >
                   <div className="text-xs leading-relaxed">
                     <span className={`font-bold ${darkMode ? 'text-amber-300' : 'text-amber-800'}`}>
-                      Quick-launch study modes:
+                      Short on time?
                     </span>{' '}
                     <span className={darkMode ? 'text-slate-300' : 'text-slate-700'}>
-                      Jump directly to CBT mocks, 3D flashcards, or your SPOM subject syllabus.
+                      Take a 25-minute mock test or flip through quick revision flashcards.
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -727,7 +727,7 @@ export default function HomeView({
                       onClick={() => launchSpom('mock')}
                       className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs whitespace-nowrap cursor-pointer transition-colors"
                     >
-                      Timed CBT Mock
+                      Take Mock Test
                     </button>
                     <button
                       type="button"
@@ -738,30 +738,30 @@ export default function HomeView({
                           : 'bg-white hover:bg-slate-50 border-amber-300 text-slate-900'
                       }`}
                     >
-                      3D Flashcards
+                      Open Flashcards
                     </button>
                   </div>
                 </motion.div>
               </div>
 
-              {/* 3 Top Study Capabilities Pillars */}
+              {/* 3 Core Study Areas */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
                 {[
                   {
-                    title: 'Crux Notes & Charts',
-                    sub: 'Concise Summaries & Limits',
+                    title: 'Chapter Summary Notes',
+                    sub: 'Key sections, formulas & limits',
                     color: 'text-[#F8FAFC]',
                     onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
                   },
                   {
-                    title: 'Exam Practice Arena',
-                    sub: '80+ Cases & 800+ Exam MCQs',
+                    title: 'Case Scenarios & MCQs',
+                    sub: '80+ case studies & 800+ MCQs',
                     color: 'text-[#56e5a9]',
                     onClick: () => launchSpom('practice', undefined, { practiceView: 'cases' })
                   },
                   {
-                    title: 'CBT Mocks & Recall',
-                    sub: '25-Min Mock · 220+ 3D Cards',
+                    title: 'Timed Mocks & Cards',
+                    sub: '25-min mock · 220+ flashcards',
                     color: 'text-[#7bd0ff]',
                     onClick: () => launchSpom('mock')
                   }
@@ -804,27 +804,27 @@ export default function HomeView({
                   darkMode ? 'border-white/[0.06]' : 'border-[#e2e8f0]'
                 }`}>
                   <span className="text-xs font-bold text-[#F8FAFC] tracking-wide">
-                    Study &amp; Exam Workflow
+                    How You Prepare Here
                   </span>
                   <span className="text-[#56e5a9] text-xs font-semibold">
-                    Closed-Loop System
+                    4 Simple Steps
                   </span>
                 </div>
 
                 <div className="relative z-10 flex-1 flex flex-col justify-between gap-2.5">
                   {[
                     {
-                      title: '01. Revise Crux Notes',
-                      sub: 'Concise chapter summaries, blueprints & limit charts',
-                      tag: 'Quick Read',
+                      title: '1. Read Chapter Notes',
+                      sub: 'Short summaries, section charts & key formulas',
+                      tag: 'Notes',
                       tagColor: 'text-[#ffc174]',
                       tile: 'pa-tile pa-tile-amber',
                       icon: 'menu_book',
                       onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
                     },
                     {
-                      title: '02. Exam Practice & Cases',
-                      sub: 'Integrated case scenarios, MCQs & live simulators',
+                      title: '2. Solve Cases & MCQs',
+                      sub: 'Case scenarios & chapter questions with explanations',
                       tag: '800+ MCQs',
                       tagColor: 'text-[#56e5a9]',
                       tile: 'pa-tile pa-tile-sky',
@@ -832,17 +832,17 @@ export default function HomeView({
                       onClick: () => launchSpom('practice', undefined, { practiceView: 'cases' })
                     },
                     {
-                      title: '03. Timed Mocks & Recall',
-                      sub: '25-min CBT mock exams, 3D flashcards & scorecards',
-                      tag: 'Exam-Ready',
+                      title: '3. Revise with Mocks & Cards',
+                      sub: 'Timed mock tests and quick-flip flashcards',
+                      tag: 'Mock Test',
                       tagColor: 'text-[#7bd0ff]',
                       tile: 'pa-tile pa-tile-emerald',
                       icon: 'timer',
                       onClick: () => launchSpom('mock')
                     },
                     {
-                      title: '04. Track Telemetry & Export PDFs',
-                      sub: 'Accuracy rings, saved revision vault & A4 handouts',
+                      title: '4. Check Progress & Save PDFs',
+                      sub: 'See pending chapters, saved questions & A4 PDFs',
                       tag: 'Cloud Sync',
                       tagColor: 'text-[#ffc174]',
                       tile: 'pa-tile pa-tile-amber',
@@ -893,10 +893,10 @@ export default function HomeView({
                   />
                   <div className="text-right shrink-0">
                     <span className="text-[11px] text-[#56e5a9] font-bold block">
-                      SPOM Set A &amp; Set B Live
+                      SPOM Set A &amp; Set B Ready
                     </span>
                     <span className="text-xs text-[#d8c3ad] font-medium block">
-                      Notes · Practice · Mocks
+                      Notes · MCQs · Mock Tests
                     </span>
                   </div>
                 </div>
@@ -905,7 +905,7 @@ export default function HomeView({
           </div>
         </section>
 
-        {/* TOP SECTION 2: Core Study & Exam Practice Suite (4x2 Focus Top Position Grid) */}
+        {/* TOP SECTION 2: What You Get Inside the Study Space */}
         <section className="w-full px-6 py-10 bg-transparent" id="features-grid">
           <div className="max-w-7xl mx-auto">
             <motion.div
@@ -918,13 +918,13 @@ export default function HomeView({
               <div>
                 <div className="inline-flex items-center gap-2 text-[#56e5a9] text-xs font-bold tracking-wide mb-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <span>Published &amp; Live Study Suite</span>
+                  <span>Available Now for SPOM</span>
                 </div>
                 <h2 className="text-2xl sm:text-[28px] leading-tight font-bold text-[#F8FAFC] tracking-[-0.02em]">
-                  Exam Practice, Crux Notes &amp; Revision Tools
+                  What You Get Inside the Study Space
                 </h2>
                 <p className="text-[14px] leading-[22px] text-[#94a3b8] mt-1 max-w-xl">
-                  Everything you need in one place—concise crux notes, exam-pattern case &amp; MCQ practice, timed CBT mocks, 3D flashcards, and interactive simulators.
+                  Practical tools to read chapters quickly, practise case-based questions, and keep track of what you still need to revise.
                 </p>
               </div>
 
@@ -932,9 +932,9 @@ export default function HomeView({
                 darkMode ? 'bg-[#0d1c2d] border-white/[0.06]' : 'bg-slate-200/60 backdrop-blur-md border-white/75 shadow-inner'
               }`}>
                 {[
-                  { id: 'all' as const, label: `All Tools (${filterCounts.spomAll})` },
-                  { id: 'practice' as const, label: `Exam Practice (${filterCounts.spomPractice})` },
-                  { id: 'revision' as const, label: `Crux & Recall (${filterCounts.spomRevision})` }
+                  { id: 'all' as const, label: `All (${filterCounts.spomAll})` },
+                  { id: 'practice' as const, label: `Practice & Mocks (${filterCounts.spomPractice})` },
+                  { id: 'revision' as const, label: `Notes & Revision (${filterCounts.spomRevision})` }
                 ].map((tab) => {
                   const isActive = spomFilter === tab.id;
                   return (
@@ -1041,10 +1041,10 @@ export default function HomeView({
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-2.5">
               <span className="text-xs font-bold text-[#56e5a9] tracking-wide">
-                Published &amp; Live SPOM Subjects
+                Subjects Available Right Now
               </span>
               <span className="text-xs text-[#94a3b8]">
-                100% Free Student Access · Cloud Progress Sync Across Devices
+                Free for students · Progress syncs across phone and laptop
               </span>
             </div>
 
@@ -1053,19 +1053,19 @@ export default function HomeView({
                 {
                   title: 'SPOM Set A · Corporate & Economic Laws',
                   detail:
-                    '14 chapters covering Directors, Managerial Personnel, Board Powers, SEBI, FEMA, FCRA & IBC with 5 legal calculators.',
+                    'All 14 chapters covering Directors, Board Powers, SEBI, FEMA, FCRA, and IBC, plus 4 statutory limit calculators.',
                   onClick: () => jumpToSpomSyllabus('setA')
                 },
                 {
                   title: 'SPOM Set B · Strategic Cost & Performance Mgmt.',
                   detail:
-                    '10 modules covering Lean Systems, Cost of Quality, Target Costing, Relevant Costing, Transfer Pricing & Balanced Scorecard.',
+                    'All 10 modules covering Lean Systems, Cost of Quality, Target Costing, Relevant Costing, Transfer Pricing, and Balanced Scorecard.',
                   onClick: () => jumpToSpomSyllabus('setB')
                 },
                 {
-                  title: '25-Min CBT Mock & 9 Live Simulators',
+                  title: 'Timed Mock Test & 9 Calculators',
                   detail:
-                    'Countdown CBT mock engine with question palette, review flags, chapter accuracy scorecards & interactive sensitivity sandboxes.',
+                    'Take a 25-minute CBT-style mock test with a question palette and review flags, or test numbers in the calculators.',
                   onClick: () => launchSpom('mock')
                 }
               ].map((track, idx) => (
@@ -1142,17 +1142,17 @@ export default function HomeView({
                 <div className="space-y-3 max-w-3xl">
                   <div className="inline-flex flex-wrap items-center gap-2">
                     <span className="px-3 py-1 rounded-full bg-[#f59e0b] text-[#451a03] text-xs font-extrabold uppercase tracking-wider shadow-xs">
-                      Releasing Soon
+                      Coming Soon
                     </span>
                     <span className="text-xs font-bold text-[#ffc174] tracking-wide">
-                      Full CA (ICAI) &amp; CMA (ICMAI) Preparation Workspace
+                      Full CA (ICAI) &amp; CMA (ICMAI) Study Space
                     </span>
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#F8FAFC] tracking-[-0.02em] leading-tight">
-                    Expanding Beyond SPOM: Complete CA &amp; CMA Exam Execution Suite
+                    Next Up: Full CA &amp; CMA Course Preparation
                   </h2>
                   <p className="text-sm sm:text-[15px] leading-relaxed text-[#d8c3ad]">
-                    While <strong className="text-[#F8FAFC] font-semibold">CA Final SPOM Set A &amp; Set B</strong> are live above, all full-course CA &amp; CMA modules below—study planning, focus timer overlay, R1–R3 multi-cycle revision tracking, RTP/MTP archives, and 1.5-day sprint schedules—are <strong className="text-[#ffc174] font-semibold">releasing soon</strong> across Foundation, Intermediate, and Final levels.
+                    <strong className="text-[#F8FAFC] font-semibold">CA Final SPOM Set A and Set B</strong> are ready to use above. Next, we are adding daily study schedules, a lecture study timer, R1 to R3 revision logs, past papers, and 1.5-day exam plans for <strong className="text-[#ffc174] font-semibold">CA and CMA Foundation, Intermediate, and Final</strong>.
                   </p>
                 </div>
 
@@ -1175,13 +1175,13 @@ export default function HomeView({
                     }`}
                   >
                     <span className="material-symbols-outlined text-[18px]">layers</span>
-                    <span>8 Core Modules · R1–R3 Sync</span>
+                    <span>8 Study Tools · R1 to R3 Logs</span>
                   </div>
                 </div>
               </div>
             </motion.div>
 
-            {/* Upcoming Supported Professional Streams (Under Releasing Soon Banner) */}
+            {/* Upcoming Supported Professional Streams (Under Coming Soon Banner) */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -1191,10 +1191,10 @@ export default function HomeView({
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-2.5">
                 <span className="text-xs font-bold text-[#ffc174] tracking-wide">
-                  Upcoming Professional Streams · Releasing Soon
+                  Courses Coming Soon
                 </span>
                 <span className="text-xs text-[#94a3b8]">
-                  Full CA (ICAI) &amp; CMA (ICMAI) Curriculum Across All Levels
+                  For CA (ICAI) and CMA (ICMAI) students across all three levels
                 </span>
               </div>
 
@@ -1203,17 +1203,17 @@ export default function HomeView({
                   {
                     title: 'CA / CMA Foundation',
                     detail:
-                      'Core foundation subjects covering accounting, business laws, quantitative aptitude & economics.'
+                      'Accounting, business laws, quantitative aptitude, and economics for Foundation students.'
                   },
                   {
-                    title: 'CA / CMA Inter',
+                    title: 'CA / CMA Intermediate',
                     detail:
-                      'CA Intermediate and CMA Intermediate curriculum across Group I & Group II.'
+                      'Group I and Group II papers for CA Intermediate and CMA Intermediate.'
                   },
                   {
                     title: 'CA / CMA Final',
                     detail:
-                      'Advanced CA Final and CMA Final curriculum across both groups.'
+                      'Both groups of CA Final and CMA Final papers.'
                   }
                 ].map((stream, idx) => (
                   <motion.div
@@ -1234,7 +1234,7 @@ export default function HomeView({
                         {stream.title}
                       </span>
                       <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-[10px] font-bold uppercase tracking-wider text-[#ffc174] shrink-0">
-                        Releasing Soon
+                        Coming Soon
                       </span>
                     </div>
                     <span className="text-xs text-[#94a3b8] mt-1.5 line-clamp-2 w-full">
@@ -1256,13 +1256,13 @@ export default function HomeView({
               >
                 <div>
                   <div className="inline-flex items-center gap-2 text-[#ffc174] text-xs font-bold tracking-wide mb-1">
-                    <span>Upcoming Platform Capabilities · Releasing Soon</span>
+                    <span>In Progress · Coming Soon</span>
                   </div>
                   <h3 className="text-2xl sm:text-[28px] leading-tight font-bold text-[#F8FAFC] tracking-[-0.02em]">
-                    CA &amp; CMA Core Preparation Modules
+                    Tools Being Built for Full CA &amp; CMA Papers
                   </h3>
                   <p className="text-[14px] leading-[22px] text-[#94a3b8] mt-1 max-w-xl">
-                    Eight focused tools releasing soon to replace manual spreadsheets and keep daily CA &amp; CMA study on track.
+                    Eight practical tools to replace scattered Excel trackers and keep your daily study organized.
                   </p>
                 </div>
 
@@ -1270,9 +1270,9 @@ export default function HomeView({
                   darkMode ? 'bg-[#0d1c2d] border-white/[0.06]' : 'bg-slate-200/60 backdrop-blur-md border-white/75 shadow-inner'
                 }`}>
                   {[
-                    { id: 'all' as const, label: `All Modules (${filterCounts.upcomingAll})` },
-                    { id: 'core' as const, label: `Planning & Focus (${filterCounts.upcomingCore})` },
-                    { id: 'syllabus' as const, label: `Revision & Practice (${filterCounts.upcomingSyllabus})` }
+                    { id: 'all' as const, label: `All (${filterCounts.upcomingAll})` },
+                    { id: 'core' as const, label: `Planning & Timer (${filterCounts.upcomingCore})` },
+                    { id: 'syllabus' as const, label: `Revision & Papers (${filterCounts.upcomingSyllabus})` }
                   ].map((tab) => {
                     const isActive = upcomingFilter === tab.id;
                     return (
@@ -1349,7 +1349,7 @@ export default function HomeView({
                       </div>
 
                       <div className="mt-5 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-[#ffc174]">
-                        <span>Releasing Soon</span>
+                        <span>Coming Soon</span>
                         <span className="material-symbols-outlined text-[16px]">
                           schedule
                         </span>
@@ -1372,13 +1372,13 @@ export default function HomeView({
               <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-7 gap-4">
                 <div>
                   <div className="text-xs text-[#f59e0b] font-bold tracking-wide mb-1">
-                    Upcoming CA &amp; CMA Roadmap · Releasing Soon
+                    How Full-Course Prep Will Work · Coming Soon
                   </div>
                   <h3 className="text-2xl sm:text-[28px] leading-tight font-bold text-[#F8FAFC] tracking-[-0.02em]">
-                    Three-Phase Study Structure
+                    From First Class to the Last 1.5 Days
                   </h3>
                   <p className="text-[14px] leading-[22px] text-[#94a3b8] mt-1 max-w-xl">
-                    A clear progression from initial syllabus coverage to your final 1.5-day exam sprint.
+                    Built around the three stages every CA and CMA student actually goes through.
                   </p>
                 </div>
               </div>
@@ -1390,25 +1390,25 @@ export default function HomeView({
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[#f59e0b] tabular-nums">
-                        01. First Read
+                        1. First Reading
                       </span>
                       <span className="material-symbols-outlined text-[20px] text-[#f59e0b]">desktop_windows</span>
                     </div>
                     <h4 className="text-[17px] leading-[24px] font-bold text-[#F8FAFC]">
-                      Foundation &amp; Syllabus Completion
+                      Finishing Classes &amp; Notes
                     </h4>
                     <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
-                      Complete lectures and core concepts with daily chapter targets and centralized notes.
+                      Cover lectures and concepts at a steady pace with daily chapter targets and organized notes.
                     </p>
                   </div>
                   <ul className="mt-5 pt-4 border-t border-white/[0.06] space-y-2 text-xs text-[#d4e4fa]">
                     <li className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Always-on focus timer for lectures</span>
+                      <span>Study timer alongside classes</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Chapter-wise notes &amp; video links</span>
+                      <span>Chapter notes &amp; video links in one place</span>
                     </li>
                   </ul>
                 </div>
@@ -1419,25 +1419,25 @@ export default function HomeView({
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[#7bd0ff] tabular-nums">
-                        02. R1–R3 Cycles
+                        2. R1 to R3 Revisions
                       </span>
                       <span className="material-symbols-outlined text-[20px] text-[#7bd0ff]">military_tech</span>
                     </div>
                     <h4 className="text-[17px] leading-[24px] font-bold text-[#F8FAFC]">
-                      Revision Cycles &amp; Practice
+                      Multiple Revisions &amp; Past Papers
                     </h4>
                     <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
-                      Strengthen recall through R1–R3 revision cycles, past papers, and timed writing.
+                      Build confidence across three revision rounds with past papers, RTPs, and bookmarked questions.
                     </p>
                   </div>
                   <ul className="mt-5 pt-4 border-t border-white/[0.06] space-y-2 text-xs text-[#d4e4fa]">
                     <li className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Auto-synced R1–R3 revision logs</span>
+                      <span>Chapter-wise R1, R2, and R3 checklist</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Bookmarked high-priority questions</span>
+                      <span>Starred questions saved for quick review</span>
                     </li>
                   </ul>
                 </div>
@@ -1448,25 +1448,25 @@ export default function HomeView({
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[#56e5a9] tabular-nums">
-                        03. Exam Window
+                        3. Last 1.5 Days
                       </span>
                       <span className="material-symbols-outlined text-[20px] text-[#56e5a9]">bolt</span>
                     </div>
                     <h4 className="text-[17px] leading-[24px] font-bold text-[#F8FAFC]">
-                      1.5-Day Final Sprint
+                      Before-Exam Revision Plan
                     </h4>
                     <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
-                      Execute the final 36 hours before each exam with pre-planned chapter time blocks.
+                      Walk into every paper with an hour-by-hour chapter plan for the 36 hours between exams.
                     </p>
                   </div>
                   <ul className="mt-5 pt-4 border-t border-white/[0.06] space-y-2 text-xs text-[#d4e4fa]">
                     <li className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Auto-allocated 1.5-day schedules</span>
+                      <span>Hour-by-hour 1.5-day chapter slots</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Built-in rest and recovery timers</span>
+                      <span>Built-in short break &amp; sleep reminders</span>
                     </li>
                   </ul>
                 </div>
@@ -1536,11 +1536,11 @@ export default function HomeView({
                   </div>
 
                   <h3 className="text-xl sm:text-2xl lg:text-[28px] lg:leading-[36px] font-bold text-[#F8FAFC] tracking-[-0.02em] [text-wrap:balance]">
-                    Built from firsthand experience of the professional exam preparation grind.
+                    Built from firsthand experience of preparing for professional exams.
                   </h3>
 
                   <blockquote className="text-[14px] sm:text-[15.5px] leading-[25px] text-[#d8c3ad] max-w-4xl">
-                    &ldquo;During my own exam preparation, I experienced how much time and mental energy gets lost managing disconnected spreadsheets, scattered revision videos, and last-minute 1.5-day exam plans. I built <strong className="text-[#F8FAFC] font-semibold">practACE</strong> so fellow aspirants can focus entirely on conceptual clarity, disciplined revisions, and past-paper practice within one calm workspace.&rdquo;
+                    &ldquo;During my own exam preparation, I saw how much time and energy gets lost juggling separate spreadsheets, scattered revision videos, and last-minute 1.5-day plans. I built <strong className="text-[#F8FAFC] font-semibold">practACE</strong> so fellow students can focus on understanding concepts, revising on time, and practising questions within one calm study space.&rdquo;
                   </blockquote>
 
                   <div className="pt-2 border-t border-white/[0.06] flex items-center justify-center sm:justify-start">

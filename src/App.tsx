@@ -577,17 +577,6 @@ export default function App() {
     }
   }, [revisionSubView, flashcardMode, quizTargetKey]);
 
-  // Disable right-click context menu across the entire application
-  useEffect(() => {
-    const handleContextMenu = (e: MouseEvent) => {
-      e.preventDefault();
-    };
-    document.addEventListener('contextmenu', handleContextMenu, true);
-    return () => {
-      document.removeEventListener('contextmenu', handleContextMenu, true);
-    };
-  }, []);
-
   // Study Practice State
   const [selectedChapterId, setSelectedChapterId] = useState<number>(1);
   const [selectedCaseId, setSelectedCaseId] = useState<string>("case-01");
@@ -3642,7 +3631,7 @@ export default function App() {
                     3. Shared-Device &amp; Local Storage Hygiene
                   </h4>
                   <p>
-                    Local progress caches are only written while an authenticated student session is active. Signing out of your practACE account flushes pending progress to the cloud and wipes local session state (<code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">localStorage</code> study keys) so another student using the same computer starts with a clean workspace.
+                    Local progress caches are only written while an authenticated student session is active. Signing out of your practACE account flushes pending progress to the cloud and wipes local session state (<code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">localStorage</code> study keys) so another student using the same computer starts with a clean study space.
                   </p>
 
                   <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">
@@ -3837,8 +3826,7 @@ export default function App() {
   if (isAuthLoading) {
     return (
       <div
-        onContextMenu={(e) => e.preventDefault()}
-        className={`min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col items-center justify-center p-6 font-sans select-none antialiased transition-all duration-200 ${theme === 'dark' ? 'dark bg-[#070b19] text-[#e2e8f0]' : ''}`}
+        className={`min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col items-center justify-center p-6 font-sans select-text antialiased transition-all duration-200 ${theme === 'dark' ? 'dark bg-[#070b19] text-[#e2e8f0]' : ''}`}
       >
         <div className="flex flex-col items-center gap-4 text-center">
           <div className="bg-[#021027] px-4 py-3 rounded-2xl">
@@ -3996,23 +3984,23 @@ export default function App() {
     const landingFaqs = [
       {
         q: 'What is included in practACE for CA Final SPOM?',
-        a: 'practACE is a dual-subject study and testing suite covering both ICAI CA Final Self-Paced Online Modules: Set A (Corporate and Economic Laws) and Set B (Strategic Cost and Performance Management). It includes multi-question case scenarios, standalone general MCQs, chapter crux notes, formula books, 3D flashcards, 9 interactive simulators, a 25-minute CBT mock exam simulator, and one-click PDF exports.'
+        a: 'practACE covers both CA Final Self-Paced Online Modules: Set A (Corporate and Economic Laws) and Set B (Strategic Cost and Performance Management). Inside your study space, you get multi-question case scenarios, chapter-wise MCQs, short chapter notes, formula and statutory limit sheets, flashcards, 9 interactive calculators, a 25-minute mock test, and A4 PDF downloads.'
       },
       {
-        q: 'How does the P-R-A-C-T (Plan Revise Analyse Correct Track) workflow help clear SPOM?',
-        a: 'ICAI SPOM exams test application-based 2-mark case scenarios where subtle statutory provisos or sunk-cost traps decide the answer. practACE structures your preparation into 5 steps: Plan your chapters via dashboard telemetry, Revise crux notes & statutory limits, Analyse numericals with live simulators, Correct mistakes using Examiner Trap warnings, and Track readiness with timed mocks.'
+        q: 'How does practACE help me prepare for SPOM exams?',
+        a: 'SPOM exams focus on 2-mark case scenario questions where small statutory provisos or relevant-cost rules change the answer. Here you can read short chapter notes first, check numerical thresholds or costing formulas in the calculators, practise case scenarios with clear explanations of common mistakes, and test your timing with a 25-minute mock exam.'
       },
       {
         q: 'Is my study progress saved across my laptop, tablet, and phone?',
-        a: 'Yes. Once you sign in with your student account, every solved MCQ, flashcard confidence rating (Known vs. Learning), bookmarked question in your Saved Vault, and personal Study Notepad annotation is automatically backed up and synchronized in real time via Supabase Cloud.'
+        a: 'Yes. When you sign in to your student account, your solved MCQs, flashcard status, bookmarked questions, and study notepad entries are saved automatically to the cloud so you can pick up from any device.'
       },
       {
-        q: 'Can I download study notes and case scenarios as PDFs for offline revision?',
-        a: 'Absolutely. You can export individual Case Scenarios (complete with questions, reconciliations, and your personal sticky notes) or generate a full-syllabus Revision & Formula Compendium PDF with a single click.'
+        q: 'Can I download study notes and case scenarios as PDFs for offline reading?',
+        a: 'Yes. You can download any individual case scenario (with its questions, solutions, and your notes) or export a full chapter and formula summary as an A4 PDF in one click.'
       },
       {
         q: 'Is practACE affiliated with ICAI?',
-        a: 'practACE is an independent educational study companion built specifically for CA Final students preparing for the ICAI Self-Paced Online Modules (SPOM). It is not officially affiliated with or endorsed by the Institute of Chartered Accountants of India (ICAI).'
+        a: 'practACE is an independent study platform built for CA Final students preparing for the ICAI Self-Paced Online Modules (SPOM). It is not affiliated with or endorsed by the Institute of Chartered Accountants of India (ICAI).'
       }
     ];
 
@@ -4258,8 +4246,7 @@ export default function App() {
 
     return (
       <div
-        onContextMenu={(e) => e.preventDefault()}
-        className={`min-h-screen pa-landing flex flex-col font-sans select-none antialiased transition-colors duration-200 ${theme === 'dark' ? 'dark' : ''}`}
+        className={`min-h-screen pa-landing flex flex-col font-sans select-text antialiased transition-colors duration-200 ${theme === 'dark' ? 'dark' : ''}`}
       >
         <main id="top" className="flex-1">
           <HomeView
@@ -4299,7 +4286,7 @@ export default function App() {
                 <div className="space-y-2 max-w-2xl min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
-                      Complete ICAI SPOM Syllabus
+                      Full SPOM Syllabus
                     </span>
                     <span className="text-slate-400 dark:text-slate-600">·</span>
                     <span
@@ -4321,10 +4308,10 @@ export default function App() {
                     </span>
                   </div>
                   <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
-                    Interactive Dual-Subject SPOM Curriculum
+                    Chapter-Wise Set A &amp; Set B Syllabus
                   </h2>
                   <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad]">
-                    Tap the Set A or Set B icon on the right to glide between statutory law modules and strategic costing frameworks.
+                    Use the Set A and Set B icons on the right to switch between Corporate &amp; Economic Laws and SCMPE.
                   </p>
                 </div>
 
@@ -4377,8 +4364,8 @@ export default function App() {
                     >
                       <span>
                         {currentUser && !isPasswordRecovery && !isAuthErrorGate
-                          ? `Open ${landingCurriculumTab === 'setA' ? 'Set A' : 'Set B'} Module`
-                          : 'Sign In to Unlock Module'}
+                          ? `Open ${landingCurriculumTab === 'setA' ? 'Set A' : 'Set B'} Chapter`
+                          : 'Sign In to Open Chapter'}
                       </span>
                       <ArrowRight size={13} />
                     </button>
@@ -4448,14 +4435,14 @@ export default function App() {
                               ? `Welcome back, ${currentUser.displayName || currentUser.email.split('@')[0] || 'Student'}`
                               : authMode === 'signup'
                                 ? 'Create Your Free Student Account'
-                                : 'Sign In to Your Workspace'}
+                                : 'Sign In to Your Study Space'}
                       </h2>
                       <p className="text-xs text-slate-500 dark:text-[#94a3b8]">
                         {currentUser && !isPasswordRecovery && !isAuthErrorGate
-                          ? 'Your cloud sync is active. Pick a module below to continue.'
+                          ? 'Your progress sync is active. Pick a subject below to continue.'
                           : authMode === 'signup'
                             ? 'Takes under 15 seconds · Free access to SPOM Set A & Set B'
-                            : 'Enter your credentials to load your saved progress & bookmarks'}
+                            : 'Sign in to load your saved progress and bookmarked questions'}
                       </p>
                     </div>
                   </div>
@@ -4478,7 +4465,7 @@ export default function App() {
 
                         <div className="space-y-2.5">
                           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#94a3b8]">
-                            Jump Directly Into a Study Workspace
+                            Open Your Study Space
                           </p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <button
@@ -4535,7 +4522,7 @@ export default function App() {
                           className="w-full h-12 px-5 rounded-xl pa-amber-btn text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all group"
                         >
                           <LayoutDashboard size={17} />
-                          <span>Enter Full Study Dashboard</span>
+                          <span>Open Full Study Space</span>
                           <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
                         </button>
                       </div>
@@ -4923,7 +4910,7 @@ export default function App() {
                                           {authMode === 'signin' ? 'login' : 'rocket_launch'}
                                         </span>
                                         <span>
-                                          {authMode === 'signin' ? 'Sign In to Workspace' : 'Create Free Student Account'}
+                                          {authMode === 'signin' ? 'Sign In to Study Space' : 'Create Free Student Account'}
                                         </span>
                                         <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
                                       </>
@@ -4982,13 +4969,13 @@ export default function App() {
             <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start text-left">
               <div className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xs">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-[#C9A84C]/40 text-[11px] font-black uppercase tracking-widest text-[#9a7b24] dark:text-[#C9A84C]">
-                  <span>Student FAQ</span>
+                  <span>Common Questions</span>
                 </span>
                 <h2 className="text-2xl sm:text-[26px] font-black text-slate-900 dark:text-white tracking-tight leading-tight">
                   Frequently Asked Questions
                 </h2>
                 <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Everything you need to know about the CA Final SPOM Set A &amp; Set B workspace, cloud progress backup, and offline A4 PDF exports.
+                  Quick answers about the CA Final SPOM Set A and Set B study space, saving progress across devices, and downloading A4 PDFs.
                 </p>
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 gap-2">
                   <button
@@ -5055,13 +5042,13 @@ export default function App() {
               <div className="space-y-3 max-w-2xl">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[10px] font-black uppercase tracking-widest text-[#C9A84C]">
                   <Sparkles size={12} />
-                  <span>Plan &nbsp; Revise &nbsp; Analyse &nbsp; Correct &nbsp; Track</span>
+                  <span>Free for CA Final Students</span>
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                  Ready to Master CA Final SPOM Set A &amp; Set B?
+                  Start preparing for SPOM Set A &amp; Set B
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  Join CA Final students revising Corporate &amp; Economic Laws and Strategic Cost &amp; Performance Management with structured case scenarios, live simulators, and cloud progress sync.
+                  Read chapter notes, practise case scenarios and MCQs, and take timed mock tests with your progress saved across devices.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -5072,7 +5059,7 @@ export default function App() {
                     className="px-7 py-3.5 rounded-xl bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/25 flex items-center gap-2 cursor-pointer transition-all"
                   >
                     <LayoutDashboard size={16} />
-                    <span>Enter Study Dashboard</span>
+                    <span>Open Study Space</span>
                     <ArrowRight size={15} />
                   </button>
                 ) : (
@@ -5082,7 +5069,7 @@ export default function App() {
                       onClick={() => scrollToAuthPortal('signin')}
                       className="px-6 py-3.5 rounded-xl bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/25 flex items-center gap-2 cursor-pointer transition-all"
                     >
-                      <span>Sign In to Workspace</span>
+                      <span>Sign In to Study Space</span>
                       <ArrowRight size={15} />
                     </button>
                     <button
@@ -5090,7 +5077,7 @@ export default function App() {
                       onClick={() => scrollToAuthPortal('signup')}
                       className="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-sm font-bold cursor-pointer transition-colors"
                     >
-                      Create Free Student Account
+                      Create Free Account
                     </button>
                   </>
                 )}
@@ -5123,7 +5110,7 @@ export default function App() {
                   />
                 </button>
                 <p className="text-[11px] text-slate-400 leading-relaxed max-w-sm">
-                  Complete CA Final Self-Paced Online Module (SPOM) preparation workspace for <strong className="text-slate-200">Set A (Corporate &amp; Economic Laws)</strong> and <strong className="text-slate-200">Set B (Strategic Cost &amp; Performance Management)</strong>.
+                  CA Final Self-Paced Online Module (SPOM) study space for <strong className="text-slate-200">Set A (Corporate &amp; Economic Laws)</strong> and <strong className="text-slate-200">Set B (Strategic Cost &amp; Performance Management)</strong>.
                 </p>
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
                   <a
@@ -5169,10 +5156,10 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Column 2: Study & Revision Modules */}
+              {/* Column 2: Notes & Revision */}
               <div className="space-y-3 lg:justify-self-center">
                 <h4 className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C] pb-1 border-b border-slate-800/80">
-                  Study &amp; Revision Modules
+                  Notes &amp; Revision
                 </h4>
                 <ul className="space-y-2 text-[11px] font-semibold">
                   <li>
@@ -5182,7 +5169,7 @@ export default function App() {
                       className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                      <span>Portal Dashboard &amp; Analytics</span>
+                      <span>Progress Dashboard</span>
                     </button>
                   </li>
                   <li>
@@ -5192,7 +5179,7 @@ export default function App() {
                       className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                      <span>Revision Deck &amp; Crux Notes</span>
+                      <span>Chapter Summary Notes</span>
                     </button>
                   </li>
                   <li>
@@ -5202,7 +5189,7 @@ export default function App() {
                       className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                      <span>Statutory &amp; Concept Blueprints</span>
+                      <span>Section &amp; Formula Charts</span>
                     </button>
                   </li>
                   <li>
@@ -5212,7 +5199,7 @@ export default function App() {
                       className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                      <span>Active Recall Flashcards (220+)</span>
+                      <span>Revision Flashcards (220+)</span>
                     </button>
                   </li>
                   <li>
@@ -5222,16 +5209,16 @@ export default function App() {
                       className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                      <span>Statutory &amp; Decision Calculators</span>
+                      <span>Limit &amp; Formula Calculators</span>
                     </button>
                   </li>
                 </ul>
               </div>
 
-              {/* Column 3: Practice, Mocks & Tools */}
+              {/* Column 3: Practice & Mock Tests */}
               <div className="space-y-3 lg:justify-self-center">
                 <h4 className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C] pb-1 border-b border-slate-800/80">
-                  Practice &amp; Exam Engines
+                  Practice &amp; Mock Tests
                 </h4>
                 <ul className="space-y-2 text-[11px] font-semibold">
                   <li>
@@ -5241,7 +5228,7 @@ export default function App() {
                       className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                      <span>ICAI Case Scenarios Vault (80)</span>
+                      <span>Case Scenarios (80+)</span>
                     </button>
                   </li>
                   <li>
@@ -5251,7 +5238,7 @@ export default function App() {
                       className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                      <span>Standalone Chapter-Wise MCQs</span>
+                      <span>Chapter-Wise MCQs</span>
                     </button>
                   </li>
                   <li>
@@ -5261,7 +5248,7 @@ export default function App() {
                       className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                      <span>Saved Questions Revision Vault</span>
+                      <span>Bookmarked Questions</span>
                     </button>
                   </li>
                   <li>
@@ -5271,17 +5258,18 @@ export default function App() {
                       className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                      <span>Timed SPOM Mock Simulator</span>
+                      <span>25-Min Mock Test</span>
                     </button>
                   </li>
                   <li>
-                    <a
-                      href="#live-simulators"
+                    <button
+                      type="button"
+                      onClick={() => openAppWorkspaceFromLanding('sandbox')}
                       className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                      <span>Interactive Simulators Preview</span>
-                    </a>
+                      <span>Interactive Calculators</span>
+                    </button>
                   </li>
                 </ul>
               </div>
@@ -5289,7 +5277,7 @@ export default function App() {
               {/* Column 4: Subjects & Sitemap Directory */}
               <div className="space-y-3 lg:justify-self-end">
                 <h4 className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C] pb-1 border-b border-slate-800/80">
-                  SPOM Subjects &amp; Directory
+                  SPOM Subjects &amp; Links
                 </h4>
                 <ul className="space-y-2 text-[11px] font-semibold">
                   <li>
@@ -5319,7 +5307,7 @@ export default function App() {
                       className="text-[#C9A84C] hover:underline font-black transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]" />
-                      <span>Full Interactive Site Map →</span>
+                      <span>Full Site Map →</span>
                     </button>
                   </li>
                   <li>
@@ -5328,7 +5316,7 @@ export default function App() {
                       className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                      <span>Student FAQ &amp; Cloud Sync</span>
+                      <span>Common Questions (FAQ)</span>
                     </a>
                   </li>
                   <li>
@@ -5385,8 +5373,7 @@ export default function App() {
 
   return (
     <div
-      onContextMenu={(e) => e.preventDefault()}
-      className={`min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans select-none antialiased transition-all duration-200 ${theme === 'dark' ? 'dark bg-[#070b19] text-[#e2e8f0]' : ''}`}
+      className={`min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans select-text antialiased transition-all duration-200 ${theme === 'dark' ? 'dark bg-[#070b19] text-[#e2e8f0]' : ''}`}
     >
       {/* Premium Corporate Top Navbar - Official practACE Branding with Set A / Set B Switcher */}
       <header className="sticky top-0 bg-[#021027]/95 backdrop-blur-md border-b border-[#C9A84C]/35 text-white shadow-lg z-30 px-3 sm:px-5 xl:px-6 py-2.5 sm:py-3 transition-colors duration-200 dark:bg-[#021027]/95 dark:border-[#C9A84C]/35 relative">
@@ -5440,7 +5427,7 @@ export default function App() {
             {/* Zone 2 (Center): Desktop Study Navigation Capsule with Spring-Gliding Gold Pill (lg+) */}
             <div className="hidden lg:flex items-center justify-center flex-1 min-w-0 px-1">
               <nav
-                aria-label="Workspace Study Modules"
+                aria-label="Study Space Modules"
                 className="flex items-center gap-1 bg-slate-950/85 p-1 rounded-2xl border border-slate-800/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]"
               >
                 {[
@@ -5754,7 +5741,7 @@ export default function App() {
 
         {/* PERSISTENT GLOBAL SITEMAP & LIVE URL BREADCRUMB BAR (Visible Across All Internal Tabs) */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2.5 bg-white/90 dark:bg-[#0c1228]/95 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-slate-200/85 dark:border-[#1c243f] shadow-2xs">
-          <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 select-none tracking-wide min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-wide min-w-0">
             <button
               type="button"
               onClick={() => setActiveTab('dashboard')}
@@ -5866,7 +5853,7 @@ export default function App() {
                     </div>
                   </div>
                   {/* Dynamic motivational micro-text */}
-                  <span className={`text-[12px] font-bold text-center max-w-[170px] leading-tight select-none ${activeSubject === 'setA' ? 'text-blue-500' : 'text-[#C9A84C]'}`}>
+                  <span className={`text-[12px] font-bold text-center max-w-[170px] leading-tight ${activeSubject === 'setA' ? 'text-blue-500' : 'text-[#C9A84C]'}`}>
                     {practiceAccuracyPercentage <= 40 ? "Keep pushing! You're getting there 💪" :
                      practiceAccuracyPercentage <= 70 ? "Great momentum! Stay consistent 🔥" :
                      practiceAccuracyPercentage <= 90 ? "Almost there! Final stretch ⚡" :
@@ -6605,7 +6592,7 @@ export default function App() {
                   {practiceSubTab !== 'saved' && (
                     <div
                       role="group"
-                      aria-label="Workspace Split Ratio"
+                      aria-label="Study Space Split Ratio"
                       className="hidden lg:inline-flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800/95 text-[10px] font-extrabold gap-0.5"
                     >
                       {([
@@ -6622,7 +6609,7 @@ export default function App() {
                             className={`relative px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                               isSelected ? 'text-[#fcd34d] font-black' : 'text-slate-400 hover:text-white'
                             }`}
-                            title={`Workspace Split Ratio: ${mode.label}`}
+                            title={`Study Space Split Ratio: ${mode.label}`}
                           >
                             {isSelected && (
                               <motion.span
@@ -7727,7 +7714,7 @@ export default function App() {
                                   </button>
                                 ) : (
                                   <div className="w-full flex flex-col sm:flex-row items-center gap-2">
-                                    <div className="flex-1 w-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 text-center font-extrabold text-xs flex items-center justify-center gap-1.5 select-none">
+                                    <div className="flex-1 w-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 text-center font-extrabold text-xs flex items-center justify-center gap-1.5">
                                       <Trophy size={14} className="text-emerald-600" />
                                       <span>Case Scenario Completed! ({selectedCase.questions.filter(q => practiceProgress[`${selectedCase.id}-${q.id}`]?.correct).length}/{selectedCase.questions.length} Correct)</span>
                                     </div>
@@ -8164,7 +8151,7 @@ export default function App() {
                                     <ChevronRight size={14} />
                                   </button>
                                 ) : (
-                                  <div className="w-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 text-center font-extrabold text-xs flex items-center justify-center gap-1.5 select-none">
+                                  <div className="w-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 text-center font-extrabold text-xs flex items-center justify-center gap-1.5">
                                     <Trophy size={14} className="text-emerald-600" />
                                     <span>Filtered Chapter MCQ Set Completed!</span>
                                   </div>
@@ -8933,8 +8920,11 @@ export default function App() {
                           <div className="lg:col-span-7 xl:col-span-8 flex flex-col justify-between gap-4">
                             <div
                               id="interactive-flip-card"
-                              onClick={() => setIsCardFlipped(!isCardFlipped)}
-                              className={`flex-1 min-h-[340px] flex flex-col justify-between rounded-2xl border-2 p-6 sm:p-7 relative transition-all duration-300 select-none cursor-pointer ${
+                              onClick={() => {
+                                if (window.getSelection()?.toString().trim()) return;
+                                setIsCardFlipped(!isCardFlipped);
+                              }}
+                              className={`flex-1 min-h-[340px] flex flex-col justify-between rounded-2xl border-2 p-6 sm:p-7 relative transition-all duration-300 cursor-pointer ${
                                 isCardFlipped
                                   ? 'bg-slate-900 border-slate-800 text-slate-100 shadow-xl'
                                   : 'bg-slate-50/50 dark:bg-[#101833] border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-sm hover:shadow-md hover:border-indigo-400 dark:hover:border-[#C9A84C]/60'
@@ -9524,24 +9514,27 @@ export default function App() {
                         ? 'bg-slate-900 text-white border-indigo-500 shadow-indigo-150/20 shadow-sm' 
                         : 'bg-white dark:bg-[#0c1228] text-slate-900 dark:text-white border-slate-200 dark:border-[#1c243f] hover:border-slate-300'
                     }`}
-                    onClick={() => setIsFrameworkCardFlipped(!isFrameworkCardFlipped)}
+                    onClick={() => {
+                      if (window.getSelection()?.toString().trim()) return;
+                      setIsFrameworkCardFlipped(!isFrameworkCardFlipped);
+                    }}
                   >
                     {!isFrameworkCardFlipped ? (
                       /* FRONT SIDE */
-                      <div className="flex-1 flex flex-col justify-between space-y-6 pointer-events-none select-none">
+                      <div className="flex-1 flex flex-col justify-between space-y-6">
                         <div className="space-y-4">
                           <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase tracking-widest font-mono">
                             <span>CARD #{currentFrameworkCardIndex + 1}</span>
                             <span>•</span>
                             <span>{currentFlashcards[currentFrameworkCardIndex].subtopic}</span>
                           </div>
-                          <h4 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight tracking-tight font-sans">
+                          <h4 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-tight tracking-tight font-sans">
                             {currentFlashcards[currentFrameworkCardIndex].framework}
                           </h4>
                         </div>
 
                         <div className="text-center py-6">
-                          <p className="text-base sm:text-lg font-bold text-slate-700 italic leading-relaxed max-w-xl mx-auto font-sans">
+                          <p className="text-base sm:text-lg font-bold text-slate-700 dark:text-slate-200 italic leading-relaxed max-w-xl mx-auto font-sans">
                             "{currentFlashcards[currentFrameworkCardIndex].question}"
                           </p>
                         </div>
@@ -10480,7 +10473,7 @@ export default function App() {
                                 ? 'bg-[#C9A84C] text-slate-950 font-black'
                                 : 'text-slate-400 hover:text-white'
                             }`}
-                            title={`Workspace Split: ${mode.label}`}
+                            title={`Study Space Split: ${mode.label}`}
                           >
                             {mode.label}
                           </button>
@@ -11734,7 +11727,7 @@ export default function App() {
                 <button
                   onClick={() => setShowGlobalNotepad(false)}
                   className="p-1 hover:bg-slate-105 dark:hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-705 dark:hover:text-slate-200 transition-all cursor-pointer"
-                  title="Close Notepad Workspace"
+                  title="Close Study Notepad"
                 >
                   <X size={14} />
                 </button>
@@ -11878,7 +11871,7 @@ Your text persists continuously in your browser and stays accessible across all 
                 />
               </button>
               <p className="text-[11px] text-slate-400 leading-relaxed max-w-sm">
-                Complete CA Final Self-Paced Online Module (SPOM) preparation workspace for <strong className="text-slate-200">Set A (Corporate &amp; Economic Laws)</strong> and <strong className="text-slate-200">Set B (Strategic Cost &amp; Performance Management)</strong>.
+                CA Final Self-Paced Online Module (SPOM) study space for <strong className="text-slate-200">Set A (Corporate &amp; Economic Laws)</strong> and <strong className="text-slate-200">Set B (Strategic Cost &amp; Performance Management)</strong>.
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 <a
@@ -11927,7 +11920,7 @@ Your text persists continuously in your browser and stays accessible across all 
             {/* Column 2: Study & Revision Modules */}
             <div className="space-y-3 lg:justify-self-center">
               <h4 className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C] pb-1 border-b border-slate-800/80">
-                Study &amp; Revision Modules
+                Notes &amp; Revision
               </h4>
               <ul className="space-y-2 text-[11px] font-semibold">
                 <li>
@@ -11937,7 +11930,7 @@ Your text persists continuously in your browser and stays accessible across all 
                     className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                    <span>Portal Dashboard &amp; Analytics</span>
+                    <span>Progress Dashboard</span>
                   </button>
                 </li>
                 <li>
@@ -11947,7 +11940,7 @@ Your text persists continuously in your browser and stays accessible across all 
                     className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                    <span>Revision Deck &amp; Crux Notes</span>
+                    <span>Chapter Summary Notes</span>
                   </button>
                 </li>
                 <li>
@@ -11957,7 +11950,7 @@ Your text persists continuously in your browser and stays accessible across all 
                     className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                    <span>Statutory &amp; Concept Blueprints</span>
+                    <span>Section &amp; Formula Charts</span>
                   </button>
                 </li>
                 <li>
@@ -11967,7 +11960,7 @@ Your text persists continuously in your browser and stays accessible across all 
                     className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                    <span>Active Recall Flashcards (220+)</span>
+                    <span>Revision Flashcards (220+)</span>
                   </button>
                 </li>
                 <li>
@@ -11977,16 +11970,16 @@ Your text persists continuously in your browser and stays accessible across all 
                     className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                    <span>Statutory &amp; Decision Calculators</span>
+                    <span>Limit &amp; Formula Calculators</span>
                   </button>
                 </li>
               </ul>
             </div>
 
-            {/* Column 3: Practice, Mocks & Tools */}
+            {/* Column 3: Practice & Mock Tests */}
             <div className="space-y-3 lg:justify-self-center">
               <h4 className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C] pb-1 border-b border-slate-800/80">
-                Practice &amp; Exam Engines
+                Practice &amp; Mock Tests
               </h4>
               <ul className="space-y-2 text-[11px] font-semibold">
                 <li>
@@ -11996,7 +11989,7 @@ Your text persists continuously in your browser and stays accessible across all 
                     className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                    <span>ICAI Case Scenarios Vault (80)</span>
+                    <span>Case Scenarios (80+)</span>
                   </button>
                 </li>
                 <li>
@@ -12006,7 +11999,7 @@ Your text persists continuously in your browser and stays accessible across all 
                     className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                    <span>Standalone Chapter-Wise MCQs</span>
+                    <span>Chapter-Wise MCQs</span>
                   </button>
                 </li>
                 <li>
@@ -12016,7 +12009,7 @@ Your text persists continuously in your browser and stays accessible across all 
                     className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                    <span>Saved Questions Revision Vault</span>
+                    <span>Bookmarked Questions</span>
                   </button>
                 </li>
                 <li>
@@ -12026,7 +12019,7 @@ Your text persists continuously in your browser and stays accessible across all 
                     className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                    <span>Timed SPOM Mock Simulator</span>
+                    <span>25-Min Mock Test</span>
                   </button>
                 </li>
                 <li>
@@ -12036,7 +12029,7 @@ Your text persists continuously in your browser and stays accessible across all 
                     className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
-                    <span>Global Study Scratchpad &amp; PDF</span>
+                    <span>Study Notepad &amp; PDFs</span>
                   </button>
                 </li>
               </ul>
@@ -12178,7 +12171,7 @@ Your text persists continuously in your browser and stays accessible across all 
                     Welcome to <span className="text-white">pract</span><span className="text-[#C9A84C]">ACE</span> — Evolved from pract.CA &amp; Now With SPOM Set A
                   </h2>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    <strong className="text-slate-200">pract.CA</strong> is now <strong className="text-[#C9A84C]">practACE</strong> — your complete CA Final SPOM preparation workspace covering both <strong className="text-blue-400">Set A (Corporate &amp; Economic Laws)</strong> and <strong className="text-[#C9A84C]">Set B (SCMPE)</strong>.
+                    <strong className="text-slate-200">pract.CA</strong> is now <strong className="text-[#C9A84C]">practACE</strong> — your CA Final SPOM study space covering both <strong className="text-blue-400">Set A (Corporate &amp; Economic Laws)</strong> and <strong className="text-[#C9A84C]">Set B (SCMPE)</strong>.
                   </p>
                 </div>
               </div>
