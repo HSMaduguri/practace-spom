@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { Scale, CheckCircle2, AlertTriangle, AlertCircle, RefreshCw, Calculator, FileCheck } from 'lucide-react';
 
 export interface SetALegalCalculatorsProps {
@@ -210,26 +211,44 @@ export default function SetALegalCalculators({
 
   return (
     <div className="space-y-6">
-      {/* Selector Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+      {/* Selector Tabs — Full-Width 4-Column Segmented Grid */}
+      <div
+        role="tablist"
+        aria-label="Set A Statutory Calculators"
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-[#1c243f] shadow-2xs"
+      >
         {[
           { id: 'csr', label: '1. CSR Applicability & Spend (Sec 135)' },
           { id: 'board', label: '2. Board Composition & Quotas (Sec 149)' },
           { id: 'remuneration', label: '3. Managerial Remuneration (Sec 197)' },
           { id: 'cirp', label: '4. IBC CIRP Default & Timeline (Sec 4 & 12)' }
-        ].map(t => (
-          <button
-            key={t.id}
-            onClick={() => setActiveCalc(t.id as any)}
-            className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-              activeCalc === t.id
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+        ].map(t => {
+          const isSelected = activeCalc === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => setActiveCalc(t.id as any)}
+              className={`relative w-full px-3.5 py-2.5 text-xs font-extrabold rounded-xl transition-colors cursor-pointer text-center truncate ${
+                isSelected
+                  ? 'text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
+              }`}
+              title={t.label}
+            >
+              {isSelected && (
+                <motion.span
+                  layoutId="seta-calc-pill"
+                  transition={{ type: 'spring', stiffness: 450, damping: 31 }}
+                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#2563eb] shadow-[0_4px_14px_-2px_rgba(37,99,235,0.45)]"
+                />
+              )}
+              <span className="relative z-10">{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* CALCULATOR 1: CSR */}

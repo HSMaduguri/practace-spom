@@ -4339,13 +4339,13 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Module Cards Grid with Directional Slide Cascade */}
+              {/* Module Cards Grid with Directional Slide Cascade (9th card spans 2 cols on md so zero empty slot) */}
               <div key={landingCurriculumTab} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
                 {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod, idx) => (
                   <div
                     key={mod.code + mod.title}
                     style={{ '--stagger-idx': idx } as CSSProperties}
-                    className={`pa-surface ${landingCurriculumTab === 'setA' ? 'pa-subject-card-a' : 'pa-subject-card-b'} pa-card-lift border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 group`}
+                    className={`pa-surface ${landingCurriculumTab === 'setA' ? 'pa-subject-card-a' : 'pa-subject-card-b'} pa-card-lift border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 md:last:col-span-2 lg:last:col-span-1 group`}
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
@@ -4977,19 +4977,46 @@ export default function App() {
             </div>
           )}
 
-          {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) */}
-          <section id="landing-faq" className="py-14 sm:py-18 px-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800/80">
-            <div className="max-w-4xl mx-auto space-y-8">
-              <div className="text-center space-y-2">
+          {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) — Full-Width 12-Col Editorial Grid */}
+          <section id="landing-faq" className="py-12 sm:py-16 px-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800/80">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start text-left">
+              <div className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xs">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-[#C9A84C]/40 text-[11px] font-black uppercase tracking-widest text-[#9a7b24] dark:text-[#C9A84C]">
                   <span>Student FAQ</span>
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h2 className="text-2xl sm:text-[26px] font-black text-slate-900 dark:text-white tracking-tight leading-tight">
                   Frequently Asked Questions
                 </h2>
+                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Everything you need to know about the CA Final SPOM Set A &amp; Set B workspace, cloud progress backup, and offline A4 PDF exports.
+                </p>
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLandingCurriculumTab('setA');
+                      document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="px-3 py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-sky-700 dark:text-[#7bd0ff] text-xs font-bold flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <span>Set A Laws</span>
+                    <ArrowRight size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLandingCurriculumTab('setB');
+                      document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-800 dark:text-[#ffc174] text-xs font-bold flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <span>Set B SCMPE</span>
+                    <ArrowRight size={12} />
+                  </button>
+                </div>
               </div>
 
-              <div className="space-y-3 text-left">
+              <div className="lg:col-span-8 space-y-2.5 text-left">
                 {landingFaqs.map((faq, idx) => {
                   const isOpen = openFaqIdx === idx;
                   return (
@@ -5022,20 +5049,22 @@ export default function App() {
             </div>
           </section>
 
-          {/* SECTION 5: BOTTOM CTA BANNER */}
-          <section className="py-12 sm:py-16 px-4 sm:px-6 bg-[#021027] text-white border-b border-[#C9A84C]/30">
-            <div className="max-w-5xl mx-auto rounded-2xl bg-gradient-to-br from-[#07193a] via-[#021027] to-[#0c1738] border border-[#C9A84C]/40 p-6 sm:p-10 text-center space-y-5 shadow-2xl">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[10px] font-black uppercase tracking-widest text-[#C9A84C]">
-                <Sparkles size={12} />
-                <span>Plan &nbsp; Revise &nbsp; Analyse &nbsp; Correct &nbsp; Track</span>
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight max-w-2xl mx-auto">
-                Ready to Master CA Final SPOM Set A &amp; Set B?
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
-                Join CA Final students revising Corporate &amp; Economic Laws and Strategic Cost &amp; Performance Management with structured case scenarios, live simulators, and cloud progress sync.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          {/* SECTION 5: BOTTOM CTA BANNER — Flush Full-Width 2-Zone Split */}
+          <section className="py-10 sm:py-14 px-4 sm:px-6 bg-[#021027] text-white border-b border-[#C9A84C]/30">
+            <div className="max-w-7xl mx-auto rounded-2xl bg-gradient-to-br from-[#07193a] via-[#021027] to-[#0c1738] border border-[#C9A84C]/40 p-6 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-left shadow-2xl">
+              <div className="space-y-3 max-w-2xl">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[10px] font-black uppercase tracking-widest text-[#C9A84C]">
+                  <Sparkles size={12} />
+                  <span>Plan &nbsp; Revise &nbsp; Analyse &nbsp; Correct &nbsp; Track</span>
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                  Ready to Master CA Final SPOM Set A &amp; Set B?
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Join CA Final students revising Corporate &amp; Economic Laws and Strategic Cost &amp; Performance Management with structured case scenarios, live simulators, and cloud progress sync.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
                 {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
                   <button
                     type="button"
@@ -5050,18 +5079,18 @@ export default function App() {
                   <>
                     <button
                       type="button"
-                      onClick={() => scrollToAuthPortal('signup')}
-                      className="px-7 py-3.5 rounded-xl bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/25 flex items-center gap-2 cursor-pointer transition-all"
+                      onClick={() => scrollToAuthPortal('signin')}
+                      className="px-6 py-3.5 rounded-xl bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/25 flex items-center gap-2 cursor-pointer transition-all"
                     >
-                      <span>Create Free Student Account</span>
+                      <span>Sign In to Workspace</span>
                       <ArrowRight size={15} />
                     </button>
                     <button
                       type="button"
-                      onClick={() => scrollToAuthPortal('signin')}
+                      onClick={() => scrollToAuthPortal('signup')}
                       className="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-sm font-bold cursor-pointer transition-colors"
                     >
-                      Sign In to Existing Account
+                      Create Free Student Account
                     </button>
                   </>
                 )}
@@ -5418,7 +5447,8 @@ export default function App() {
                   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
                   { id: 'revision', label: 'Revision Deck', icon: BookOpen },
                   { id: 'practice', label: 'Practice Cases', icon: ClipboardList },
-                  { id: 'mock', label: 'SPOM Mock', icon: Timer }
+                  { id: 'mock', label: 'SPOM Mock', icon: Timer },
+                  { id: 'sandbox', label: 'Simulators', icon: Calculator }
                 ].map((navItem) => {
                   const isActive = activeTab === navItem.id;
                   const NavIcon = navItem.icon;
@@ -5646,7 +5676,8 @@ export default function App() {
               { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
               { id: 'revision', label: 'Revision Deck', icon: BookOpen },
               { id: 'practice', label: 'Practice Cases', icon: ClipboardList },
-              { id: 'mock', label: 'SPOM Mock', icon: Timer }
+              { id: 'mock', label: 'SPOM Mock', icon: Timer },
+              { id: 'sandbox', label: 'Simulators', icon: Calculator }
             ].map((navItem) => {
               const isActive = activeTab === navItem.id;
               const NavIcon = navItem.icon;
@@ -5858,8 +5889,8 @@ export default function App() {
                   </p>
                 </div>
 
-                {/* Right Side: Enhanced Overview Stats Boxes */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 items-center justify-center w-full lg:w-auto">
+                {/* Right Side: Enhanced Overview Stats Boxes (Zero orphan cells across 2-col, 3-col, and 5-col breakpoints) */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 items-stretch justify-center w-full lg:w-auto">
                   {/* Case Studies Card */}
                   <div className="flex flex-col justify-center items-center px-3.5 py-3 rounded-xl border border-slate-200/90 dark:border-[#1e293b] border-t-2 border-t-amber-500 bg-slate-50/70 dark:bg-[#111933] text-center shadow-xs">
                     <span className="text-[17px] sm:text-[19px] font-black font-mono text-slate-800 dark:text-white leading-none">
@@ -5898,7 +5929,7 @@ export default function App() {
                       setActiveTab('practice');
                       setPracticeSubTab('saved');
                     }}
-                    className="flex flex-col justify-center items-center px-3.5 py-3 rounded-xl border border-amber-200 dark:border-amber-900/50 border-t-2 border-t-[#C9A84C] bg-amber-50/60 dark:bg-amber-950/20 hover:bg-amber-100/70 dark:hover:bg-amber-950/40 text-center shadow-xs transition-all cursor-pointer group col-span-2 sm:col-span-1"
+                    className="flex flex-col justify-center items-center px-3.5 py-3 rounded-xl border border-amber-200 dark:border-amber-900/50 border-t-2 border-t-[#C9A84C] bg-amber-50/60 dark:bg-amber-950/20 hover:bg-amber-100/70 dark:hover:bg-amber-950/40 text-center shadow-xs transition-all cursor-pointer group col-span-2 sm:col-span-3 xl:col-span-1"
                     title="View Bookmarked / Flagged Questions Vault"
                   >
                     <span className="text-[17px] sm:text-[19px] font-black font-mono text-amber-600 dark:text-amber-400 leading-none flex items-center gap-1 group-hover:scale-105 transition-transform">
@@ -6611,11 +6642,11 @@ export default function App() {
             </div>
 
             <div className="flex-1 flex flex-col gap-4 min-h-0">
-            {/* COMPACT ARENA SELECTOR TOOLBAR — Baseline-Aligned Side-by-Side Dropdowns */}
+            {/* COMPACT ARENA SELECTOR TOOLBAR — Full 12-Col Grid with Zero Empty Slots */}
             <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-3.5 sm:p-4 shadow-sm">
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3.5 items-end">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
                 {practiceSubTab !== 'saved' && (
-                  <div className={`${practiceSubTab === 'cases' ? 'md:col-span-1 xl:col-span-6' : 'md:col-span-2 xl:col-span-4'} flex flex-col gap-1.5 min-w-0`}>
+                  <div className={`${practiceSubTab === 'cases' ? 'md:col-span-6 xl:col-span-6' : 'md:col-span-6 xl:col-span-4'} flex flex-col gap-1.5 min-w-0`}>
                     <div className="min-h-[20px] text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center justify-between gap-1">
                       <span className="flex items-center gap-1">
                         <ClipboardList size={11} className="text-[#C9A84C]" /> Chapter Syllabus Unit
@@ -6692,7 +6723,7 @@ export default function App() {
                 )}
 
                 {practiceSubTab === 'cases' && (
-                  <div className="md:col-span-1 xl:col-span-6 flex flex-col gap-1.5 min-w-0">
+                  <div className="md:col-span-6 xl:col-span-6 flex flex-col gap-1.5 min-w-0">
                     <div className="min-h-[20px] flex items-center justify-between gap-2">
                       <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1">
                         <FileText size={11} className="text-[#C9A84C]" /> Case Scenario ({activeCaseChapIdx >= 0 ? activeCaseChapIdx + 1 : 1} of {activeChapCases.length})
@@ -6755,7 +6786,7 @@ export default function App() {
 
                 {practiceSubTab === 'general' && (
                   <>
-                    <label className="xl:col-span-2 flex flex-col gap-1 min-w-0">
+                    <label className="md:col-span-6 xl:col-span-2 flex flex-col gap-1 min-w-0">
                       <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Topic ({chapterTopics.length})</span>
                       <select
                         value={effectiveGeneralTopic}
@@ -6775,7 +6806,7 @@ export default function App() {
                         ))}
                       </select>
                     </label>
-                    <label className="xl:col-span-2 flex flex-col gap-1 min-w-0">
+                    <label className="md:col-span-4 xl:col-span-2 flex flex-col gap-1 min-w-0">
                       <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Difficulty</span>
                       <select
                         value={arenaGeneralDifficulty}
@@ -6791,7 +6822,7 @@ export default function App() {
                         <option value="Tough">Tough</option>
                       </select>
                     </label>
-                    <label className="xl:col-span-2 flex flex-col gap-1 min-w-0">
+                    <label className="md:col-span-4 xl:col-span-2 flex flex-col gap-1 min-w-0">
                       <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Status</span>
                       <select
                         value={arenaStatusFilter}
@@ -6807,7 +6838,7 @@ export default function App() {
                         <option value="INCORRECT">Retry (wrong)</option>
                       </select>
                     </label>
-                    <label className="xl:col-span-2 flex flex-col gap-1 min-w-0">
+                    <label className="md:col-span-4 xl:col-span-2 flex flex-col gap-1 min-w-0">
                       <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Jump to MCQ ({chapterMCQs.length})</span>
                       <select
                         value={chapterMCQs.length > 0 ? safeGeneralIndex : ''}
@@ -6836,7 +6867,33 @@ export default function App() {
 
                 {practiceSubTab === 'saved' && (
                   <>
-                    <label className="xl:col-span-4 flex flex-col gap-1 min-w-0">
+                    <div className="md:col-span-12 xl:col-span-5 flex flex-col gap-1 min-w-0">
+                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1">
+                        <Search size={11} className="text-[#C9A84C]" /> Search Saved Vault
+                      </span>
+                      <div className="relative">
+                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                          <Search size={14} />
+                        </span>
+                        <input
+                          type="text"
+                          value={savedSearchQuery}
+                          onChange={(e) => setSavedSearchQuery(e.target.value)}
+                          placeholder="Search saved questions, sections, case names..."
+                          className="w-full pl-8 pr-12 py-2.5 text-xs font-semibold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                        />
+                        {savedSearchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setSavedSearchQuery('')}
+                            className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <label className="md:col-span-5 xl:col-span-3 flex flex-col gap-1 min-w-0">
                       <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1">
                         <Filter size={11} /> Source
                       </span>
@@ -6846,11 +6903,11 @@ export default function App() {
                         className="w-full text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500/60 cursor-pointer"
                       >
                         <option value="all">{`All saved MCQs (${activeSubjectBookmarks.length})`}</option>
-                        <option value="case">{`From case scenarios (${activeSubjectBookmarks.filter(b => b.type === 'case').length})`}</option>
-                        <option value="general">{`From standalone MCQs (${activeSubjectBookmarks.filter(b => b.type === 'general').length})`}</option>
+                        <option value="case">{`Case scenarios (${activeSubjectBookmarks.filter(b => b.type === 'case').length})`}</option>
+                        <option value="general">{`Standalone MCQs (${activeSubjectBookmarks.filter(b => b.type === 'general').length})`}</option>
                       </select>
                     </label>
-                    <label className="xl:col-span-4 flex flex-col gap-1 min-w-0">
+                    <label className="md:col-span-4 xl:col-span-2 flex flex-col gap-1 min-w-0">
                       <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1">
                         <Clock size={11} /> Status
                       </span>
@@ -6864,6 +6921,30 @@ export default function App() {
                         <option value="pending">Pending</option>
                       </select>
                     </label>
+                    <div className="md:col-span-3 xl:col-span-2 flex flex-col gap-1 min-w-0">
+                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                        Vault Match
+                      </span>
+                      <div className="w-full text-xs font-bold px-3 py-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-amber-800 dark:text-amber-300 font-mono text-center truncate">
+                        {
+                          activeSubjectBookmarks.filter(item => {
+                            if (savedFilterType !== 'all' && item.type !== savedFilterType) return false;
+                            const isAns = !!practiceProgress[item.id]?.answered;
+                            if (savedFilterStatus === 'solved' && !isAns) return false;
+                            if (savedFilterStatus === 'pending' && isAns) return false;
+                            if (savedSearchQuery.trim()) {
+                              const q = savedSearchQuery.toLowerCase();
+                              const matchText = (item.questionText || '').toLowerCase().includes(q);
+                              const matchExp = (item.explanation || '').toLowerCase().includes(q);
+                              const matchChap = (item.chapterName || '').toLowerCase().includes(q);
+                              const matchCase = (item.caseTitle || '').toLowerCase().includes(q);
+                              if (!matchText && !matchExp && !matchChap && !matchCase) return false;
+                            }
+                            return true;
+                          }).length
+                        } / {activeSubjectBookmarksCount} Saved
+                      </div>
+                    </div>
                   </>
                 )}
               </div>
@@ -6874,58 +6955,12 @@ export default function App() {
               key={`${activeSubject}-${practiceSubTab}`}
               className={`${
                 practiceSubTab === 'saved'
-                  ? 'w-full space-y-4 min-h-[500px]'
-                  : 'w-full grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[500px]'
+                  ? 'w-full space-y-4'
+                  : 'w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch'
               } ${practiceSubStageClass}`}
             >
               {practiceSubTab === 'saved' ? (
                 <div className="space-y-4">
-                  {/* Top Control Bar: Search and Quick Stats */}
-                  <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-                    <div className="relative flex-1">
-                      <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
-                        <Search size={15} />
-                      </span>
-                      <input
-                        type="text"
-                        value={savedSearchQuery}
-                        onChange={(e) => setSavedSearchQuery(e.target.value)}
-                        placeholder="Search saved questions, legal sections, terms, case names..."
-                        className="w-full pl-9 pr-12 py-2 text-xs sm:text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
-                      />
-                      {savedSearchQuery && (
-                        <button
-                          onClick={() => setSavedSearchQuery("")}
-                          className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 text-xs font-bold"
-                        >
-                          Clear
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <span className="text-xs font-bold px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-mono">
-                        {
-                          activeSubjectBookmarks.filter(item => {
-                            if (savedFilterType !== 'all' && item.type !== savedFilterType) return false;
-                            const isAns = !!practiceProgress[item.id]?.answered;
-                            if (savedFilterStatus === 'solved' && !isAns) return false;
-                            if (savedFilterStatus === 'pending' && isAns) return false;
-                            if (savedSearchQuery.trim()) {
-                              const q = savedSearchQuery.toLowerCase();
-                              const matchText = (item.questionText || "").toLowerCase().includes(q);
-                              const matchExp = (item.explanation || "").toLowerCase().includes(q);
-                              const matchChap = (item.chapterName || "").toLowerCase().includes(q);
-                              const matchCase = (item.caseTitle || "").toLowerCase().includes(q);
-                              if (!matchText && !matchExp && !matchChap && !matchCase) return false;
-                            }
-                            return true;
-                          }).length
-                        } of {activeSubjectBookmarksCount} Saved
-                      </span>
-                    </div>
-                  </div>
-
                   {/* List of Saved Questions */}
                   {(() => {
                     const filteredSaved = activeSubjectBookmarks.filter(item => {
@@ -7164,7 +7199,7 @@ export default function App() {
                 selectedCase ? (
                 <>
                   {/* Column 1: Case Scenario Narrative & Interactive Chapter Visual Blueprint */}
-                  <div className={`${arenaLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[380px] max-h-[580px] md:max-h-none md:h-[680px]`}>
+                  <div className={`${arenaLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col max-h-[560px] lg:min-h-[460px] lg:max-h-[720px]`}>
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-3.5 gap-2.5">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -7394,7 +7429,7 @@ export default function App() {
                   </div>
 
                   {/* Column 2: Pro MCQ Arena Question Console */}
-                  <div className={`${arenaRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[400px] md:h-[680px]`}>
+                  <div className={`${arenaRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col lg:min-h-[460px] lg:max-h-[720px]`}>
                     {/* Visual Segmented Question Progress Rail */}
                     <div className="flex items-center gap-1.5 mb-3">
                       {selectedCase.questions.map((qItem, idx) => {
@@ -7732,7 +7767,7 @@ export default function App() {
               )) : (
                 <>
                   {/* General MCQ Split: Concept & Visual Blueprint Reference on the Left, Pro MCQ Console on the Right */}
-                  <div className={`${arenaLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[380px] max-h-[580px] md:max-h-none md:h-[680px]`}>
+                  <div className={`${arenaLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col max-h-[560px] lg:min-h-[460px] lg:max-h-[720px]`}>
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 gap-2.5">
                       <div className="min-w-0">
                         <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
@@ -7831,7 +7866,7 @@ export default function App() {
                   </div>
 
                   {/* Right Column: Standalone General MCQ Pro Arena Console */}
-                  <div className={`${arenaRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[400px] md:h-[680px]`}>
+                  <div className={`${arenaRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col lg:min-h-[460px] lg:max-h-[720px]`}>
                     {/* Interactive Standalone MCQ Numbered Question Strip */}
                     {chapterMCQs.length > 0 && (
                       <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
@@ -8345,11 +8380,11 @@ export default function App() {
               </div>
             </div>
 
-            {/* Sub-view Navigation Bar — Unified Segmented Pill Bar with Spring-Gliding Indicator */}
+            {/* Sub-view Navigation Bar — Full-Width 3-Column Segmented Pill Bar with Spring-Gliding Indicator */}
             <div
               role="tablist"
               aria-label="Revision Deck Views"
-              className="bg-white dark:bg-[#0c1228] p-1.5 rounded-2xl border border-slate-200 dark:border-[#1c243f] shadow-2xs flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+              className="bg-white dark:bg-[#0c1228] p-1.5 rounded-2xl border border-slate-200 dark:border-[#1c243f] shadow-2xs grid grid-cols-1 md:grid-cols-3 gap-1.5"
             >
               {([
                 {
@@ -8401,7 +8436,7 @@ export default function App() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={rTab.onSelect}
-                    className={`relative px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center gap-2 font-sans whitespace-nowrap cursor-pointer ${
+                    className={`relative w-full justify-center px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center gap-2 font-sans whitespace-nowrap cursor-pointer ${
                       isSelected
                         ? 'text-white'
                         : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
@@ -8803,366 +8838,429 @@ export default function App() {
                 </div>
               </>
             ) : revisionSubView === 'flashcards' ? (
-              /* Formula Flashcards & Quizzes Sub-view Layout */
-              <div id="flashcards-layout-root" className="space-y-6 flex-1 flex flex-col animate-fadeIn">
-                
-                {/* Flashcard Practice Activity Switcher */}
-                <div className="flex bg-slate-100 p-1.5 rounded-2xl max-w-md w-full mx-auto shadow-inner border border-slate-250">
-                  <button
-                    id="btn-flashcard-mode-drill"
-                    onClick={() => setFlashcardMode('drill')}
-                    className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-black transition-all ${
-                      flashcardMode === 'drill'
-                        ? 'bg-slate-900 text-emerald-400 shadow-md'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-                    }`}
-                  >
-                    <BookOpen size={13} />
-                    🗂️ Flashcard Drill
-                  </button>
-                  <button
-                    id="btn-flashcard-mode-quiz"
-                    onClick={() => {
-                      setFlashcardMode('quiz');
-                      handleGenerateQuizQuestion();
-                    }}
-                    className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-black transition-all ${
-                      flashcardMode === 'quiz'
-                        ? 'bg-slate-900 text-emerald-400 shadow-md'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-                    }`}
-                  >
-                    <Trophy size={13} />
-                    📝 Derivation MCQ Quiz
-                  </button>
-                </div>
-
-                {/* Sub-view Content based on active flashcardMode */}
+              /* Formula Flashcards & Quizzes Sub-view Layout — Full-Width 12-Column Studio */
+              <div id="flashcards-layout-root" className="space-y-5 flex-1 flex flex-col animate-fadeIn">
                 {(() => {
                   const keys = Object.keys(currentFormulaDetails);
-                  const activeKey = currentFlashcardKey && currentFormulaDetails[currentFlashcardKey] ? currentFlashcardKey : (keys[0] || "");
+                  const activeKey = currentFlashcardKey && currentFormulaDetails[currentFlashcardKey] ? currentFlashcardKey : (keys[0] || '');
                   const totalFormulasCount = keys.length;
                   const knownFormulasCount = keys.filter(k => flashcardPerformance[k] === 'known').length;
+                  const learningFormulasCount = keys.filter(k => flashcardPerformance[k] === 'learning').length;
+                  const unreviewedFormulasCount = Math.max(0, totalFormulasCount - knownFormulasCount - learningFormulasCount);
                   const masteryPct = totalFormulasCount > 0 ? Math.round((knownFormulasCount / totalFormulasCount) * 100) : 0;
-                  const cardFormula = currentFormulaDetails[activeKey] || { context: "", derivation: "", trigger: "" };
+                  const cardFormula = currentFormulaDetails[activeKey] || { context: '', derivation: '', trigger: '' };
                   const matchingFormulaObj = currentChapters
                     .flatMap((c) => c.formulas || [])
                     .find((f) => f.name.toLowerCase() === activeKey.toLowerCase());
                   const currentIdx = Math.max(0, keys.indexOf(activeKey));
 
-                  if (flashcardMode === 'drill') {
-                    return (
-                      <div id="flashcard-drill-section" className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8 shadow-sm space-y-6">
-                        {/* Summary Block */}
-                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                          <div className="text-left">
-                            <h3 className="font-extrabold text-lg text-slate-900 flex items-center gap-2">
-                              <BookOpen className="text-indigo-600" size={18} />
-                              {activeSubject === 'setA'
-                                ? 'Set-A Statutory Thresholds, Time Limits & Formula Deck'
-                                : 'Set-B SCM-PE Formula Flashcard Study Deck'}
-                            </h3>
-                            <p className="text-xs text-slate-500 mt-1">
-                              {activeSubject === 'setA'
-                                ? 'Active recall deck covering all 38 statutory thresholds, quorum/rotational formulas, and appeal timelines across all 14 Set-A chapters.'
-                                : 'Active recall tool to master derivation context, mathematical formulas, and operational decision rules from the SCM-PE curriculum.'}
-                            </p>
-                          </div>
-                          {/* Progress box */}
-                          <div className="bg-slate-50 flex items-center gap-3.5 p-3 rounded-2xl border border-slate-200/50">
-                            <div className="text-right">
-                              <span className="text-xs font-bold text-slate-800 block">Deck Mastery</span>
-                              <span className="text-[10px] text-slate-500 font-mono font-medium block">
-                                {knownFormulasCount} of {totalFormulasCount} Mastered ({masteryPct}%)
-                              </span>
-                            </div>
-                            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 font-black text-xs flex items-center justify-center border border-emerald-100">
-                              {masteryPct}%
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Mastery Bar */}
-                        <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                          <div 
-                            className="bg-emerald-500 h-1.5 transition-all duration-500" 
-                            style={{ width: `${masteryPct}%` }}
-                          />
-                        </div>
-
-                        {/* Card Selector Pills / Index Indicator */}
-                        <div className="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
-                          <span className="text-xs font-black uppercase tracking-wider font-mono text-slate-500">
-                            Card {currentIdx + 1} of {totalFormulasCount}
-                          </span>
-                          <select
-                            aria-label="Select Flashcard Topic"
-                            value={activeKey}
-                            onChange={(e) => {
-                              setCurrentFlashcardKey(e.target.value);
-                              setIsCardFlipped(false);
+                  const activityModeBar = (
+                    <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 w-full sm:w-auto">
+                      {([
+                        { id: 'drill' as const, domId: 'btn-flashcard-mode-drill', label: 'Flashcard Drill', icon: BookOpen },
+                        { id: 'quiz' as const, domId: 'btn-flashcard-mode-quiz', label: 'Derivation MCQ Quiz', icon: Trophy }
+                      ]).map((m) => {
+                        const isSelected = flashcardMode === m.id;
+                        const MIcon = m.icon;
+                        return (
+                          <button
+                            key={m.id}
+                            id={m.domId}
+                            type="button"
+                            onClick={() => {
+                              setFlashcardMode(m.id);
+                              if (m.id === 'quiz') handleGenerateQuizQuestion();
                             }}
-                            className="w-full sm:w-80 text-xs font-bold border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                          >
-                            {keys.map((k, idx) => (
-                              <option key={k} value={k}>
-                                #{idx + 1} — {k}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        {/* Interactive Card Canvas */}
-                        <div className="max-w-2xl mx-auto py-2">
-                          <div 
-                            id="interactive-flip-card"
-                            onClick={() => setIsCardFlipped(!isCardFlipped)}
-                            className={`min-h-[360px] flex flex-col justify-between rounded-3xl border-2 p-6 md:p-8 relative transition-all duration-300 select-none cursor-pointer ${
-                              isCardFlipped 
-                                ? 'bg-slate-900 border-slate-800 text-slate-100 shadow-2xl' 
-                                : 'bg-white border-slate-200 text-slate-900 shadow-lg hover:shadow-xl hover:border-indigo-400'
+                            className={`relative px-3.5 py-2 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                              isSelected ? 'text-emerald-300' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
-                            {/* Card Top */}
-                            <div className="flex items-center justify-between w-full pb-3 border-b border-slate-200/30">
-                              <span className="text-[10px] font-black uppercase tracking-wider font-mono text-indigo-500">
-                                {isCardFlipped
-                                  ? (activeSubject === 'setA' ? "🔑 BACK: STATUTORY THRESHOLD, RULE & EXCEPTION" : "🔑 BACK: DEFINITION & EXAM TRUTH")
-                                  : (activeSubject === 'setA' ? "💡 FRONT: STATUTORY PROVISION / FORMULA" : "💡 FRONT: THE CONCEPT")}
+                            {isSelected && (
+                              <motion.span
+                                layoutId="flashcard-activity-pill"
+                                transition={{ type: 'spring', stiffness: 450, damping: 31 }}
+                                className="absolute inset-0 rounded-lg bg-slate-900 dark:bg-[#172342] border border-slate-800 dark:border-[#C9A84C]/35 shadow-sm"
+                              />
+                            )}
+                            <MIcon size={13} className="relative z-10 shrink-0" />
+                            <span className="relative z-10">{m.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+
+                  if (flashcardMode === 'drill') {
+                    return (
+                      <div id="flashcard-drill-section" className="bg-white dark:bg-[#0c1228] rounded-3xl border border-slate-200 dark:border-[#1c243f] p-5 sm:p-6 shadow-sm space-y-5">
+                        {/* Unified Header: Title + Inline Activity Mode Switcher + Mastery Pod */}
+                        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+                          <div className="text-left min-w-0">
+                            <h3 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                              <BookOpen className="text-indigo-600 dark:text-[#C9A84C] shrink-0" size={18} />
+                              <span>
+                                {activeSubject === 'setA'
+                                  ? 'Set-A Statutory Thresholds, Time Limits & Formula Deck'
+                                  : 'Set-B SCM-PE Formula Flashcard Study Deck'}
                               </span>
-                              <div>
-                                {flashcardPerformance[activeKey] === 'known' ? (
-                                  <span className="bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
-                                    ✓ Mastered
+                            </h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                              {activeSubject === 'setA'
+                                ? `Active recall across all ${totalFormulasCount} statutory thresholds, quorum/rotational formulas & appeal timelines.`
+                                : `Active recall across all ${totalFormulasCount} mathematical derivations, costing formulas & decision rules.`}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between xl:justify-end gap-3 shrink-0">
+                            {activityModeBar}
+                            <div className="bg-slate-50 dark:bg-slate-900/80 flex items-center gap-3 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                              <div className="text-right">
+                                <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 block">Deck Mastery</span>
+                                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono font-medium block">
+                                  {knownFormulasCount}/{totalFormulasCount} Mastered
+                                </span>
+                              </div>
+                              <div className="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 font-black text-xs flex items-center justify-center border border-emerald-200/70 dark:border-emerald-800/60">
+                                {masteryPct}%
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Full-Width 12-Column Split: Active Flip Card Stage (8 cols) + Topic Index Navigator (4 cols) */}
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                          {/* Left 8 Columns: Interactive Flip Card + Controls */}
+                          <div className="lg:col-span-7 xl:col-span-8 flex flex-col justify-between gap-4">
+                            <div
+                              id="interactive-flip-card"
+                              onClick={() => setIsCardFlipped(!isCardFlipped)}
+                              className={`flex-1 min-h-[340px] flex flex-col justify-between rounded-2xl border-2 p-6 sm:p-7 relative transition-all duration-300 select-none cursor-pointer ${
+                                isCardFlipped
+                                  ? 'bg-slate-900 border-slate-800 text-slate-100 shadow-xl'
+                                  : 'bg-slate-50/50 dark:bg-[#101833] border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-sm hover:shadow-md hover:border-indigo-400 dark:hover:border-[#C9A84C]/60'
+                              }`}
+                            >
+                              {/* Card Top */}
+                              <div className="flex flex-wrap items-center justify-between gap-2 w-full pb-3 border-b border-slate-200/60 dark:border-slate-800">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[10px] font-black uppercase tracking-wider font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+                                    Card {currentIdx + 1} / {totalFormulasCount}
                                   </span>
-                                ) : flashcardPerformance[activeKey] === 'learning' ? (
-                                  <span className="bg-amber-500/20 text-amber-500 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
-                                    ✗ In Practice
+                                  <span className="text-[10px] font-black uppercase tracking-wider font-mono text-slate-500 dark:text-slate-400">
+                                    {isCardFlipped
+                                      ? (activeSubject === 'setA' ? 'Back · Threshold, Rule & Exception' : 'Back · Definition & Exam Rule')
+                                      : (activeSubject === 'setA' ? 'Front · Statutory Provision' : 'Front · Core Concept')}
                                   </span>
+                                </div>
+                                <div>
+                                  {flashcardPerformance[activeKey] === 'known' ? (
+                                    <span className="bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                      ✓ Mastered
+                                    </span>
+                                  ) : flashcardPerformance[activeKey] === 'learning' ? (
+                                    <span className="bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                      • In Practice
+                                    </span>
+                                  ) : (
+                                    <span className="bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                      ○ Unreviewed
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Card Body */}
+                              <div className="flex-1 flex flex-col justify-center items-center py-6 text-center">
+                                {!isCardFlipped ? (
+                                  <div className="space-y-4">
+                                    <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-[#C9A84C] flex items-center justify-center shadow-inner mx-auto border border-indigo-100 dark:border-indigo-800/60">
+                                      <Calculator size={26} />
+                                    </div>
+                                    <h4 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-snug tracking-tight max-w-xl mx-auto">
+                                      {activeKey}
+                                    </h4>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                                      {activeSubject === 'setA'
+                                        ? 'Click anywhere on the card to reveal the statutory section, threshold, and proviso exceptions.'
+                                        : 'Click anywhere on the card to flip and inspect the mathematical derivation and decision rules.'}
+                                    </p>
+                                  </div>
                                 ) : (
-                                  <span className="bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
-                                    • Unreviewed
-                                  </span>
+                                  <div className="w-full text-left space-y-3.5 animate-fadeIn">
+                                    <h4 className="text-base sm:text-lg font-black text-emerald-400 border-b border-slate-800 pb-2.5 flex items-center justify-between gap-2">
+                                      <span className="break-words">{activeKey}</span>
+                                      <span className="text-[10px] bg-slate-800 px-2.5 py-0.5 rounded border border-slate-700 text-slate-300 font-mono shrink-0">
+                                        {activeSubject === 'setA' ? 'SET-A LAW' : 'SCM-PE'}
+                                      </span>
+                                    </h4>
+
+                                    {cardFormula.context && (
+                                      <div className="space-y-1">
+                                        <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block font-mono">
+                                          {activeSubject === 'setA' ? 'Statutory Section & Scope:' : 'Decision Context & Purpose:'}
+                                        </span>
+                                        <p className="text-xs leading-relaxed text-slate-100">
+                                          <HighlightedText text={cardFormula.context} boldPrefix={false} onDark />
+                                        </p>
+                                      </div>
+                                    )}
+
+                                    {matchingFormulaObj?.formula && (
+                                      <div className="space-y-1">
+                                        <span className="text-[10px] uppercase tracking-wider text-emerald-400 font-bold block font-mono">
+                                          {activeSubject === 'setA' ? 'Quick Statutory Equation / Threshold:' : 'Mathematical Formula Statement:'}
+                                        </span>
+                                        <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 shadow-inner">
+                                          <code className="text-xs text-emerald-300 font-mono block whitespace-pre-wrap leading-relaxed select-all">
+                                            {matchingFormulaObj.formula}
+                                          </code>
+                                        </div>
+                                      </div>
+                                    )}
+
+                                    {cardFormula.derivation && (
+                                      <div className="space-y-1">
+                                        <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block font-mono">
+                                          {activeSubject === 'setA' ? 'Detailed Statutory Rule & Threshold Breakdown:' : 'Strategic Model Derivation:'}
+                                        </span>
+                                        <p className="text-xs leading-relaxed text-slate-200">
+                                          {cardFormula.derivation}
+                                        </p>
+                                      </div>
+                                    )}
+
+                                    {cardFormula.trigger && (
+                                      <div className="p-3 bg-indigo-950/60 border border-indigo-800/80 rounded-xl text-indigo-200 text-xs leading-relaxed shadow-sm">
+                                        <span className="font-extrabold text-indigo-400">
+                                          {activeSubject === 'setA' ? '💡 Proviso / Exemption / Examiner Trap:' : '💡 Performance Rule / Hurdle Limit:'}
+                                        </span>{' '}
+                                        {cardFormula.trigger}
+                                      </div>
+                                    )}
+                                  </div>
                                 )}
+                              </div>
+
+                              {/* Card Footer prompt */}
+                              <div className="w-full pt-3 border-t border-slate-200/40 dark:border-slate-800 text-center flex justify-center items-center gap-1.5 text-xs font-bold text-slate-400">
+                                <RefreshCw size={12} className={isCardFlipped ? 'text-emerald-400' : 'text-indigo-500'} />
+                                <span>{isCardFlipped ? 'Click to Flip Back' : 'Click to Reveal Details'}</span>
                               </div>
                             </div>
 
-                            {/* Card Body */}
-                            <div className="flex-1 flex flex-col justify-center items-center py-6 text-center">
-                              {!isCardFlipped ? (
-                                <div className="space-y-4">
-                                  <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-inner mx-auto border border-indigo-100">
-                                    <Calculator size={28} />
-                                  </div>
-                                  <h4 className="text-xl md:text-2xl font-black text-slate-900 leading-snug tracking-tight max-w-lg mx-auto">
-                                    {activeKey}
-                                  </h4>
-                                  <p className="text-xs text-slate-500 max-w-md mx-auto">
-                                    {activeSubject === 'setA'
-                                      ? 'Click card to reveal the exact statutory section, numerical/monetary threshold, and proviso exceptions.'
-                                      : 'Click card to flip and inspect the high-yield mathematical derivation and decision rules.'}
-                                  </p>
-                                </div>
-                              ) : (
-                                <div className="w-full text-left space-y-4 animate-fadeIn">
-                                  <h4 className="text-base sm:text-lg font-black text-emerald-400 border-b border-slate-800 pb-2.5 flex items-center justify-between gap-2">
-                                    <span className="break-words">{activeKey}</span>
-                                    <span className="text-[10px] bg-slate-800 px-2.5 py-0.5 rounded border border-slate-700 text-slate-300 font-mono shrink-0">
-                                      {activeSubject === 'setA' ? 'SET-A LAW' : 'SCM-PE'}
-                                    </span>
-                                  </h4>
-
-                                  {cardFormula.context && (
-                                    <div className="space-y-1">
-                                      <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block font-mono">
-                                        {activeSubject === 'setA' ? 'Statutory Section & Scope:' : 'Decision Context & Purpose:'}
-                                      </span>
-                                      <p className="text-xs leading-relaxed text-slate-100">
-                                        <HighlightedText text={cardFormula.context} boldPrefix={false} onDark />
-                                      </p>
-                                    </div>
-                                  )}
-
-                                  {matchingFormulaObj?.formula && (
-                                    <div className="space-y-1">
-                                      <span className="text-[10px] uppercase tracking-wider text-emerald-400 font-bold block font-mono">
-                                        {activeSubject === 'setA' ? 'Quick Statutory Equation / Threshold:' : 'Mathematical Formula Statement:'}
-                                      </span>
-                                      <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 shadow-inner">
-                                        <code className="text-xs text-emerald-300 font-mono block whitespace-pre-wrap leading-relaxed select-all">
-                                          {matchingFormulaObj.formula}
-                                        </code>
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {cardFormula.derivation && (
-                                    <div className="space-y-1">
-                                      <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block font-mono">
-                                        {activeSubject === 'setA' ? 'Detailed Statutory Rule & Threshold Breakdown:' : 'Strategic Model Derivation:'}
-                                      </span>
-                                      <p className="text-xs leading-relaxed text-slate-200">
-                                        {cardFormula.derivation}
-                                      </p>
-                                    </div>
-                                  )}
-
-                                  {cardFormula.trigger && (
-                                    <div className="p-3 bg-indigo-950/60 border border-indigo-800/80 rounded-xl text-indigo-200 text-xs leading-relaxed shadow-sm">
-                                      <span className="font-extrabold text-indigo-400">
-                                        {activeSubject === 'setA' ? '💡 Proviso / Exemption / Examiner Trap:' : '💡 Performance Rule / Hurdle Limit:'}
-                                      </span>{' '}
-                                      {cardFormula.trigger}
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Card Footer prompt */}
-                            <div className="w-full pt-3 border-t border-slate-200/30 text-center flex justify-center items-center gap-1.5 text-xs font-bold text-slate-400">
-                              <RefreshCw size={12} className={isCardFlipped ? "text-emerald-400" : "text-indigo-500"} />
-                              <span>{isCardFlipped ? "Click to Flip Back" : "Click to Reveal Details"}</span>
-                            </div>
-                          </div>
-
-                          {/* Quick Controls below card */}
-                          <div className="flex flex-wrap gap-3 mt-6 justify-center items-center">
-                            <button
-                              onClick={() => {
-                                const prevIdx = (currentIdx - 1 + keys.length) % keys.length;
-                                setCurrentFlashcardKey(keys[prevIdx]);
-                                setIsCardFlipped(false);
-                              }}
-                              className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-colors cursor-pointer"
-                            >
-                              &larr; Previous
-                            </button>
-
-                            <button
-                              id="btn-flip-card"
-                              onClick={() => setIsCardFlipped(!isCardFlipped)}
-                              className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs rounded-xl flex items-center justify-center gap-2 border border-slate-200 transition-colors cursor-pointer"
-                            >
-                              <RefreshCw size={13} />
-                              Flip Card
-                            </button>
-
-                            {isCardFlipped ? (
-                              <>
-                                <button
-                                  id="btn-mark-learning"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setFlashcardPerformance({
-                                      ...flashcardPerformance,
-                                      [activeKey]: 'learning'
-                                    });
-                                    setIsCardFlipped(false);
-                                    const nextIdx = (currentIdx + 1) % keys.length;
-                                    setCurrentFlashcardKey(keys[nextIdx]);
-                                  }}
-                                  className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs rounded-xl flex items-center justify-center gap-1 transition-colors cursor-pointer"
-                                >
-                                  Still Learning ✗
-                                </button>
-                                <button
-                                  id="btn-mark-mastered"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setFlashcardPerformance({
-                                      ...flashcardPerformance,
-                                      [activeKey]: 'known'
-                                    });
-                                    setIsCardFlipped(false);
-                                    const nextIdx = (currentIdx + 1) % keys.length;
-                                    setCurrentFlashcardKey(keys[nextIdx]);
-                                  }}
-                                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 border border-emerald-600 text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-1 shadow transition-colors cursor-pointer"
-                                >
-                                  I Know This! ✓
-                                </button>
-                              </>
-                            ) : (
+                            {/* Full-Width Evenly Distributed Action Bar */}
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                               <button
-                                id="btn-draw-random"
+                                type="button"
                                 onClick={() => {
-                                  const nextIdx = (currentIdx + 1) % keys.length;
-                                  setCurrentFlashcardKey(keys[nextIdx]);
+                                  const prevIdx = (currentIdx - 1 + keys.length) % keys.length;
+                                  setCurrentFlashcardKey(keys[prevIdx]);
                                   setIsCardFlipped(false);
                                 }}
-                                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow transition-colors cursor-pointer"
+                                className="py-2.5 px-3 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer text-center"
                               >
-                                Next Card &rarr;
+                                &larr; Previous
                               </button>
-                            )}
+
+                              <button
+                                id="btn-flip-card"
+                                type="button"
+                                onClick={() => setIsCardFlipped(!isCardFlipped)}
+                                className="py-2.5 px-3 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-800 dark:text-white font-black text-xs rounded-xl flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer"
+                              >
+                                <RefreshCw size={13} />
+                                <span>Flip Card</span>
+                              </button>
+
+                              {isCardFlipped ? (
+                                <>
+                                  <button
+                                    id="btn-mark-learning"
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setFlashcardPerformance({
+                                        ...flashcardPerformance,
+                                        [activeKey]: 'learning'
+                                      });
+                                      setIsCardFlipped(false);
+                                      const nextIdx = (currentIdx + 1) % keys.length;
+                                      setCurrentFlashcardKey(keys[nextIdx]);
+                                    }}
+                                    className="py-2.5 px-3 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-extrabold text-xs rounded-xl flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                                  >
+                                    Still Learning ✗
+                                  </button>
+                                  <button
+                                    id="btn-mark-mastered"
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setFlashcardPerformance({
+                                        ...flashcardPerformance,
+                                        [activeKey]: 'known'
+                                      });
+                                      setIsCardFlipped(false);
+                                      const nextIdx = (currentIdx + 1) % keys.length;
+                                      setCurrentFlashcardKey(keys[nextIdx]);
+                                    }}
+                                    className="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 border border-emerald-600 text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-1 shadow transition-colors cursor-pointer"
+                                  >
+                                    I Know This! ✓
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  id="btn-draw-random"
+                                  type="button"
+                                  onClick={() => {
+                                    const nextIdx = (currentIdx + 1) % keys.length;
+                                    setCurrentFlashcardKey(keys[nextIdx]);
+                                    setIsCardFlipped(false);
+                                  }}
+                                  className="col-span-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow transition-colors cursor-pointer"
+                                >
+                                  <span>Next Card ({((currentIdx + 1) % keys.length) + 1} of {totalFormulasCount})</span>
+                                  <span>&rarr;</span>
+                                </button>
+                              )}
+                            </div>
                           </div>
 
-                          {/* Reset progress */}
-                          <div className="text-center mt-6">
-                            <button
-                              id="btn-reset-flashcard-stats"
-                              onClick={() => {
-                                setFlashcardPerformance({});
-                              }}
-                              className="text-[10px] text-slate-400 hover:text-rose-500 font-extrabold uppercase tracking-wide underline cursor-pointer"
-                            >
-                              Reset Mastery Progress
-                            </button>
+                          {/* Right 4 Columns: Interactive Deck Index & Mastery Directory */}
+                          <div className="lg:col-span-5 xl:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-4 flex flex-col justify-between gap-3.5 lg:max-h-[440px]">
+                            <div className="space-y-3">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                                  Deck Topic Navigator
+                                </span>
+                                <button
+                                  id="btn-reset-flashcard-stats"
+                                  type="button"
+                                  onClick={() => setFlashcardPerformance({})}
+                                  className="text-[10px] text-slate-400 hover:text-rose-500 font-extrabold uppercase tracking-wide hover:underline cursor-pointer"
+                                >
+                                  Reset Stats
+                                </button>
+                              </div>
+
+                              <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                                <div
+                                  className="bg-emerald-500 h-1.5 transition-all duration-500"
+                                  style={{ width: `${masteryPct}%` }}
+                                />
+                              </div>
+
+                              <div className="grid grid-cols-3 gap-2 text-center">
+                                <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                                  <span className="text-xs font-black font-mono text-emerald-600 dark:text-emerald-400 block">{knownFormulasCount}</span>
+                                  <span className="text-[9px] font-bold uppercase text-slate-400">Mastered</span>
+                                </div>
+                                <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                                  <span className="text-xs font-black font-mono text-amber-600 dark:text-amber-400 block">{learningFormulasCount}</span>
+                                  <span className="text-[9px] font-bold uppercase text-slate-400">Practice</span>
+                                </div>
+                                <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                                  <span className="text-xs font-black font-mono text-slate-600 dark:text-slate-300 block">{unreviewedFormulasCount}</span>
+                                  <span className="text-[9px] font-bold uppercase text-slate-400">Pending</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex-1 overflow-y-auto pr-1 space-y-1.5 max-h-[260px] lg:max-h-none scrollbar-thin text-left">
+                              {keys.map((k, idx) => {
+                                const perf = flashcardPerformance[k];
+                                const isCurrentCard = k === activeKey;
+                                return (
+                                  <button
+                                    key={k}
+                                    type="button"
+                                    onClick={() => {
+                                      setCurrentFlashcardKey(k);
+                                      setIsCardFlipped(false);
+                                    }}
+                                    className={`w-full text-left px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                                      isCurrentCard
+                                        ? 'bg-[#021027] dark:bg-[#C9A84C]/20 text-white border-[#021027] dark:border-[#C9A84C]'
+                                        : 'bg-white dark:bg-slate-900/90 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200/70 dark:border-slate-800'
+                                    }`}
+                                  >
+                                    <span className="truncate font-semibold">
+                                      <strong className="font-mono text-[10px] opacity-70 mr-1.5">#{idx + 1}</strong>
+                                      {k}
+                                    </span>
+                                    <span
+                                      className={`w-2 h-2 rounded-full shrink-0 ${
+                                        perf === 'known'
+                                          ? 'bg-emerald-500'
+                                          : perf === 'learning'
+                                            ? 'bg-amber-500'
+                                            : 'bg-slate-300 dark:bg-slate-700'
+                                      }`}
+                                    />
+                                  </button>
+                                );
+                              })}
+                            </div>
                           </div>
                         </div>
                       </div>
                     );
                   } else {
-                    /* Derivation MCQ Quiz Content Layout */
-                    const validQuizTargetKey = quizTargetKey && currentFormulaDetails[quizTargetKey] ? quizTargetKey : (keys[0] || "");
-                    const targetDetails = currentFormulaDetails[validQuizTargetKey] || { context: "", derivation: "", trigger: "" };
+                    /* Derivation MCQ Quiz Content Layout — Full-Width 2x2 Matrix */
+                    const validQuizTargetKey = quizTargetKey && currentFormulaDetails[quizTargetKey] ? quizTargetKey : (keys[0] || '');
+                    const targetDetails = currentFormulaDetails[validQuizTargetKey] || { context: '', derivation: '', trigger: '' };
                     return (
-                      <div id="flashcard-quiz-section" className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8 shadow-sm space-y-6">
-                        {/* Summary Header */}
-                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                      <div id="flashcard-quiz-section" className="bg-white dark:bg-[#0c1228] rounded-3xl border border-slate-200 dark:border-[#1c243f] p-5 sm:p-6 shadow-sm space-y-5">
+                        {/* Unified Summary Header + Activity Switcher + Score Pod */}
+                        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                           <div className="text-left">
-                            <h3 className="font-extrabold text-lg text-slate-900 flex items-center gap-2">
-                              <Trophy className="text-indigo-600" size={18} />
-                              {activeSubject === 'setA'
-                                ? 'Set-A Statutory Threshold & Provision Quiz'
-                                : 'Formula Definition & Derivation Quiz'}
+                            <h3 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                              <Trophy className="text-indigo-600 dark:text-[#C9A84C]" size={18} />
+                              <span>
+                                {activeSubject === 'setA'
+                                  ? 'Set-A Statutory Threshold & Provision Quiz'
+                                  : 'Formula Definition & Derivation Quiz'}
+                              </span>
                             </h3>
-                            <p className="text-xs text-slate-500 mt-1">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                               {activeSubject === 'setA'
                                 ? 'Tests active recognition of statutory sections, numerical thresholds, and legal exceptions across Set-A.'
                                 : 'Pulls formula properties randomly to test active recognition and formulation retrieval.'}
                             </p>
                           </div>
 
-                          {/* Score metrics */}
-                          <div className="flex items-center gap-3">
-                            <div className="bg-slate-50 flex items-center gap-3.5 p-3 rounded-2xl border border-slate-200/50 min-w-[140px]">
-                              <div className="text-left w-full">
-                                <div className="text-xs font-extrabold text-slate-800 flex justify-between">
-                                  <span>Score:</span>
-                                  <span className="font-mono text-indigo-600">{quizScore.correct}/{quizScore.total}</span>
-                                </div>
-                                <div className="text-[10px] text-slate-500 font-medium font-mono mt-0.5">
-                                  Accuracy: {quizScore.total > 0 ? Math.round((quizScore.correct / quizScore.total) * 100) : 0}%
+                          <div className="flex flex-wrap items-center justify-between xl:justify-end gap-3 shrink-0">
+                            {activityModeBar}
+                            <div className="flex items-center gap-2">
+                              <div className="bg-slate-50 dark:bg-slate-900/80 flex items-center gap-3 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 min-w-[136px]">
+                                <div className="text-left w-full">
+                                  <div className="text-xs font-extrabold text-slate-800 dark:text-slate-200 flex justify-between gap-2">
+                                    <span>Score:</span>
+                                    <span className="font-mono text-indigo-600 dark:text-[#C9A84C]">{quizScore.correct}/{quizScore.total}</span>
+                                  </div>
+                                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-medium font-mono mt-0.5">
+                                    Accuracy: {quizScore.total > 0 ? Math.round((quizScore.correct / quizScore.total) * 100) : 0}%
+                                  </div>
                                 </div>
                               </div>
+
+                              {quizScore.total > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setQuizScore({ correct: 0, total: 0 })}
+                                  className="p-2.5 text-slate-400 hover:text-rose-500 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl transition-all cursor-pointer"
+                                  title="Reset Quiz Statistics"
+                                >
+                                  <RefreshCw size={13} />
+                                </button>
+                              )}
                             </div>
-                            
-                            {quizScore.total > 0 && (
-                              <button
-                                onClick={() => setQuizScore({ correct: 0, total: 0 })}
-                                className="p-2.5 text-slate-400 hover:text-rose-500 hover:bg-slate-50 border border-slate-200 rounded-xl transition-all"
-                                title="Reset Quiz Statistics"
-                              >
-                                <RefreshCw size={13} />
-                              </button>
-                            )}
                           </div>
                         </div>
 
-                        {/* Question Block */}
-                        <div className="max-w-2xl mx-auto space-y-6 text-left">
+                        {/* Full-Width Question Block + 2x2 Options Matrix */}
+                        <div className="w-full space-y-5 text-left">
                           <div className="space-y-2">
                             <span className="bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider font-mono">
                               {quizQuestionType === 'details-to-name'
@@ -9210,8 +9308,8 @@ export default function App() {
                             )}
                           </div>
 
-                          {/* Options Choice Matrix */}
-                          <div className="grid grid-cols-1 gap-3.5 mt-4">
+                          {/* Options Choice Matrix (2x2 Balanced Grid Across Full Width) */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-4">
                             {quizOptions.map((opt, idx) => {
                               const isSelected = quizSelectedOption === idx;
                               const isCorrectOpt = quizCorrectOptionIndex === idx;
@@ -9399,10 +9497,12 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Main Card Arena */}
-                <div className="max-w-3xl w-full mx-auto space-y-6">
+                {/* Full-Width 12-Column Frameworks & Case Law Studio */}
+                <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                  {/* Left 8 Columns: Active Flip Card + Rating Console */}
+                  <div className="lg:col-span-7 xl:col-span-8 flex flex-col justify-between gap-4">
                   {/* Card Navigation and Indicator Bar */}
-                  <div className="flex items-center justify-between px-2 select-none">
+                  <div className="flex items-center justify-between px-1 select-none">
                     <span className="text-xs font-black text-slate-500 uppercase tracking-widest font-mono">
                       Card {currentFrameworkCardIndex + 1} of {currentFlashcards.length}
                     </span>
@@ -9419,10 +9519,10 @@ export default function App() {
                   {currentFlashcards[currentFrameworkCardIndex] && (
                   <div 
                     id={`framework-flashcard-${currentFlashcards[currentFrameworkCardIndex].id}`}
-                    className={`relative min-h-[440px] rounded-3xl border transition-all p-6 sm:p-8 flex flex-col justify-between shadow-md cursor-pointer ${
+                    className={`relative flex-1 min-h-[340px] rounded-3xl border transition-all p-6 sm:p-8 flex flex-col justify-between shadow-md cursor-pointer ${
                       isFrameworkCardFlipped 
                         ? 'bg-slate-900 text-white border-indigo-500 shadow-indigo-150/20 shadow-sm' 
-                        : 'bg-white text-slate-900 border-slate-200 hover:border-slate-300'
+                        : 'bg-white dark:bg-[#0c1228] text-slate-900 dark:text-white border-slate-200 dark:border-[#1c243f] hover:border-slate-300'
                     }`}
                     onClick={() => setIsFrameworkCardFlipped(!isFrameworkCardFlipped)}
                   >
@@ -9646,36 +9746,76 @@ export default function App() {
                   </div>
                   )}
 
-                  {/* Dynamic Pill Indicators at base */}
-                  <div className="space-y-2">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center font-mono">
-                      Visual Mastery Grid Matrix
-                    </p>
-                    <div className="flex flex-wrap items-center justify-center gap-2">
+                  </div>
+
+                  {/* Right 4 Columns: Visual Mastery Grid Matrix & Clickable Framework Directory */}
+                  <div className="lg:col-span-5 xl:col-span-4 bg-white dark:bg-[#0c1228] rounded-3xl border border-slate-200 dark:border-[#1c243f] p-5 shadow-sm flex flex-col justify-between gap-4 lg:max-h-[560px]">
+                    <div className="space-y-3">
+                      <p className="text-[11px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider text-left font-mono">
+                        Visual Mastery Grid ({currentFlashcards.length})
+                      </p>
+                      <div className="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-6 gap-1.5">
+                        {currentFlashcards.map((f, idx) => {
+                          const status = frameworkCardAssessments[f.framework];
+                          let pillClass = 'bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:bg-slate-200 border-slate-200 dark:border-slate-800';
+                          if (status === 'Hard') pillClass = 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300 font-bold';
+                          if (status === 'Medium') pillClass = 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-bold';
+                          if (status === 'Mastered') pillClass = 'bg-teal-50 dark:bg-teal-950/60 border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 font-bold';
+                          const isActive = idx === currentFrameworkCardIndex;
+
+                          return (
+                            <button
+                              key={f.id}
+                              type="button"
+                              title={f.framework}
+                              onClick={() => {
+                                setCurrentFrameworkCardIndex(idx);
+                                setIsFrameworkCardFlipped(false);
+                              }}
+                              className={`h-8 text-xs font-black font-mono rounded-lg border flex items-center justify-center transition-all cursor-pointer ${pillClass} ${
+                                isActive ? 'ring-2 ring-indigo-500 dark:ring-[#C9A84C]' : ''
+                              }`}
+                            >
+                              {idx + 1}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto pr-1 space-y-1.5 max-h-[260px] lg:max-h-none scrollbar-thin border-t border-slate-100 dark:border-slate-800 pt-3 text-left">
                       {currentFlashcards.map((f, idx) => {
                         const status = frameworkCardAssessments[f.framework];
-                        let pillClass = "bg-slate-100 text-slate-400 hover:bg-slate-200 border-slate-200";
-                        if (status === 'Hard') pillClass = "bg-rose-50 border-rose-200 text-rose-600 font-bold";
-                        if (status === 'Medium') pillClass = "bg-yellow-50 border-yellow-250 text-yellow-600 font-bold";
-                        if (status === 'Mastered') pillClass = "bg-teal-50 border-teal-200 text-teal-600 font-bold";
-
                         const isActive = idx === currentFrameworkCardIndex;
-
                         return (
                           <button
                             key={f.id}
-                            title={f.framework}
+                            type="button"
                             onClick={() => {
                               setCurrentFrameworkCardIndex(idx);
                               setIsFrameworkCardFlipped(false);
                             }}
-                            className={`w-9 h-9 text-xs sm:text-sm font-black font-mono rounded-xl border flex items-center justify-center transition-all ${pillClass} ${
-                              isActive 
-                                ? 'ring-2 ring-indigo-500 ring-offset-2 scale-110 shadow-sm shadow-indigo-200' 
-                                : 'hover:scale-105'
+                            className={`w-full text-left px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                              isActive
+                                ? 'bg-[#021027] dark:bg-[#C9A84C]/20 text-white border-[#021027] dark:border-[#C9A84C]'
+                                : 'bg-slate-50/70 dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200/70 dark:border-slate-800'
                             }`}
                           >
-                            {idx + 1}
+                            <span className="truncate font-semibold">
+                              <strong className="font-mono text-[10px] opacity-70 mr-1.5">#{idx + 1}</strong>
+                              {f.framework}
+                            </span>
+                            <span
+                              className={`w-2 h-2 rounded-full shrink-0 ${
+                                status === 'Mastered'
+                                  ? 'bg-teal-500'
+                                  : status === 'Medium'
+                                    ? 'bg-amber-500'
+                                    : status === 'Hard'
+                                      ? 'bg-rose-500'
+                                      : 'bg-slate-300 dark:bg-slate-700'
+                              }`}
+                            />
                           </button>
                         );
                       })}
@@ -9716,26 +9856,35 @@ export default function App() {
 
           return (
           <div key={`${activeSubject}-mock`} className={`flex-1 flex flex-col space-y-4 ${tabStageClass}`}>
-            {/* Setting Screen if not started */}
+            {/* Setting Screen if not started — Full-Width 12-Col Executive Layout */}
             {!examStarted ? (
-              <div className="max-w-3xl w-full mx-auto bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] overflow-hidden shadow-lg text-center">
-                <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] px-6 py-7 text-white border-b border-[#C9A84C]/35 relative overflow-hidden">
+              <div className="w-full bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] overflow-hidden shadow-lg text-left">
+                <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] px-6 py-6 text-white border-b border-[#C9A84C]/35 relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500" />
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] text-[10px] font-black uppercase tracking-widest mb-3">
-                    <Timer size={12} />
-                    <span>{activeSubject === 'setA' ? 'SPOM Set A • ICAI CBT Exam Simulator' : 'SPOM Set B • ICAI CBT Exam Simulator'}</span>
+                  <div className="space-y-1.5 max-w-2xl">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] text-[10px] font-black uppercase tracking-widest">
+                      <Timer size={12} />
+                      <span>{activeSubject === 'setA' ? 'SPOM Set A • ICAI CBT Exam Simulator' : 'SPOM Set B • ICAI CBT Exam Simulator'}</span>
+                    </div>
+                    <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                      {activeSubject === 'setA' ? 'Corporate & Economic Laws Timed SPOM Mock' : 'SCM & PM Full-Length SPOM Mock Exam'}
+                    </h2>
+                    <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                      Simulate actual ICAI Self-Paced Online Module CBT conditions with automated countdown enforcement and post-exam chapter diagnosis.
+                    </p>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                    {activeSubject === 'setA' ? 'Corporate & Economic Laws Timed SPOM Mock' : 'SCM & PM Full-Length SPOM Mock Exam'}
-                  </h2>
-                  <p className="text-slate-300 text-xs sm:text-sm max-w-xl mx-auto mt-1.5 leading-relaxed">
-                    Simulate actual ICAI Self-Paced Online Module CBT conditions. Case scenarios and MCQs are dynamically drawn with automated countdown enforcement and post-exam chapter diagnosis.
-                  </p>
+                  <button
+                    onClick={handleStartMockExam}
+                    className="self-start lg:self-center bg-[#C9A84C] hover:bg-[#d8b75c] text-slate-950 font-black px-6 py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm uppercase tracking-wider shrink-0"
+                  >
+                    <Play size={15} className="text-slate-950 fill-current" />
+                    <span>Initialize Assessment</span>
+                  </button>
                 </div>
 
-                <div className="p-6 sm:p-8 space-y-6">
-                  {/* Exam Configuration Controls */}
-                  <div className="bg-slate-50 dark:bg-slate-900/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-5 text-left">
+                <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                  {/* Left 7 Cols: Syllabus Scope & Question Pool Tiers */}
+                  <div className="lg:col-span-7 bg-slate-50 dark:bg-slate-900/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-5 text-left">
                     {/* Syllabus Scope Selector */}
                     <div className="space-y-2">
                       <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between">
@@ -9761,7 +9910,10 @@ export default function App() {
                         {currentChapters.map((chap, idx) => {
                           const chapQCount = currentCaseScenarios
                             .filter(cs => cs.chapterId === chap.id)
-                            .reduce((s, cs) => s + cs.questions.length, 0);
+                            .reduce((s, cs) => s + cQ(cs), 0);
+                          function cQ(csItem: typeof currentCaseScenarios[number]) {
+                            return csItem.questions.length;
+                          }
                           return (
                             <option key={chap.id} value={chap.id}>
                               {`Ch ${idx + 1}: ${getPlainChapterName(chap.name)} (${chapQCount} Case MCQs)`}
@@ -9780,7 +9932,7 @@ export default function App() {
                         </span>
                         <span className="text-[10px] font-mono text-slate-400">2 Marks per MCQ • +5m Reading Buffer</span>
                       </label>
-                      <div className="grid grid-cols-3 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {[
                           { count: 10, label: 'Quick Sprint', mins: 15, marks: 20 },
                           { count: 15, label: 'Standard Drill', mins: 20, marks: 30 },
@@ -9792,7 +9944,7 @@ export default function App() {
                               key={tier.count}
                               type="button"
                               onClick={() => setTotalMockQuestionsCount(tier.count)}
-                              className={`p-3 rounded-xl text-left transition-all border cursor-pointer flex flex-col justify-between ${
+                              className={`p-3.5 rounded-xl text-left transition-all border cursor-pointer flex flex-col justify-between ${
                                 isSelected
                                   ? 'bg-[#021027] dark:bg-[#C9A84C]/15 text-white dark:text-white border-[#021027] dark:border-[#C9A84C] ring-2 ring-[#C9A84C]/30 shadow-sm'
                                   : 'bg-white dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
@@ -9808,7 +9960,7 @@ export default function App() {
                                   {tier.marks}M
                                 </span>
                               </div>
-                              <div className={`text-[11px] font-semibold mt-1 ${isSelected ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'}`}>
+                              <div className={`text-[11px] font-semibold mt-1.5 ${isSelected ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'}`}>
                                 {tier.label} • {tier.mins} Mins
                               </div>
                             </button>
@@ -9816,45 +9968,47 @@ export default function App() {
                         })}
                       </div>
                     </div>
+                  </div>
 
-                    {/* 4-Column Specification Summary */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-                      <div className="p-3 bg-white dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                  {/* Right 5 Cols: 2x2 Live Specification Matrix + Integrity Guide + Start CTA */}
+                  <div className="lg:col-span-5 flex flex-col justify-between gap-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="p-3.5 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
                         <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Questions</span>
                         <p className="text-base sm:text-lg font-black text-slate-800 dark:text-white mt-0.5 font-mono">{totalMockQuestionsCount} MCQs</p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                      <div className="p-3.5 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
                         <span className="text-[10px] uppercase font-bold text-slate-400 block">Maximum Marks</span>
                         <p className="text-base sm:text-lg font-black text-indigo-600 dark:text-indigo-400 mt-0.5 font-mono">{totalMockQuestionsCount * 2} Marks</p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                      <div className="p-3.5 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
                         <span className="text-[10px] uppercase font-bold text-slate-400 block">Time Allocation</span>
                         <p className="text-base sm:text-lg font-black text-slate-800 dark:text-white mt-0.5 font-mono">{totalMockQuestionsCount + 5} Mins</p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                      <div className="p-3.5 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
                         <span className="text-[10px] uppercase font-bold text-slate-400 block">Passing Rule</span>
                         <p className="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">50% (No Neg.)</p>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="bg-amber-50 dark:bg-amber-950/35 rounded-xl p-4 border border-amber-200 dark:border-amber-800/60 text-left flex gap-3">
-                    <AlertTriangle className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" size={18} />
-                    <div className="space-y-1">
-                      <h5 className="text-xs font-extrabold text-amber-900 dark:text-amber-300 uppercase">CBT Simulation Controls &amp; Integrity</h5>
-                      <p className="text-xs text-amber-800 dark:text-amber-200/90 leading-relaxed">
-                        The countdown timer runs continuously once initialized. Use keyboard keys <strong className="font-mono">A–D</strong> (or <strong className="font-mono">1–4</strong>) to select options, <strong className="font-mono">← / →</strong> to navigate, <strong className="font-mono">F</strong> to flag questions for review, and <strong className="font-mono">✕</strong> to cross out distractors.
-                      </p>
+                    <div className="bg-amber-50 dark:bg-amber-950/35 rounded-xl p-3.5 border border-amber-200 dark:border-amber-800/60 text-left flex gap-3">
+                      <AlertTriangle className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" size={17} />
+                      <div className="space-y-0.5">
+                        <h5 className="text-[11px] font-extrabold text-amber-900 dark:text-amber-300 uppercase">CBT Controls &amp; Integrity</h5>
+                        <p className="text-xs text-amber-800 dark:text-amber-200/90 leading-relaxed">
+                          Continuous timer once started. Keys <strong className="font-mono">A–D / 1–4</strong> answer, <strong className="font-mono">← / →</strong> navigate, <strong className="font-mono">F</strong> flags review, and <strong className="font-mono">✕</strong> rules out distractors.
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  <button
-                    onClick={handleStartMockExam}
-                    className="bg-[#021027] dark:bg-[#C9A84C] hover:bg-slate-800 dark:hover:bg-[#d8b75c] text-white dark:text-slate-950 font-black px-8 py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 mx-auto cursor-pointer text-xs sm:text-sm uppercase tracking-wider"
-                  >
-                    <Play size={16} className="text-[#C9A84C] dark:text-slate-950 fill-current" />
-                    <span>Initialize Assessment Session</span>
-                  </button>
+                    <button
+                      onClick={handleStartMockExam}
+                      className="w-full bg-[#021027] dark:bg-[#C9A84C] hover:bg-slate-800 dark:hover:bg-[#d8b75c] text-white dark:text-slate-950 font-black px-6 py-3.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm uppercase tracking-wider"
+                    >
+                      <Play size={16} className="text-[#C9A84C] dark:text-slate-950 fill-current" />
+                      <span>Initialize Assessment Session</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : examFinished ? (
@@ -10481,9 +10635,9 @@ export default function App() {
                 </div>
 
                 {/* Full-Width 2-Column CBT Split Workspace */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch flex-1 min-h-0">
                   {/* Column 1: Reference Case Scenario Reader */}
-                  <div className={`${mockLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[380px] max-h-[580px] lg:max-h-none lg:h-[620px]`}>
+                  <div className={`${mockLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col max-h-[560px] lg:min-h-[460px] lg:max-h-[680px]`}>
                     <div className="border-b border-slate-100 dark:border-slate-800 pb-3 mb-3.5 flex flex-wrap justify-between items-center gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-[#C9A84C] bg-indigo-50 dark:bg-[#C9A84C]/15 border border-indigo-200/60 dark:border-[#C9A84C]/35 px-2.5 py-1 rounded-md">
@@ -10536,7 +10690,7 @@ export default function App() {
                   </div>
 
                   {/* Column 2: Active Question & Answering Console */}
-                  <div className={`${mockRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col min-h-[420px] lg:h-[620px] justify-between`}>
+                  <div className={`${mockRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col lg:min-h-[460px] lg:max-h-[680px] justify-between`}>
                     <div className="space-y-4 overflow-y-auto pr-1 scrollbar-thin">
                       <div className="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 gap-2">
                         <div className="flex items-center gap-2">
@@ -10731,7 +10885,7 @@ export default function App() {
                   <div
                     role="tablist"
                     aria-label="Set B Costing Simulators"
-                    className="bg-slate-950/80 p-1.5 rounded-xl border border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+                    className="bg-slate-950/80 p-1.5 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-1.5"
                   >
                     {([
                       { id: 'pareto' as const, label: 'Pareto Defect Graph (Case 32)' },
@@ -10747,9 +10901,10 @@ export default function App() {
                           role="tab"
                           aria-selected={isSelected}
                           onClick={() => setSandboxType(simTab.id)}
-                          className={`relative px-3.5 py-2 text-xs font-extrabold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                          className={`relative w-full text-center px-3.5 py-2 text-xs font-extrabold rounded-lg transition-colors truncate cursor-pointer ${
                             isSelected ? 'text-slate-950' : 'text-slate-300 hover:text-white'
                           }`}
+                          title={simTab.label}
                         >
                           {isSelected && (
                             <motion.span

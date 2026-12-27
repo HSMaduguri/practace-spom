@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { motion, useScroll, useSpring, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence, useScroll, useSpring, useReducedMotion } from 'motion/react';
 import BrandMark from './BrandMark';
 
 const CLASSIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -204,14 +204,14 @@ export default function HomeView({
     }
   };
 
-  const getSpomCardOpacity = (category: 'revision' | 'practice') => {
-    if (spomFilter === 'all') return 'opacity-100';
-    return spomFilter === category ? 'opacity-100' : 'opacity-40';
-  };
-
-  const getUpcomingCardOpacity = (category: 'core' | 'syllabus') => {
-    if (upcomingFilter === 'all') return 'opacity-100';
-    return upcomingFilter === category ? 'opacity-100' : 'opacity-40';
+  // Filtered arrays eliminate faded/empty placeholder rows when switching category tabs
+  const filterCounts = {
+    spomAll: 8,
+    spomPractice: 4,
+    spomRevision: 4,
+    upcomingAll: 8,
+    upcomingCore: 4,
+    upcomingSyllabus: 4
   };
 
   const isCenterPhase = introPhase === 'center';
@@ -660,12 +660,12 @@ export default function HomeView({
                   Revise faster with concise <strong className="text-[#F8FAFC] font-semibold">crux notes</strong>, drill exam-pattern <strong className="text-[#F8FAFC] font-semibold">case scenarios &amp; MCQs</strong>, test conceptual clarity on <strong className="text-[#F8FAFC] font-semibold">interactive simulators &amp; 3D flashcards</strong>, and benchmark your speed with <strong className="text-[#F8FAFC] font-semibold">timed CBT mock tests</strong>.
                 </motion.p>
 
-                {/* Primary Actions: Exam Practice & Crux Notes Front-and-Center */}
+                {/* Primary Actions: Exam Practice & Crux Notes Front-and-Center (Flush Full Column Width) */}
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                   animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
                   transition={{ duration: 0.58, delay: 0.25, ease: CLASSIC_EASE }}
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 max-w-xl"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 w-full"
                 >
                   <motion.button
                     type="button"
@@ -811,7 +811,7 @@ export default function HomeView({
                   </span>
                 </div>
 
-                <div className="relative z-10 grid grid-cols-1 gap-3 my-auto">
+                <div className="relative z-10 flex-1 flex flex-col justify-between gap-2.5">
                   {[
                     {
                       title: '01. Revise Crux Notes',
@@ -833,12 +833,21 @@ export default function HomeView({
                     },
                     {
                       title: '03. Timed Mocks & Recall',
-                      sub: '25-min CBT mock exams, 3D flashcards & analytics',
+                      sub: '25-min CBT mock exams, 3D flashcards & scorecards',
                       tag: 'Exam-Ready',
                       tagColor: 'text-[#7bd0ff]',
                       tile: 'pa-tile pa-tile-emerald',
                       icon: 'timer',
                       onClick: () => launchSpom('mock')
+                    },
+                    {
+                      title: '04. Track Telemetry & Export PDFs',
+                      sub: 'Accuracy rings, saved revision vault & A4 handouts',
+                      tag: 'Cloud Sync',
+                      tagColor: 'text-[#ffc174]',
+                      tile: 'pa-tile pa-tile-amber',
+                      icon: 'insights',
+                      onClick: () => launchSpom('dashboard')
                     }
                   ].map((step, idx) => (
                     <motion.div
@@ -919,90 +928,105 @@ export default function HomeView({
                 </p>
               </div>
 
-              <div className={`grid grid-cols-3 gap-1.5 p-1 rounded-xl border shrink-0 self-start lg:self-end ${
+              <div className={`grid grid-cols-3 gap-1 p-1 rounded-xl border shrink-0 w-full sm:w-auto self-start lg:self-end ${
                 darkMode ? 'bg-[#0d1c2d] border-white/[0.06]' : 'bg-slate-200/60 backdrop-blur-md border-white/75 shadow-inner'
               }`}>
                 {[
-                  { id: 'all' as const, label: 'All Tools' },
-                  { id: 'practice' as const, label: 'Exam Practice' },
-                  { id: 'revision' as const, label: 'Crux & Recall' }
-                ].map((tab) => (
-                  <motion.button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setSpomFilter(tab.id)}
-                    animate={{
-                      backgroundColor: spomFilter === tab.id ? '#f59e0b' : 'rgba(18, 33, 49, 0)',
-                      color: spomFilter === tab.id ? '#451a03' : secondaryBtnText
-                    }}
-                    whileHover={{
-                      backgroundColor: spomFilter === tab.id ? '#fbbf24' : cardSurfaceHoverBg,
-                      color: spomFilter === tab.id ? '#451a03' : secondaryBtnHoverText
-                    }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                    className="px-3.5 py-2 text-xs rounded-lg font-semibold cursor-pointer whitespace-nowrap text-center"
-                  >
-                    {tab.label}
-                  </motion.button>
-                ))}
+                  { id: 'all' as const, label: `All Tools (${filterCounts.spomAll})` },
+                  { id: 'practice' as const, label: `Exam Practice (${filterCounts.spomPractice})` },
+                  { id: 'revision' as const, label: `Crux & Recall (${filterCounts.spomRevision})` }
+                ].map((tab) => {
+                  const isActive = spomFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setSpomFilter(tab.id)}
+                      className={`relative px-3.5 py-2 text-xs rounded-lg font-bold cursor-pointer whitespace-nowrap text-center transition-colors ${
+                        isActive
+                          ? 'text-[#451a03]'
+                          : darkMode
+                            ? 'text-[#d4e4fa] hover:text-[#ffc174]'
+                            : 'text-[#0f172a] hover:text-[#b45309]'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="home-spom-filter-pill"
+                          transition={{ type: 'spring', stiffness: 440, damping: 31 }}
+                          className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] shadow-[0_4px_14px_-2px_rgba(245,158,11,0.45)]"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </motion.div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch text-left">
-              {liveSpomWorkbenches.map((item, idx) => (
-                <motion.div
-                  key={item.title}
-                  onClick={item.onClick}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={VIEWPORT_ONCE}
-                  animate={{ backgroundColor: cardSurfaceBg }}
-                  whileHover={
-                    prefersReducedMotion
-                      ? { backgroundColor: cardSurfaceHoverBg }
-                      : { y: -4, backgroundColor: cardSurfaceHoverBg }
-                  }
-                  whileTap={{ scale: 0.99 }}
-                  transition={{
-                    opacity: { duration: 0.52, delay: idx * 0.045, ease: CLASSIC_EASE },
-                    y: { duration: 0.52, delay: idx * 0.045, ease: CLASSIC_EASE },
-                    default: { type: 'spring', stiffness: 360, damping: 24 }
-                  }}
-                  className={`h-full p-5 rounded-2xl border flex flex-col justify-between group cursor-pointer transition-opacity ${
-                    darkMode
-                      ? 'border-white/[0.06]'
-                      : 'backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_12px_32px_-10px_rgba(15,35,66,0.12)]'
-                  } ${getSpomCardOpacity(item.category)}`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3.5">
-                      <div
-                        className={`w-10 h-10 rounded-xl ${item.accentBg} ${item.accentText} flex items-center justify-center shrink-0`}
-                      >
-                        <span className="material-symbols-outlined text-[21px]">{item.icon}</span>
+            <motion.div
+              layout
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch text-left"
+            >
+              <AnimatePresence mode="popLayout">
+                {(spomFilter === 'all'
+                  ? liveSpomWorkbenches
+                  : liveSpomWorkbenches.filter((item) => item.category === spomFilter)
+                ).map((item, idx) => (
+                  <motion.div
+                    layout
+                    key={item.title}
+                    onClick={item.onClick}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1, backgroundColor: cardSurfaceBg }}
+                    exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.16 } }}
+                    whileHover={
+                      prefersReducedMotion
+                        ? { backgroundColor: cardSurfaceHoverBg }
+                        : { y: -4, backgroundColor: cardSurfaceHoverBg }
+                    }
+                    whileTap={{ scale: 0.99 }}
+                    transition={{
+                      opacity: { duration: 0.32, delay: idx * 0.03, ease: CLASSIC_EASE },
+                      y: { duration: 0.32, delay: idx * 0.03, ease: CLASSIC_EASE },
+                      layout: { type: 'spring', stiffness: 380, damping: 30 },
+                      default: { type: 'spring', stiffness: 360, damping: 24 }
+                    }}
+                    className={`h-full p-5 rounded-2xl border flex flex-col justify-between group cursor-pointer ${
+                      darkMode
+                        ? 'border-white/[0.06]'
+                        : 'backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_12px_32px_-10px_rgba(15,35,66,0.12)]'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3.5">
+                        <div
+                          className={`w-10 h-10 rounded-xl ${item.accentBg} ${item.accentText} flex items-center justify-center shrink-0`}
+                        >
+                          <span className="material-symbols-outlined text-[21px]">{item.icon}</span>
+                        </div>
+                        <span className={`text-xs font-semibold ${item.accentText}`}>
+                          {item.badge}
+                        </span>
                       </div>
-                      <span className={`text-xs font-semibold ${item.accentText}`}>
-                        {item.badge}
+                      <h3 className="text-[15px] leading-[21px] font-bold text-[#F8FAFC] group-hover:text-[#ffc174] transition-colors mb-1.5">
+                        {item.title}
+                      </h3>
+                      <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-5 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-[#7bd0ff] group-hover:text-[#ffc174] transition-colors">
+                      <span>{item.footerLabel}</span>
+                      <span className="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-1">
+                        arrow_forward
                       </span>
                     </div>
-                    <h3 className="text-[15px] leading-[21px] font-bold text-[#F8FAFC] group-hover:text-[#ffc174] transition-colors mb-1.5">
-                      {item.title}
-                    </h3>
-                    <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
-                      {item.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-[#7bd0ff] group-hover:text-[#ffc174] transition-colors">
-                    <span>{item.footerLabel}</span>
-                    <span className="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-1">
-                      arrow_forward
-                    </span>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
           </div>
         </section>
 
@@ -1143,6 +1167,16 @@ export default function HomeView({
                     <span className="material-symbols-outlined text-[18px]">upcoming</span>
                     <span>Foundation · Intermediate · Final</span>
                   </div>
+                  <div
+                    className={`px-4 py-3 rounded-xl border text-xs font-semibold flex items-center gap-2.5 ${
+                      darkMode
+                        ? 'bg-[#051424]/80 border-white/[0.08] text-[#7bd0ff]'
+                        : 'bg-sky-50 border-sky-200 text-sky-900'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[18px]">layers</span>
+                    <span>8 Core Modules · R1–R3 Sync</span>
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -1232,79 +1266,98 @@ export default function HomeView({
                   </p>
                 </div>
 
-                <div className={`grid grid-cols-3 gap-1.5 p-1 rounded-xl border shrink-0 self-start lg:self-end ${
+                <div className={`grid grid-cols-3 gap-1 p-1 rounded-xl border shrink-0 w-full sm:w-auto self-start lg:self-end ${
                   darkMode ? 'bg-[#0d1c2d] border-white/[0.06]' : 'bg-slate-200/60 backdrop-blur-md border-white/75 shadow-inner'
                 }`}>
                   {[
-                    { id: 'all' as const, label: 'All Modules' },
-                    { id: 'core' as const, label: 'Planning & Focus' },
-                    { id: 'syllabus' as const, label: 'Revision & Practice' }
-                  ].map((tab) => (
-                    <motion.button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setUpcomingFilter(tab.id)}
-                      animate={{
-                        backgroundColor: upcomingFilter === tab.id ? '#f59e0b' : 'rgba(18, 33, 49, 0)',
-                        color: upcomingFilter === tab.id ? '#451a03' : secondaryBtnText
-                      }}
-                      whileHover={{
-                        backgroundColor: upcomingFilter === tab.id ? '#fbbf24' : cardSurfaceHoverBg,
-                        color: upcomingFilter === tab.id ? '#451a03' : secondaryBtnHoverText
-                      }}
-                      whileTap={{ scale: 0.98 }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                      className="px-3.5 py-2 text-xs rounded-lg font-semibold cursor-pointer whitespace-nowrap text-center"
-                    >
-                      {tab.label}
-                    </motion.button>
-                  ))}
+                    { id: 'all' as const, label: `All Modules (${filterCounts.upcomingAll})` },
+                    { id: 'core' as const, label: `Planning & Focus (${filterCounts.upcomingCore})` },
+                    { id: 'syllabus' as const, label: `Revision & Practice (${filterCounts.upcomingSyllabus})` }
+                  ].map((tab) => {
+                    const isActive = upcomingFilter === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setUpcomingFilter(tab.id)}
+                        className={`relative px-3.5 py-2 text-xs rounded-lg font-bold cursor-pointer whitespace-nowrap text-center transition-colors ${
+                          isActive
+                            ? 'text-[#451a03]'
+                            : darkMode
+                              ? 'text-[#d4e4fa] hover:text-[#ffc174]'
+                              : 'text-[#0f172a] hover:text-[#b45309]'
+                        }`}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="home-upcoming-filter-pill"
+                            transition={{ type: 'spring', stiffness: 440, damping: 31 }}
+                            className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] shadow-[0_4px_14px_-2px_rgba(245,158,11,0.45)]"
+                          />
+                        )}
+                        <span className="relative z-10">{tab.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </motion.div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-                {upcomingCaCmaModules.map((item, idx) => (
-                  <motion.div
-                    key={item.title}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={VIEWPORT_ONCE}
-                    transition={{ duration: 0.52, delay: idx * 0.045, ease: CLASSIC_EASE }}
-                    style={{ backgroundColor: cardSurfaceBg }}
-                    className={`h-full p-5 rounded-2xl border flex flex-col justify-between transition-opacity pa-card-lift group ${
-                      darkMode
-                        ? 'border-white/[0.06]'
-                        : 'backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_12px_32px_-10px_rgba(15,35,66,0.12)]'
-                    } ${getUpcomingCardOpacity(item.category)}`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-3.5">
-                        <div
-                          className={`w-10 h-10 rounded-xl ${item.accentBg} ${item.accentText} flex items-center justify-center shrink-0`}
-                        >
-                          <span className="material-symbols-outlined text-[21px]">{item.icon}</span>
+              <motion.div
+                layout
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch"
+              >
+                <AnimatePresence mode="popLayout">
+                  {(upcomingFilter === 'all'
+                    ? upcomingCaCmaModules
+                    : upcomingCaCmaModules.filter((item) => item.category === upcomingFilter)
+                  ).map((item, idx) => (
+                    <motion.div
+                      layout
+                      key={item.title}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.16 } }}
+                      transition={{
+                        opacity: { duration: 0.32, delay: idx * 0.03, ease: CLASSIC_EASE },
+                        y: { duration: 0.32, delay: idx * 0.03, ease: CLASSIC_EASE },
+                        layout: { type: 'spring', stiffness: 380, damping: 30 }
+                      }}
+                      style={{ backgroundColor: cardSurfaceBg }}
+                      className={`h-full p-5 rounded-2xl border flex flex-col justify-between pa-card-lift group ${
+                        darkMode
+                          ? 'border-white/[0.06]'
+                          : 'backdrop-blur-2xl backdrop-saturate-[1.85] border-white/85 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.96),0_12px_32px_-10px_rgba(15,35,66,0.12)]'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-3.5">
+                          <div
+                            className={`w-10 h-10 rounded-xl ${item.accentBg} ${item.accentText} flex items-center justify-center shrink-0`}
+                          >
+                            <span className="material-symbols-outlined text-[21px]">{item.icon}</span>
+                          </div>
+                          <span className={`text-xs font-semibold ${item.accentText}`}>
+                            {item.badge}
+                          </span>
                         </div>
-                        <span className={`text-xs font-semibold ${item.accentText}`}>
-                          {item.badge}
+                        <h4 className="text-[15px] leading-[21px] font-bold text-[#F8FAFC] mb-1.5">
+                          {item.title}
+                        </h4>
+                        <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
+                          {item.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-5 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-[#ffc174]">
+                        <span>Releasing Soon</span>
+                        <span className="material-symbols-outlined text-[16px]">
+                          schedule
                         </span>
                       </div>
-                      <h4 className="text-[15px] leading-[21px] font-bold text-[#F8FAFC] mb-1.5">
-                        {item.title}
-                      </h4>
-                      <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
-                        {item.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-5 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-[#ffc174]">
-                      <span>Releasing Soon</span>
-                      <span className="material-symbols-outlined text-[16px]">
-                        schedule
-                      </span>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
             </div>
 
             {/* Upcoming 3-Phase CA & CMA Preparation Lifecycle (Under Releasing Soon Banner) */}
