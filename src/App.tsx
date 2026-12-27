@@ -228,13 +228,11 @@ export default function App() {
     () => isPasswordRecovery || isAuthErrorGate
   );
 
-  // Opens the Sign In / Create Account popup on demand (no permanent on-page block)
-  const scrollToAuthPortal = (mode?: 'signin' | 'signup' | 'forgot') => {
-    if (mode) {
-      setAuthMode(mode);
-      setAuthError(null);
-      setAuthMessage(null);
-    }
+  // Opens the Student Portal Access popup on demand (defaults to Sign In tab; no dedicated on-page block)
+  const scrollToAuthPortal = (mode: 'signin' | 'signup' | 'forgot' = 'signin') => {
+    setAuthMode(mode);
+    setAuthError(null);
+    setAuthMessage(null);
     setShowAuthModal(true);
   };
 
@@ -3378,7 +3376,7 @@ export default function App() {
                         <li key={item.label}>
                           <button
                             type="button"
-                            onClick={() => { item.action(); if (!currentUser) scrollToAuthPortal('signup'); }}
+                            onClick={() => { item.action(); if (!currentUser) scrollToAuthPortal('signin'); }}
                             className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-[#9a7b24] dark:hover:text-[#C9A84C] font-semibold flex items-center justify-between group transition-colors cursor-pointer"
                           >
                             <span>{item.label}</span>
@@ -3456,7 +3454,7 @@ export default function App() {
                         <li key={item.label}>
                           <button
                             type="button"
-                            onClick={() => { item.action(); if (!currentUser) scrollToAuthPortal('signup'); }}
+                            onClick={() => { item.action(); if (!currentUser) scrollToAuthPortal('signin'); }}
                             className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 font-semibold flex items-center justify-between group transition-colors cursor-pointer"
                           >
                             <span>{item.label}</span>
@@ -3479,7 +3477,7 @@ export default function App() {
                       <li>
                         <button
                           type="button"
-                          onClick={() => { setShowLandingPage(false); setActiveSubject('setA'); setActiveTab('dashboard'); setActiveLegalDoc(null); if (!currentUser) scrollToAuthPortal('signup'); }}
+                          onClick={() => { setShowLandingPage(false); setActiveSubject('setA'); setActiveTab('dashboard'); setActiveLegalDoc(null); if (!currentUser) scrollToAuthPortal('signin'); }}
                           className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-between cursor-pointer"
                         >
                           <span>SPOM Set A: Corporate &amp; Economic Laws</span>
@@ -3489,7 +3487,7 @@ export default function App() {
                       <li>
                         <button
                           type="button"
-                          onClick={() => { setShowLandingPage(false); setActiveSubject('setB'); setActiveTab('dashboard'); setActiveLegalDoc(null); if (!currentUser) scrollToAuthPortal('signup'); }}
+                          onClick={() => { setShowLandingPage(false); setActiveSubject('setB'); setActiveTab('dashboard'); setActiveLegalDoc(null); if (!currentUser) scrollToAuthPortal('signin'); }}
                           className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-950/40 text-amber-700 dark:text-[#C9A84C] font-bold flex items-center justify-between cursor-pointer"
                         >
                           <span>SPOM Set B: Strategic Cost Management</span>
@@ -3568,7 +3566,7 @@ export default function App() {
                                     setRevisionSubView('study');
                                     setActiveTab('revision');
                                     setActiveLegalDoc(null);
-                                    if (!currentUser) scrollToAuthPortal('signup');
+                                    if (!currentUser) scrollToAuthPortal('signin');
                                   }}
                                 className="px-2 py-1 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 cursor-pointer"
                               >
@@ -3580,7 +3578,7 @@ export default function App() {
                                     setShowLandingPage(false);
                                     handleOpenPracticeForChapter(chap.id, 'cases');
                                     setActiveLegalDoc(null);
-                                    if (!currentUser) scrollToAuthPortal('signup');
+                                    if (!currentUser) scrollToAuthPortal('signin');
                                   }}
                                 className="px-2 py-1 rounded-md text-[10px] font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-100 cursor-pointer"
                               >
@@ -3592,7 +3590,7 @@ export default function App() {
                                     setShowLandingPage(false);
                                     handleOpenPracticeForChapter(chap.id, 'general');
                                     setActiveLegalDoc(null);
-                                    if (!currentUser) scrollToAuthPortal('signup');
+                                    if (!currentUser) scrollToAuthPortal('signin');
                                   }}
                                 className="px-2 py-1 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 cursor-pointer"
                               >
@@ -4040,7 +4038,7 @@ export default function App() {
         setShowLandingPage(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        scrollToAuthPortal('signup');
+        scrollToAuthPortal('signin');
       }
     };
 
@@ -4400,7 +4398,7 @@ export default function App() {
               aria-modal="true"
               aria-label="Student Portal Access"
               onClick={() => setShowAuthModal(false)}
-              className="fixed inset-0 z-[120] flex items-start sm:items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm overflow-y-auto pa-auth-overlay"
+              className="fixed inset-0 z-[200] flex items-start sm:items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm overflow-y-auto pa-auth-overlay"
             >
               <div
                 id="landing-auth-portal"
