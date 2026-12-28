@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { BookOpen, ClipboardList, Layers, Moon, Sun, Timer, User } from 'lucide-react';
 import BrandMark from './BrandMark';
 import { generalMCQs } from '../generalMCQs';
@@ -47,34 +47,8 @@ interface HomeViewProps {
   onToggleDarkMode?: () => void;
 }
 
-const STORAGE_KEY_WELCOME_SEEN = 'practace_welcome_intro_first_visit_v1';
-let hasPlayedWelcomeIntroInMemory = false;
-
-function prefersSystemReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function hasWelcomeIntroAlreadyBeenSeen(): boolean {
-  if (hasPlayedWelcomeIntroInMemory) return true;
-  try {
-    if (localStorage.getItem(STORAGE_KEY_WELCOME_SEEN) === '1') {
-      hasPlayedWelcomeIntroInMemory = true;
-      return true;
-    }
-  } catch {}
-  return false;
-}
-
-function markWelcomeIntroSeen(): void {
-  hasPlayedWelcomeIntroInMemory = true;
-  try {
-    localStorage.setItem(STORAGE_KEY_WELCOME_SEEN, '1');
-  } catch {}
-}
-
 export function resetWelcomeIntroForReplay(): void {
-  hasPlayedWelcomeIntroInMemory = false;
+  // No-op: intro animation no longer runs on initial landing page entry.
 }
 
 const SAMPLE_QUESTION =
@@ -85,7 +59,6 @@ export default function HomeView({
   onLaunchSpom,
   chaptersSection,
   faqAndSignupSections,
-  skipIntro = false,
   userName,
   onTriggerSignIn,
   onTriggerSignOut,
@@ -93,94 +66,8 @@ export default function HomeView({
   darkMode = true,
   onToggleDarkMode
 }: HomeViewProps) {
-  const [introPhase, setIntroPhase] = useState<'center' | 'docking' | 'reveal'>(() =>
-    skipIntro || prefersSystemReducedMotion() || hasWelcomeIntroAlreadyBeenSeen()
-      ? 'reveal'
-      : 'center'
-  );
-  const [introReplayKey, setIntroReplayKey] = useState(0);
   const [founderImgLoaded, setFounderImgLoaded] = useState(false);
   const [sampleAnswer, setSampleAnswer] = useState<'A' | 'B' | 'C' | 'D' | null>(null);
-
-  const dockTimerRef = React.useRef<number | null>(null);
-  const revealTimerRef = React.useRef<number | null>(null);
-
-  const clearIntroTimers = useCallback(() => {
-    if (dockTimerRef.current !== null) {
-      window.clearTimeout(dockTimerRef.current);
-      dockTimerRef.current = null;
-    }
-    if (revealTimerRef.current !== null) {
-      window.clearTimeout(revealTimerRef.current);
-      revealTimerRef.current = null;
-    }
-  }, []);
-
-  const closeIntroImmediately = useCallback(() => {
-    clearIntroTimers();
-    markWelcomeIntroSeen();
-    setIntroPhase('reveal');
-  }, [clearIntroTimers]);
-
-  const startIntroPlayback = useCallback(
-    (isReplay = false) => {
-      clearIntroTimers();
-      window.scrollTo({ top: 0, behavior: 'auto' });
-
-      if (prefersSystemReducedMotion()) {
-        markWelcomeIntroSeen();
-        setIntroPhase('reveal');
-        return;
-      }
-
-      if (isReplay) {
-        resetWelcomeIntroForReplay();
-        setIntroReplayKey((k) => k + 1);
-      }
-      setIntroPhase('center');
-
-      // Total intro strictly capped to 2.0 seconds (1650ms animation + 350ms dock)
-      dockTimerRef.current = window.setTimeout(() => {
-        markWelcomeIntroSeen();
-        setIntroPhase('docking');
-      }, 1650);
-
-      revealTimerRef.current = window.setTimeout(() => {
-        markWelcomeIntroSeen();
-        setIntroPhase('reveal');
-      }, 2000);
-    },
-    [clearIntroTimers]
-  );
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-
-    if (skipIntro || prefersSystemReducedMotion() || hasWelcomeIntroAlreadyBeenSeen()) {
-      setIntroPhase('reveal');
-      return;
-    }
-
-    startIntroPlayback(false);
-
-    return () => {
-      clearIntroTimers();
-    };
-  }, [skipIntro, startIntroPlayback, clearIntroTimers]);
-
-  // Close the opening intro immediately on any key press or scroll
-  useEffect(() => {
-    if (introPhase === 'reveal') return;
-    const handleDismiss = () => closeIntroImmediately();
-    window.addEventListener('keydown', handleDismiss, { passive: true });
-    window.addEventListener('wheel', handleDismiss, { passive: true });
-    window.addEventListener('touchmove', handleDismiss, { passive: true });
-    return () => {
-      window.removeEventListener('keydown', handleDismiss);
-      window.removeEventListener('wheel', handleDismiss);
-      window.removeEventListener('touchmove', handleDismiss);
-    };
-  }, [introPhase, closeIntroImmediately]);
 
   const launchSpom: SpomLaunchHandler = (tab = 'dashboard', subject, options) => {
     if (onLaunchSpom) {
@@ -189,9 +76,6 @@ export default function HomeView({
       onNavigate('dashboard');
     }
   };
-
-  const isCenterPhase = introPhase === 'center';
-  const isRevealPhase = introPhase === 'reveal';
 
   const primaryStudyTools: {
     name: string;
@@ -254,48 +138,10 @@ export default function HomeView({
 
   return (
     <div
-      className={`relative flex flex-col w-full font-sans antialiased selection:bg-[#f59e0b] selection:text-[#472a00] overflow-x-hidden ${
+      className={`relative flex flex-col w-full font-sans antialiased selection:bg-[#f59e0b] selection:text-[#472a00] overflow-x-hidden app-min-dvh ${
         darkMode ? 'bg-[#051424] text-[#d4e4fa]' : 'bg-transparent text-[#0f172a]'
-      } ${!isRevealPhase ? 'app-min-dvh app-max-dvh overflow-y-hidden' : 'app-min-dvh'}`}
+      }`}
     >
-      {/* 1. Opening intro (first-time visitors only, <= 2s, Skip button shown immediately) */}
-      {!isRevealPhase && (
-        <div
-          onClick={closeIntroImmediately}
-          className="welcome-intro-curtain fixed inset-0 z-[95] bg-[#051424] flex flex-col items-center justify-center px-4 cursor-pointer"
-          aria-label="Opening intro"
-        >
-          <div className="flex flex-col items-center justify-center gap-3 pointer-events-none">
-            {isCenterPhase && (
-              <span className="welcome-intro-heading text-sm sm:text-base font-medium text-[#e2e8f0]">
-                Welcome to
-              </span>
-            )}
-            <div key={`intro-${introReplayKey}`} className="flex items-center justify-center max-w-[90vw]">
-              <BrandMark
-                showIcon
-                showTagline
-                animated
-                mode="dark"
-                align="center"
-                svgClassName="h-16 sm:h-24 md:h-28 max-w-[88vw]"
-              />
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              closeIntroImmediately();
-            }}
-            className="welcome-skip-btn fixed top-4 right-4 sm:top-6 sm:right-6 px-3.5 py-2 text-xs font-semibold text-[#e2e8f0] hover:text-white bg-[#0d1c2d] hover:bg-[#122131] border border-white/15 rounded-lg transition-colors cursor-pointer"
-          >
-            Skip
-          </button>
-        </div>
-      )}
-
       {/* 1. Header: Logo on the left, Theme & Sign in on the right, on one single line */}
       <header
         className={`w-full border-b ${
@@ -305,13 +151,13 @@ export default function HomeView({
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex flex-row items-center justify-between gap-2 sm:gap-4">
           <div
             className="flex items-center justify-start min-w-0 shrink"
-            title="Click to replay intro"
+            title="practACE Home"
           >
             <BrandMark
               showIcon
               showTagline
               align="left"
-              onClick={() => startIntroPlayback(true)}
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               svgClassName="h-8 sm:h-10 md:h-11 w-auto max-w-[52vw] sm:max-w-none"
             />
           </div>

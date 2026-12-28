@@ -61,8 +61,9 @@ const SetAMonetaryLimitsChart = lazy(() =>
   import('./components/ChapterVisualizer').then((m) => ({ default: m.SetAMonetaryLimitsChart }))
 );
 import { HighlightedText, getPlainChapterName } from './components/HighlightedText';
+import BrandMark from './components/BrandMark';
 import { PractAceLogo } from './components/PractAceLogo';
-import HomeView, { resetWelcomeIntroForReplay, type AppViewId } from './components/HomeView';
+import HomeView, { type AppViewId } from './components/HomeView';
 import { motion } from 'motion/react';
 import SubjectIconSwitcher from './components/SubjectIconSwitcher';
 const SetALegalCalculators = lazy(() => import('./components/SetALegalCalculators'));
@@ -147,6 +148,56 @@ const SITEMAP_SET_B_CHAPTERS: Array<{ id: number; code: string; title: string }>
   { id: 10, code: 'Part 10', title: 'Standard Costing & Advanced Planning / Operational Variances' }
 ];
 
+const POST_AUTH_INTRO_OAUTH_PENDING_KEY = 'practace_post_auth_intro_oauth_pending_v1';
+const POST_AUTH_INTRO_PLAYED_KEY = 'practace_post_auth_intro_played_v1';
+
+function prefersReducedMotionNow(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Synchronous check used on initial load so unauthenticated visitors and search engine
+ * crawlers on `/` render the full landing page immediately with 0ms delay and no loading overlay.
+ */
+function hasPersistedOrCallbackAuthHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (
+    initialUrlAuthSnapshot.isAuthCallback ||
+    initialUrlAuthSnapshot.tokenHash ||
+    initialUrlAuthSnapshot.isRecovery ||
+    initialUrlAuthSnapshot.errorDescription
+  ) {
+    return true;
+  }
+  const search = window.location.search || '';
+  const hash = window.location.hash || '';
+  if (
+    /[?&](code|token_hash|access_token|error_description)=/.test(search) ||
+    /[#&](access_token|refresh_token|error_description)=/.test(hash)
+  ) {
+    return true;
+  }
+  try {
+    if (window.sessionStorage.getItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY)) {
+      return true;
+    }
+  } catch {
+    // ignore sessionStorage restrictions
+  }
+  try {
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (key && /^sb-.*-auth-token$/.test(key) && window.localStorage.getItem(key)) {
+        return true;
+      }
+    }
+  } catch {
+    // ignore localStorage restrictions
+  }
+  return false;
+}
+
 export default function App() {
   // Theme State (light / dark — defaults to light mode)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -194,7 +245,13 @@ export default function App() {
   // Supabase Authentication & Synchronization States
   const [sessionUser, setSessionUser] = useState<AppUser | null>(null);
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
-  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(
+    () => Boolean(supabase) && hasPersistedOrCallbackAuthHint()
+  );
+  const [postAuthIntroPhase, setPostAuthIntroPhase] = useState<'idle' | 'playing' | 'fading'>('idle');
+  const [postAuthIntroRunId, setPostAuthIntroRunId] = useState<number>(0);
+  const postAuthFadeTimerRef = useRef<number | null>(null);
+  const postAuthDoneTimerRef = useRef<number | null>(null);
   const [cloudSyncing, setCloudSyncing] = useState<boolean>(false);
   const [isSavingCloud, setIsSavingCloud] = useState<boolean>(false);
   const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
@@ -235,6 +292,99 @@ export default function App() {
     setAuthMessage(null);
     setShowAuthModal(true);
   };
+
+  const clearPostAuthIntroTimers = () => {
+    if (postAuthFadeTimerRef.current !== null) {
+      window.clearTimeout(postAuthFadeTimerRef.current);
+      postAuthFadeTimerRef.current = null;
+    }
+    if (postAuthDoneTimerRef.current !== null) {
+      window.clearTimeout(postAuthDoneTimerRef.current);
+      postAuthDoneTimerRef.current = null;
+    }
+  };
+
+  // Routes user straight into the active dashboard and removes the post-auth intro curtain
+  const finishPostAuthIntro = () => {
+    clearPostAuthIntroTimers();
+    setPostAuthIntroPhase('idle');
+    setShowAuthModal(false);
+    setShowLandingPage(false);
+  };
+
+  // Triggers the BrandMark intro animation strictly once per explicit Sign In / Sign Up completion
+  const triggerPostAuthIntro = (userId?: string | null, forceNewLoginAction = false) => {
+    try {
+      const marker = userId || 'authenticated';
+      if (!forceNewLoginAction) {
+        try {
+          if (window.sessionStorage.getItem(POST_AUTH_INTRO_PLAYED_KEY) === marker) {
+            setShowAuthModal(false);
+            setShowLandingPage(false);
+            return;
+          }
+        } catch {
+          // ignore sessionStorage errors
+        }
+      }
+
+      try {
+        window.sessionStorage.setItem(POST_AUTH_INTRO_PLAYED_KEY, marker);
+        window.sessionStorage.removeItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY);
+      } catch {
+        // ignore sessionStorage errors
+      }
+
+      setShowAuthModal(false);
+      setShowLandingPage(false);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+
+      if (prefersReducedMotionNow()) {
+        finishPostAuthIntro();
+        return;
+      }
+
+      clearPostAuthIntroTimers();
+      setPostAuthIntroRunId((n) => n + 1);
+      setPostAuthIntroPhase('playing');
+
+      // Primary animation sequence: 1680ms BrandMark animation + 320ms smooth curtain dissolve
+      postAuthFadeTimerRef.current = window.setTimeout(() => {
+        setPostAuthIntroPhase((prev) => (prev === 'playing' ? 'fading' : prev));
+      }, 1680);
+
+      postAuthDoneTimerRef.current = window.setTimeout(() => {
+        finishPostAuthIntro();
+      }, 2000);
+    } catch (err) {
+      console.error('Post-auth intro fallback triggered:', err);
+      finishPostAuthIntro();
+    }
+  };
+
+  // Independent hard watchdog & keyboard dismissal so the post-auth intro can never get stuck
+  useEffect(() => {
+    if (postAuthIntroPhase === 'idle') return;
+    const watchdog = window.setTimeout(() => {
+      finishPostAuthIntro();
+    }, 2800);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        finishPostAuthIntro();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(watchdog);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [postAuthIntroPhase]);
+
+  useEffect(() => {
+    return () => {
+      clearPostAuthIntroTimers();
+    };
+  }, []);
 
   // Auto-open for password recovery / expired-link flows; auto-close after a successful sign-in
   useEffect(() => {
@@ -325,8 +475,11 @@ export default function App() {
           setIsAuthErrorGate(false);
           setAuthError(null);
           setPendingConfirmationEmail(null);
-          if (data.session) {
-            setShowLandingPage(false);
+          if (data.session?.user) {
+            const verifiedUser = toAppUser(data.session.user);
+            updateSessionUserStable(verifiedUser);
+            setCurrentUser(verifiedUser);
+            triggerPostAuthIntro(verifiedUser.id, true);
           } else {
             setAuthMode('signin');
             setAuthMessage('Your email has been verified! You can now sign in with your password.');
@@ -853,23 +1006,81 @@ export default function App() {
     }
 
     let mounted = true;
+    const authWatchdog = window.setTimeout(() => {
+      if (mounted) setIsAuthLoading(false);
+    }, 2500);
+
+    const consumePendingOAuthIntroIfAny = (userId: string) => {
+      try {
+        const wasUrlAuthCallback = initialUrlAuthSnapshot.isAuthCallback;
+        if (wasUrlAuthCallback) {
+          initialUrlAuthSnapshot.isAuthCallback = false;
+        }
+        const pendingRaw = window.sessionStorage.getItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY);
+        if (pendingRaw) {
+          window.sessionStorage.removeItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY);
+        }
+        const pendingTs = pendingRaw ? Number(pendingRaw) : NaN;
+        const hasFreshPendingOAuth =
+          Boolean(pendingRaw) &&
+          (!Number.isFinite(pendingTs) || Date.now() - pendingTs < 15 * 60 * 1000);
+
+        if (wasUrlAuthCallback || hasFreshPendingOAuth) {
+          // Strip callback query/hash tokens so subsequent page refreshes never replay the intro
+          if (
+            /[?&]code=/.test(window.location.search || '') ||
+            /[#&]access_token=/.test(window.location.hash || '')
+          ) {
+            window.history.replaceState(
+              null,
+              '',
+              `${window.location.origin}${window.location.pathname}`
+            );
+          }
+          triggerPostAuthIntro(userId, true);
+        }
+      } catch {
+        // ignore sessionStorage errors
+      }
+    };
+
     supabase.auth
       .getSession()
       .then(({ data, error }) => {
         if (!mounted) return;
+        window.clearTimeout(authWatchdog);
         if (error) {
           console.error('Failed to read Supabase session:', error);
         }
-        if (isRecoverySession(data.session)) {
+        const recovery = isRecoverySession(data.session);
+        if (recovery) {
           setPasswordRecoveryActive(true);
           setIsPasswordRecovery(true);
           setIsAuthErrorGate(false);
         }
-        updateSessionUserStable(data.session?.user ? toAppUser(data.session.user) : null);
+        const appUser = data.session?.user ? toAppUser(data.session.user) : null;
+        updateSessionUserStable(appUser);
+        if (appUser && !recovery && !initialUrlAuthSnapshot.errorDescription) {
+          setCurrentUser(appUser);
+          consumePendingOAuthIntroIfAny(appUser.id);
+        } else if (!appUser) {
+          // Clean up any abandoned OAuth flag if no callback code/token is in flight
+          const hasCallbackInUrl =
+            /[?&]code=/.test(window.location.search || '') ||
+            /[#&]access_token=/.test(window.location.hash || '');
+          if (!hasCallbackInUrl) {
+            try {
+              window.sessionStorage.removeItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY);
+            } catch {
+              // ignore
+            }
+          }
+        }
         setIsAuthLoading(false);
       })
       .catch((err) => {
         if (!mounted) return;
+        window.clearTimeout(authWatchdog);
         console.error('Unexpected session check error:', err);
         setIsAuthLoading(false);
       });
@@ -878,7 +1089,8 @@ export default function App() {
       data: { subscription }
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
-      if (event === 'PASSWORD_RECOVERY' || isRecoverySession(session)) {
+      const recovery = event === 'PASSWORD_RECOVERY' || isRecoverySession(session);
+      if (recovery) {
         setPasswordRecoveryActive(true);
         setIsPasswordRecovery(true);
         setIsAuthErrorGate(false);
@@ -890,15 +1102,28 @@ export default function App() {
         setPasswordRecoveryActive(false);
         setIsPasswordRecovery(false);
         setIsChangingPasswordInSession(false);
+        setPostAuthIntroPhase('idle');
+        try {
+          window.sessionStorage.removeItem(POST_AUTH_INTRO_PLAYED_KEY);
+          window.sessionStorage.removeItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY);
+        } catch {
+          // ignore
+        }
       } else if (event === 'SIGNED_IN' && session?.user) {
         setPendingConfirmationEmail(null);
       }
-      updateSessionUserStable(session?.user ? toAppUser(session.user) : null);
+      const appUser = session?.user ? toAppUser(session.user) : null;
+      updateSessionUserStable(appUser);
+      if (appUser && !recovery) {
+        setCurrentUser(appUser);
+        consumePendingOAuthIntroIfAny(appUser.id);
+      }
       setIsAuthLoading(false);
     });
 
     return () => {
       mounted = false;
+      window.clearTimeout(authWatchdog);
       subscription.unsubscribe();
     };
   }, []);
@@ -941,6 +1166,7 @@ export default function App() {
 
     const hydrateCloudState = async () => {
       hydratedUidRef.current = null;
+      setCurrentUser(sessionUser);
       setCloudSyncing(true);
       setAuthError(null);
       setAuthMessage(null);
@@ -1327,16 +1553,32 @@ export default function App() {
     setAuthError(null);
     setAuthMessage(null);
     try {
+      try {
+        window.sessionStorage.removeItem(POST_AUTH_INTRO_PLAYED_KEY);
+        window.sessionStorage.setItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY, String(Date.now()));
+      } catch {
+        // ignore sessionStorage restrictions
+      }
       const redirectTo = `${window.location.origin}${window.location.pathname}`;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo }
       });
       if (error) {
+        try {
+          window.sessionStorage.removeItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY);
+        } catch {
+          // ignore
+        }
         setAuthError(error.message || 'Unable to sign in with Google right now. Please try again.');
         setIsSigningIn(false);
       }
     } catch (error: any) {
+      try {
+        window.sessionStorage.removeItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY);
+      } catch {
+        // ignore
+      }
       console.error('Google sign in failed:', error);
       setAuthError(error?.message || 'Unable to sign in with Google right now. Please try again.');
       setIsSigningIn(false);
@@ -1434,7 +1676,7 @@ export default function App() {
     setIsAuthErrorGate(false);
     try {
       if (authMode === 'signin') {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
           const isUnconfirmed =
             (error as any)?.code === 'email_not_confirmed' ||
@@ -1445,7 +1687,16 @@ export default function App() {
           setAuthError(formatAuthErrorMessage(error, 'Invalid email or password.'));
         } else {
           setPendingConfirmationEmail(null);
-          setShowLandingPage(false);
+          const signedInUser = data.session?.user
+            ? toAppUser(data.session.user)
+            : data.user
+              ? toAppUser(data.user)
+              : null;
+          if (signedInUser) {
+            updateSessionUserStable(signedInUser);
+            setCurrentUser(signedInUser);
+          }
+          triggerPostAuthIntro(signedInUser?.id, true);
         }
       } else {
         const redirectTo = `${window.location.origin}${window.location.pathname}`;
@@ -1483,7 +1734,12 @@ export default function App() {
           setPasswordInput('');
         } else {
           setPendingConfirmationEmail(null);
-          setShowLandingPage(false);
+          const signedUpUser = data.session.user ? toAppUser(data.session.user) : null;
+          if (signedUpUser) {
+            updateSessionUserStable(signedUpUser);
+            setCurrentUser(signedUpUser);
+          }
+          triggerPostAuthIntro(signedUpUser?.id, true);
         }
       }
     } catch (error: any) {
@@ -1745,6 +2001,14 @@ export default function App() {
       const { error } = await supabase.auth.signOut();
       if (error) {
         console.error('Sign out error:', error);
+      }
+      clearPostAuthIntroTimers();
+      setPostAuthIntroPhase('idle');
+      try {
+        window.sessionStorage.removeItem(POST_AUTH_INTRO_PLAYED_KEY);
+        window.sessionStorage.removeItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY);
+      } catch {
+        // ignore
       }
       setSessionUser(null);
       setCurrentUser(null);
@@ -4255,7 +4519,6 @@ export default function App() {
             userName={currentUser && !isPasswordRecovery && !isAuthErrorGate ? (currentUser.displayName || currentUser.email || 'Student') : null}
             onTriggerSignIn={() => scrollToAuthPortal('signin')}
             onTriggerSignOut={handleSignOut}
-            skipIntro={isPasswordRecovery || isAuthErrorGate}
             onLaunchSpom={handleLaunchFromLanding}
             onSelectSpomCurriculum={(subj) => {
               setLandingCurriculumTab(subj);
@@ -5314,6 +5577,46 @@ export default function App() {
     <div
       className={`min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans select-text antialiased transition-all duration-200 ${theme === 'dark' ? 'dark bg-[#070b19] text-[#e2e8f0]' : ''}`}
     >
+      {/* Post-Auth Intro Transition (plays once immediately after Sign In or Sign Up into the dashboard) */}
+      {postAuthIntroPhase !== 'idle' && (
+        <div
+          onClick={finishPostAuthIntro}
+          role="status"
+          aria-live="polite"
+          aria-label="Entering your practACE study space"
+          className={`welcome-intro-curtain fixed inset-0 z-[260] bg-[#051424] flex flex-col items-center justify-center px-4 cursor-pointer transition-opacity duration-300 ${
+            postAuthIntroPhase === 'fading' ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          <div className="flex flex-col items-center justify-center gap-3 pointer-events-none">
+            <span className="welcome-intro-heading text-sm sm:text-base font-medium text-[#e2e8f0]">
+              Welcome to your study space
+            </span>
+            <div key={`post-auth-intro-${postAuthIntroRunId}`} className="flex items-center justify-center max-w-[90vw]">
+              <BrandMark
+                showIcon
+                showTagline
+                animated
+                mode="dark"
+                align="center"
+                svgClassName="h-16 sm:h-24 md:h-28 max-w-[88vw]"
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              finishPostAuthIntro();
+            }}
+            className="welcome-skip-btn fixed top-4 right-4 sm:top-6 sm:right-6 px-3.5 py-2 text-xs font-semibold text-[#e2e8f0] hover:text-white bg-[#0d1c2d] hover:bg-[#122131] border border-white/15 rounded-lg transition-colors cursor-pointer"
+          >
+            Skip
+          </button>
+        </div>
+      )}
+
       {/* Premium Corporate Top Navbar - Official practACE Branding with Set A / Set B Switcher */}
       <header className="sticky top-0 bg-[#021027]/95 backdrop-blur-md border-b border-[#C9A84C]/35 text-white shadow-lg z-30 px-3 sm:px-5 xl:px-6 py-2.5 sm:py-3 transition-colors duration-200 dark:bg-[#021027]/95 dark:border-[#C9A84C]/35 relative">
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500 opacity-90" />
@@ -5326,7 +5629,6 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  resetWelcomeIntroForReplay();
                   setShowLandingPage(true);
                   window.scrollTo({ top: 0, behavior: 'auto' });
                 }}

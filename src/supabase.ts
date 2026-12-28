@@ -15,6 +15,7 @@ const INITIAL_AUTH_ERROR_KEY = 'practace_initial_auth_error';
 
 export interface InitialUrlAuthSnapshot {
   isRecovery: boolean;
+  isAuthCallback: boolean;
   tokenHash: string | null;
   verifyType: string | null;
   errorDescription: string | null;
@@ -29,6 +30,7 @@ function captureUrlAuthSnapshot(): InitialUrlAuthSnapshot {
   if (typeof window === 'undefined') {
     return {
       isRecovery: false,
+      isAuthCallback: false,
       tokenHash: null,
       verifyType: null,
       errorDescription: null,
@@ -51,6 +53,10 @@ function captureUrlAuthSnapshot(): InitialUrlAuthSnapshot {
 
   const errorDescription = rawErrorDesc ? rawErrorDesc.replace(/\+/g, ' ').trim() : null;
   const isRecoveryUrl = typeParam === 'recovery';
+  const hasAuthTokenOrCode = Boolean(
+    hashParams.get('access_token') || searchParams.get('code')
+  );
+  const isAuthCallback = hasAuthTokenOrCode && !isRecoveryUrl && !errorDescription;
 
   try {
     if (isRecoveryUrl) {
@@ -81,6 +87,7 @@ function captureUrlAuthSnapshot(): InitialUrlAuthSnapshot {
 
   return {
     isRecovery: isRecoveryUrl || persistedRecovery,
+    isAuthCallback,
     tokenHash,
     verifyType: typeParam,
     errorDescription: errorDescription || persistedError,
