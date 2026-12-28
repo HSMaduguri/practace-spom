@@ -4637,43 +4637,39 @@ export default function App() {
             spomMidSections={
               <>
           {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
-          <section id="spom-curriculum" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider overflow-hidden">
+          <section id="spom-curriculum" className="relative z-10 py-10 sm:py-14 px-4 sm:px-6">
             <div className="max-w-7xl mx-auto space-y-8">
-              <div className="flex items-start sm:items-end justify-between gap-4 text-left">
-                <div className="space-y-2 max-w-2xl min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
-                      Full SPOM Syllabus
+              <div className="flex flex-col items-center text-center gap-3.5">
+                <div className="pa-glass-pill px-3.5 py-1 rounded-full border inline-flex flex-wrap items-center justify-center gap-2">
+                  <span className="text-xs font-bold text-amber-700 dark:text-[#ffc174]">
+                    Full SPOM Syllabus
+                  </span>
+                  <span className="text-slate-400 dark:text-slate-500">·</span>
+                  <span
+                    key={landingCurriculumTab}
+                    className={`pa-subject-pill-morph inline-flex items-center gap-1.5 text-xs font-bold ${
+                      landingCurriculumTab === 'setA'
+                        ? 'text-sky-700 dark:text-[#7bd0ff]'
+                        : 'text-amber-800 dark:text-[#ffc174]'
+                    }`}
+                  >
+                    <span>
+                      {landingCurriculumTab === 'setA'
+                        ? 'Set A · Corporate & Economic Laws'
+                        : 'Set B · Strategic Cost & Performance Mgmt.'}
                     </span>
-                    <span className="text-slate-400 dark:text-slate-600">·</span>
-                    <span
-                      key={landingCurriculumTab}
-                      className={`pa-subject-pill-morph inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                        landingCurriculumTab === 'setA'
-                          ? 'bg-sky-500/12 text-sky-700 dark:text-[#7bd0ff] border-sky-500/30'
-                          : 'bg-amber-500/12 text-amber-800 dark:text-[#ffc174] border-amber-500/30'
-                      }`}
-                    >
-                      <span className="material-symbols-outlined text-[13px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                        {landingCurriculumTab === 'setA' ? 'balance' : 'calculate'}
-                      </span>
-                      <span>
-                        {landingCurriculumTab === 'setA'
-                          ? 'Set A · Corporate & Economic Laws'
-                          : 'Set B · Strategic Cost & Performance Mgmt.'}
-                      </span>
-                    </span>
-                  </div>
-                  <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
-                    Chapter-Wise Set A &amp; Set B Syllabus
-                  </h2>
-                  <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad]">
-                    Use the Set A and Set B icons on the right to switch between Corporate &amp; Economic Laws and SCMPE.
-                  </p>
+                  </span>
                 </div>
 
-                {/* Compact Space-Saving Icon Switcher */}
-                <div className="pt-1 sm:pt-0 pb-1 shrink-0">
+                <h2 className="text-2xl sm:text-[30px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
+                  Chapter-Wise Set A &amp; Set B Syllabus
+                </h2>
+                <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad] max-w-2xl">
+                  Switch between Corporate &amp; Economic Laws (Set A) and Strategic Cost &amp; Performance Management (Set B) below.
+                </p>
+
+                {/* Centered Space-Saving Icon Switcher */}
+                <div className="pt-1">
                   <SubjectIconSwitcher
                     value={landingCurriculumTab}
                     onChange={setLandingCurriculumTab}
@@ -4683,21 +4679,21 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Module Cards Grid with Directional Slide Cascade (9th card spans 2 cols on md so zero empty slot) */}
-              <div key={landingCurriculumTab} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
+              {/* Module Cards Grid — Centered & Glassified (9th card spans 2 cols on md so zero empty slot) */}
+              <div key={landingCurriculumTab} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-center">
                 {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod, idx) => (
                   <div
                     key={mod.code + mod.title}
                     style={{ '--stagger-idx': idx } as CSSProperties}
-                    className={`pa-surface ${landingCurriculumTab === 'setA' ? 'pa-subject-card-a' : 'pa-subject-card-b'} pa-card-lift border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 md:last:col-span-2 lg:last:col-span-1 group`}
+                    className={`pa-glass-card ${landingCurriculumTab === 'setA' ? 'pa-subject-card-a' : 'pa-subject-card-b'} pa-card-lift border rounded-2xl p-5 flex flex-col items-center justify-between gap-4 md:last:col-span-2 lg:last:col-span-1 group`}
                   >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
+                    <div className="space-y-2.5 flex flex-col items-center">
+                      <div className="flex flex-wrap items-center justify-center gap-2">
                         <span
-                          className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                             landingCurriculumTab === 'setA'
-                              ? 'bg-sky-500/12 text-sky-600 dark:text-[#7bd0ff] border border-sky-500/25'
-                              : 'bg-amber-500/12 text-amber-700 dark:text-[#ffc174] border border-amber-500/25'
+                              ? 'bg-sky-500/12 text-sky-700 dark:text-[#7bd0ff] border border-sky-500/25'
+                              : 'bg-amber-500/12 text-amber-800 dark:text-[#ffc174] border border-amber-500/25'
                           }`}
                         >
                           {mod.code}
@@ -4717,7 +4713,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleLaunchFromLanding('revision', landingCurriculumTab)}
-                      className="pt-3 border-t pa-divider flex items-center justify-between text-xs font-bold text-sky-600 dark:text-[#7bd0ff] hover:underline cursor-pointer"
+                      className="w-full pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-sky-700 dark:text-[#7bd0ff] hover:underline cursor-pointer"
                     >
                       <span>
                         {currentUser && !isPasswordRecovery && !isAuthErrorGate
@@ -5321,29 +5317,29 @@ export default function App() {
             </div>
           )}
 
-          {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) — Full-Width 12-Col Editorial Grid */}
-          <section id="landing-faq" className="py-12 sm:py-16 px-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800/80">
-            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start text-left">
-              <div className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xs">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-[#C9A84C]/40 text-[11px] font-black uppercase tracking-widest text-[#9a7b24] dark:text-[#C9A84C]">
+          {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) — Centered Glassified Stack */}
+          <section id="landing-faq" className="relative z-10 py-10 sm:py-14 px-4 sm:px-6">
+            <div className="max-w-4xl mx-auto space-y-7">
+              <div className="flex flex-col items-center text-center gap-2.5">
+                <span className="pa-glass-pill inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-xs font-bold text-amber-700 dark:text-[#ffc174]">
                   <span>Common Questions</span>
                 </span>
-                <h2 className="text-2xl sm:text-[26px] font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+                <h2 className="text-2xl sm:text-[30px] font-bold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.02em] leading-tight">
                   Frequently Asked Questions
                 </h2>
-                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-2xl">
                   Quick answers about the CA Final SPOM Set A and Set B study space, saving progress across devices, and downloading A4 PDFs.
                 </p>
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 gap-2">
+                <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => {
                       setLandingCurriculumTab('setA');
                       document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className="px-3 py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-sky-700 dark:text-[#7bd0ff] text-xs font-bold flex items-center justify-between cursor-pointer transition-colors"
+                    className="pa-glass-pill px-3.5 py-1.5 rounded-xl border text-sky-700 dark:text-[#7bd0ff] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all hover:scale-[1.02]"
                   >
-                    <span>Set A Laws</span>
+                    <span>Set A Laws Syllabus</span>
                     <ArrowRight size={12} />
                   </button>
                   <button
@@ -5352,37 +5348,37 @@ export default function App() {
                       setLandingCurriculumTab('setB');
                       document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className="px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-800 dark:text-[#ffc174] text-xs font-bold flex items-center justify-between cursor-pointer transition-colors"
+                    className="pa-glass-pill px-3.5 py-1.5 rounded-xl border text-amber-800 dark:text-[#ffc174] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all hover:scale-[1.02]"
                   >
-                    <span>Set B SCMPE</span>
+                    <span>Set B SCMPE Syllabus</span>
                     <ArrowRight size={12} />
                   </button>
                 </div>
               </div>
 
-              <div className="lg:col-span-8 space-y-2.5 text-left">
+              <div className="space-y-3">
                 {landingFaqs.map((faq, idx) => {
                   const isOpen = openFaqIdx === idx;
                   return (
                     <div
                       key={faq.q}
-                      className="rounded-xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs"
+                      className="pa-glass-card rounded-2xl border overflow-hidden transition-all"
                     >
                       <button
                         type="button"
                         onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-slate-50 dark:hover:bg-[#111936] transition-colors"
+                        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer transition-colors"
                       >
-                        <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
                           {faq.q}
                         </span>
                         <ChevronRight
                           size={16}
-                          className={`text-[#C9A84C] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}
+                          className={`text-amber-600 dark:text-[#C9A84C] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}
                         />
                       </button>
                       {isOpen && (
-                        <div className="px-5 pb-4 pt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/80 pa-accordion-content">
+                        <div className="px-5 pb-4 pt-2.5 text-xs sm:text-[13px] text-slate-600 dark:text-[#d8c3ad] leading-relaxed border-t border-slate-300/40 dark:border-white/[0.07] pa-accordion-content text-left">
                           {faq.a}
                         </div>
                       )}
@@ -5393,27 +5389,25 @@ export default function App() {
             </div>
           </section>
 
-          {/* SECTION 5: BOTTOM CTA BANNER — Flush Full-Width 2-Zone Split */}
-          <section className="py-10 sm:py-14 px-4 sm:px-6 bg-[#021027] text-white border-b border-[#C9A84C]/30">
-            <div className="max-w-7xl mx-auto rounded-2xl bg-gradient-to-br from-[#07193a] via-[#021027] to-[#0c1738] border border-[#C9A84C]/40 p-6 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-left shadow-2xl">
-              <div className="space-y-3 max-w-2xl">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[10px] font-black uppercase tracking-widest text-[#C9A84C]">
-                  <Sparkles size={12} />
-                  <span>Free for CA Final Students</span>
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                  Start preparing for SPOM Set A &amp; Set B
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  Read chapter notes, practise case scenarios and MCQs, and take timed mock tests with your progress saved across devices.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+          {/* SECTION 5: BOTTOM CTA BANNER — Seamless Centered Frosted-Glass Callout on Unified Canvas */}
+          <section className="relative z-10 pt-4 pb-14 sm:pb-16 px-4 sm:px-6">
+            <div className="max-w-7xl mx-auto pa-glass-card rounded-3xl border p-7 sm:p-10 flex flex-col items-center text-center gap-5">
+              <span className="pa-glass-pill inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-[11px] font-extrabold uppercase tracking-widest text-amber-700 dark:text-[#ffc174]">
+                <Sparkles size={12} />
+                <span>Free for CA Final Students</span>
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.02em] max-w-2xl">
+                Start preparing for SPOM Set A &amp; Set B
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-2xl">
+                Read chapter notes, practise case scenarios and MCQs, and take timed mock tests with your progress saved across devices.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                 {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
                   <button
                     type="button"
                     onClick={() => handleLaunchFromLanding('dashboard')}
-                    className="px-7 py-3.5 rounded-xl bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/25 flex items-center gap-2 cursor-pointer transition-all"
+                    className="px-7 py-3.5 rounded-xl pa-amber-btn text-sm font-extrabold flex items-center gap-2 cursor-pointer transition-all"
                   >
                     <LayoutDashboard size={16} />
                     <span>Open Study Space</span>
@@ -5424,7 +5418,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => scrollToAuthPortal('signin')}
-                      className="px-6 py-3.5 rounded-xl bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/25 flex items-center gap-2 cursor-pointer transition-all"
+                      className="px-6 py-3.5 rounded-xl pa-amber-btn text-sm font-extrabold flex items-center gap-2 cursor-pointer transition-all"
                     >
                       <span>Sign In to Study Space</span>
                       <ArrowRight size={15} />
@@ -5432,7 +5426,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => scrollToAuthPortal('signup')}
-                      className="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-sm font-bold cursor-pointer transition-colors"
+                      className="pa-glass-subcard px-6 py-3.5 rounded-xl border text-slate-900 dark:text-[#F8FAFC] text-sm font-bold cursor-pointer transition-all"
                     >
                       Create Free Account
                     </button>
