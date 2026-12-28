@@ -354,14 +354,14 @@ export default function App() {
       setPostAuthIntroRunId((n) => n + 1);
       setPostAuthIntroPhase('playing');
 
-      // Primary animation sequence: 1680ms BrandMark animation + 320ms smooth curtain dissolve
+      // Primary animation sequence: 7800ms original BrandMark animation + 350ms smooth curtain dissolve
       postAuthFadeTimerRef.current = window.setTimeout(() => {
         setPostAuthIntroPhase((prev) => (prev === 'playing' ? 'fading' : prev));
-      }, 1680);
+      }, 7800);
 
       postAuthDoneTimerRef.current = window.setTimeout(() => {
         finishPostAuthIntro();
-      }, 2000);
+      }, 8150);
     } catch (err) {
       console.error('Post-auth intro fallback triggered:', err);
       finishPostAuthIntro();
@@ -373,7 +373,7 @@ export default function App() {
     if (postAuthIntroPhase === 'idle') return;
     const watchdog = window.setTimeout(() => {
       finishPostAuthIntro();
-    }, 2800);
+    }, 9500);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
         finishPostAuthIntro();
@@ -4114,97 +4114,97 @@ export default function App() {
   if (!currentUser || isPasswordRecovery || isAuthErrorGate || showLandingPage) {
     const landingSetAModules = [
       {
-        code: 'Module 1 · Ch 1',
-        title: 'Appointment and qualifications of directors',
-        highlights: 'DIN, independent directors, woman director, rotational directors and disqualifications (Sec 149–172)'
+        code: 'Part I • Ch 1',
+        title: 'Appointment & Qualifications of Directors',
+        highlights: 'DIN, Independent Directors, Woman Director, Rotational vs. Non-Rotational, Disqualifications (Sec 149–172)'
       },
       {
-        code: 'Module 1 · Ch 2',
-        title: 'Appointment and remuneration of managerial personnel',
-        highlights: 'MD/WTD/Manager, Schedule V ceilings, KMP rules and managerial remuneration limits (Sec 196–205)'
+        code: 'Part I • Ch 2',
+        title: 'Appointment & Remuneration of Managerial Personnel',
+        highlights: 'MD/WTD/Manager, Schedule V ceilings, KMP mandates, Managerial Remuneration limits (Sec 196–205)'
       },
       {
-        code: 'Module 1 · Ch 3',
-        title: 'Meetings of Board and its powers',
-        highlights: 'Quorum, video conferencing, Audit/NRC/SRC committees, loan and investment limits, related parties (Sec 173–195)'
+        code: 'Part I • Ch 3',
+        title: 'Meetings of Board & Its Powers',
+        highlights: 'Quorum, Video Conferencing, Audit/NRC/SRC Committees, Loan & Investment thresholds, Related Party (Sec 173–195)'
       },
       {
-        code: 'Module 1 · Ch 4–5',
-        title: 'Inspection, inquiry, investigation and compromises',
-        highlights: 'SFIO investigation, search and seizure, NCLT schemes of arrangement, fast-track and cross-border mergers (Sec 206–240)'
+        code: 'Part I • Ch 4–5',
+        title: 'Inspection, Inquiry, Investigation & Compromises',
+        highlights: 'SFIO Investigation, Search & Seizure, NCLT Schemes of Arrangement, Fast-Track Mergers & Cross-Border (Sec 206–240)'
       },
       {
-        code: 'Module 1 · Ch 6–10',
-        title: 'Oppression, winding up, NCLT, MCA21 e-filing and ethics',
-        highlights: 'Class action suits (Sec 241–246), winding up, valuers, strike off, NCLT/special courts (Ch 9) and MCA21 v3.0 & ethics (Ch 10)'
+        code: 'Part I • Ch 6–9',
+        title: 'Oppression, Mismanagement, Winding Up & Producer Cos.',
+        highlights: 'Class Action Suits (Sec 241–246), Compulsory Winding Up, Foreign Companies, Strike Off, Valuers & Nidhi Rules'
       },
       {
-        code: 'Module 2 · Sec B · Ch 1',
-        title: 'SEBI Act, 1992 and SEBI (LODR) Regulations, 2015',
-        highlights: 'Insider trading penalties, board composition, compliance timelines, ICDR, SAST and material subsidiary rules'
+        code: 'Part II • Ch 1',
+        title: 'SEBI Act, 1992 & SEBI (LODR) Regulations, 2015',
+        highlights: 'Insider Trading penalties, Board Composition, Quarterly/Annual Compliance Timelines & Material Subsidiary Rules'
       },
       {
-        code: 'Module 2 · Part II · Ch 1',
+        code: 'Part III • Ch 1',
         title: 'Foreign Exchange Management Act (FEMA), 1999',
-        highlights: 'Residential status, LRS USD 2,50,000 current account schedules, ODI/ECB rules and compounding'
+        highlights: 'Residential Status, LRS USD 2,50,000 Schedule I/II/III Current Account Rules, ODI/ECB & Compounding'
       },
       {
-        code: 'Module 2 · Part II · Ch 2',
+        code: 'Part III • Ch 2',
         title: 'Foreign Contribution (Regulation) Act (FCRA), 2010',
-        highlights: 'Prohibited persons (Sec 3), 20% administrative expense cap, designated SBI account and 5-year renewal'
+        highlights: 'Prohibited Persons (Sec 3), 20% Administrative Expense Cap, FCRA Designated SBI Account & 5-Year Renewal'
       },
       {
-        code: 'Module 2 · Part II · Ch 3',
+        code: 'Part III • Ch 3',
         title: 'Insolvency and Bankruptcy Code (IBC), 2016',
-        highlights: 'Rs. 1 crore default threshold, 180/270/330-day CIRP timeline, CoC 66% voting and Sec 29A ineligibility'
+        highlights: 'Rs. 1 Crore Default Threshold, 180/270/330-Day CIRP Timeline, CoC 66% Voting, Sec 29A Ineligibility & Waterfall (Sec 53)'
       }
     ];
 
     const landingSetBModules = [
       {
-        code: 'Ch 1',
+        code: 'Module 01',
         title: 'Introduction to Strategic Cost Management',
-        highlights: 'Value chain analysis (Porter), cost leadership vs. differentiation and structural/executional cost drivers'
+        highlights: 'Value Chain Analysis (Porter), Strategic Positioning (Cost Leadership vs. Differentiation) & Value Shop Model'
       },
       {
-        code: 'Ch 2',
-        title: 'Modern business environment and cost of quality',
-        highlights: 'PAF model (conformance vs. non-conformance), TQM, Theory of Constraints and push/pull supply chains'
+        code: 'Module 02',
+        title: 'Modern Business Environment & Cost of Quality',
+        highlights: 'PAF Model (Prevention, Appraisal, Internal/External Failure), TQM, Theory of Constraints & Supply Chain'
       },
       {
-        code: 'Ch 3',
-        title: 'Lean system and innovation (JIT, TPM, OEE, Six Sigma)',
-        highlights: 'Nakajima OEE (Availability × Performance × Quality), 6 Big Losses, Kaizen, 5S, Kanban and DMAIC/DMADV'
+        code: 'Module 03',
+        title: 'Lean System & Innovation (JIT, TPM, OEE, Six Sigma)',
+        highlights: 'Nakajima OEE (Availability × Performance × Quality), 6 Big Losses, Kaizen, 5S, Kanban & DMAIC/DMADV'
       },
       {
-        code: 'Ch 4',
-        title: 'Specialist cost management techniques',
-        highlights: 'Target costing and value engineering, life cycle costing, Throughput Accounting Ratio (TPAR) and EMA'
+        code: 'Module 04',
+        title: 'Specialist Cost Management Techniques',
+        highlights: 'Target Costing & Value Engineering, Life Cycle Costing, Throughput Accounting Ratio (TPAR) & Environmental EMA'
       },
       {
-        code: 'Ch 5',
-        title: 'Emerging business models and relevant costing decisions',
-        highlights: 'Make-or-buy, shut down vs. continue, limiting factors, incremental contribution and sunk cost rules'
+        code: 'Module 05–06',
+        title: 'Decision Making & Relevant Costing Analysis',
+        highlights: 'Make-or-Buy, Shut Down vs. Continue, Minimum Pricing, Limiting Factor, Incremental Contribution & Sunk Cost Traps'
       },
       {
-        code: 'Ch 6–7',
-        title: 'Strategic revenue, profit management and pricing',
-        highlights: 'Skimming vs. penetration, Pareto 80/20 profit analysis, price elasticity, Activity-Based Management and life-cycle pricing'
+        code: 'Module 07',
+        title: 'Pricing Decisions & Strategic Pricing Models',
+        highlights: 'Skimming vs. Penetration, Pareto 80/20 Profit Analysis, Price Elasticity, Sealed Bid & Life-Cycle Pricing'
       },
       {
-        code: 'Ch 8–11',
-        title: 'Strategic performance management and reporting',
-        highlights: 'Balanced Scorecard, Fitzgerald & Moon building blocks, Performance Pyramid, EVA, NFP VFM and triple bottom line'
+        code: 'Module 08',
+        title: 'Performance Evaluation & Balanced Scorecard',
+        highlights: 'Kaplan & Norton 4 Perspectives, Fitzgerald & Moon Building Blocks, Performance Pyramid, EVA & Triple Bottom Line'
       },
       {
-        code: 'Ch 12',
-        title: 'Divisional transfer pricing',
-        highlights: 'Minimum (marginal cost + opportunity cost) vs. maximum transfer price, dual rate, tax impact and goal congruence'
+        code: 'Module 09',
+        title: 'Divisional Transfer Pricing',
+        highlights: 'Minimum (Variable Cost + Opportunity Cost) vs. Maximum Transfer Price, Dual Rate, International Tax & Goal Congruence'
       },
       {
-        code: 'Ch 13',
-        title: 'Standard costing and advanced variances',
-        highlights: 'Planning vs. operational variances, market size and market share variances, mix/yield and behavioural aspects'
+        code: 'Module 10–12',
+        title: 'Strategic Operating Income, Budgetary & Standard Costing',
+        highlights: 'Growth/Price-Recovery/Productivity Components, ABB/ZBB, Planning vs. Operational Variances & Market Size/Share'
       }
     ];
 
@@ -4257,7 +4257,7 @@ export default function App() {
         a: 'practACE covers both CA Final Self-Paced Online Modules: Set A (Corporate and Economic Laws) and Set B (Strategic Cost and Performance Management). Inside your study space, you get multi-question case scenarios, chapter-wise MCQs, short chapter notes, formula and statutory limit sheets, flashcards, 9 interactive calculators, a 25-minute mock test, and A4 PDF downloads.'
       },
       {
-        q: 'How should I use practACE to prepare?',
+        q: 'How does practACE help me prepare for SPOM exams?',
         a: 'SPOM exams focus on 2-mark case scenario questions where small statutory provisos or relevant-cost rules change the answer. Here you can read short chapter notes first, check numerical thresholds or costing formulas in the calculators, practise case scenarios with clear explanations of common mistakes, and test your timing with a 25-minute mock exam.'
       },
       {
@@ -4525,6 +4525,7 @@ export default function App() {
             userName={currentUser && !isPasswordRecovery && !isAuthErrorGate ? (currentUser.displayName || currentUser.email || 'Student') : null}
             onTriggerSignIn={() => scrollToAuthPortal('signin')}
             onTriggerSignOut={handleSignOut}
+            skipIntro={isPasswordRecovery || isAuthErrorGate}
             onLaunchSpom={handleLaunchFromLanding}
             onSelectSpomCurriculum={(subj) => {
               setLandingCurriculumTab(subj);
@@ -4546,193 +4547,103 @@ export default function App() {
                 handleLaunchFromLanding('dashboard');
               }
             }}
-            chaptersSection={
-              <section
-                id="spom-curriculum"
-                className="w-full py-10 sm:py-12 border-b pa-divider"
-              >
-                <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 text-left">
-                  <div className="flex flex-col gap-4">
-                    <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.015em] text-slate-900 dark:text-[#F8FAFC]">
-                      Chapters in Set A and Set B
-                    </h2>
-
-                    {/* Two labelled tabs */}
-                    <div
-                      role="tablist"
-                      aria-label="Chapters in Set A and Set B"
-                      className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-xl border bg-slate-200/70 dark:bg-[#0d1c2d] border-slate-300/70 dark:border-white/[0.08]"
-                    >
-                      {([
-                        {
-                          id: 'setA' as const,
-                          label: 'Set A: Corporate and Economic Laws'
-                        },
-                        {
-                          id: 'setB' as const,
-                          label: 'Set B: Strategic Cost and Performance Management'
-                        }
-                      ]).map((tab) => {
-                        const isSelected = landingCurriculumTab === tab.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={isSelected}
-                            onClick={() => setLandingCurriculumTab(tab.id)}
-                            className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-left sm:text-center transition-colors cursor-pointer ${
-                              isSelected
-                                ? 'bg-[#f59e0b] text-[#451a03] font-bold'
-                                : 'text-slate-700 dark:text-[#d4e4fa] hover:bg-white/60 dark:hover:bg-[#122131]'
-                            }`}
-                          >
-                            {tab.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Chapters Grid (9th card spans 2 cols on md so zero empty slot) */}
-                  <div
-                    key={landingCurriculumTab}
-                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left"
-                  >
-                    {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod) => (
-                      <div
-                        key={mod.code + mod.title}
-                        className="pa-surface border rounded-xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 md:last:col-span-2 lg:last:col-span-1"
-                      >
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold ${
-                                landingCurriculumTab === 'setA'
-                                  ? 'bg-sky-500/12 text-sky-700 dark:text-[#7bd0ff] border border-sky-500/25'
-                                  : 'bg-amber-500/12 text-amber-800 dark:text-[#ffc174] border border-amber-500/25'
-                              }`}
-                            >
-                              {mod.code}
-                            </span>
-                            <span className="text-[11px] font-medium text-slate-500 dark:text-[#94a3b8]">
-                              Notes · Cases · MCQs
-                            </span>
-                          </div>
-                          <h3 className="text-[15px] font-bold text-slate-900 dark:text-[#F8FAFC] leading-snug">
-                            {mod.title}
-                          </h3>
-                          <p className="text-[13px] pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
-                            {mod.highlights}
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => handleLaunchFromLanding('revision', landingCurriculumTab)}
-                          className="pt-3 border-t pa-divider text-left text-xs font-semibold text-sky-700 dark:text-[#7bd0ff] hover:underline cursor-pointer"
-                        >
-                          {currentUser && !isPasswordRecovery && !isAuthErrorGate
-                            ? 'Open chapter'
-                            : 'Sign in free to open'}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </section>
-            }
-            faqAndSignupSections={
+            spomMidSections={
               <>
-                {/* 5. Frequently asked questions */}
-                <section
-                  id="landing-faq"
-                  className="w-full py-10 sm:py-12 border-b pa-divider"
-                >
-                  <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 text-left">
-                    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.015em]">
-                      Common questions
-                    </h2>
-
-                    <div className="space-y-2.5 text-left">
-                      {landingFaqs.map((faq, idx) => {
-                        const isOpen = openFaqIdx === idx;
-                        return (
-                          <div
-                            key={faq.q}
-                            className="rounded-xl pa-surface border overflow-hidden"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                              className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-slate-50 dark:hover:bg-[#122131] transition-colors"
-                            >
-                              <span className="text-sm font-semibold text-slate-900 dark:text-[#F8FAFC]">
-                                {faq.q}
-                              </span>
-                              <ChevronRight
-                                size={16}
-                                className={`text-amber-600 dark:text-[#f59e0b] shrink-0 transition-transform duration-200 ${
-                                  isOpen ? 'rotate-90' : ''
-                                }`}
-                              />
-                            </button>
-                            {isOpen && (
-                              <div className="px-5 pb-4 pt-2.5 text-xs sm:text-sm text-slate-600 dark:text-[#d8c3ad] leading-relaxed border-t pa-divider">
-                                {faq.a}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+          {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
+          <section id="spom-curriculum" className="py-12 sm:py-16 px-4 sm:px-6 border-b pa-divider overflow-hidden">
+            <div className="max-w-7xl mx-auto space-y-8">
+              <div className="flex items-start sm:items-end justify-between gap-4 text-left">
+                <div className="space-y-2 max-w-2xl min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-amber-600 dark:text-[#ffc174]">
+                      Full SPOM Syllabus
+                    </span>
+                    <span className="text-slate-400 dark:text-slate-600">·</span>
+                    <span
+                      key={landingCurriculumTab}
+                      className={`pa-subject-pill-morph inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                        landingCurriculumTab === 'setA'
+                          ? 'bg-sky-500/12 text-sky-700 dark:text-[#7bd0ff] border-sky-500/30'
+                          : 'bg-amber-500/12 text-amber-800 dark:text-[#ffc174] border-amber-500/30'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[13px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                        {landingCurriculumTab === 'setA' ? 'balance' : 'calculate'}
+                      </span>
+                      <span>
+                        {landingCurriculumTab === 'setA'
+                          ? 'Set A · Corporate & Economic Laws'
+                          : 'Set B · Strategic Cost & Performance Mgmt.'}
+                      </span>
+                    </span>
                   </div>
-                </section>
+                  <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
+                    Chapter-Wise Set A &amp; Set B Syllabus
+                  </h2>
+                  <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad]">
+                    Use the Set A and Set B icons on the right to switch between Corporate &amp; Economic Laws and SCMPE.
+                  </p>
+                </div>
 
-                {/* 6. Sign-up */}
-                <section className="w-full py-10 sm:py-12 border-b pa-divider">
-                  <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="rounded-xl pa-surface border p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5 text-left">
-                      <div className="space-y-1.5 max-w-2xl">
-                        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.015em]">
-                          Start revising for Set A and Set B
-                        </h2>
-                        <p className="text-sm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
-                          Read chapter notes, practise case scenarios and multiple choice questions, and save your progress across devices.
-                        </p>
-                      </div>
+                {/* Compact Space-Saving Icon Switcher */}
+                <div className="pt-1 sm:pt-0 pb-1 shrink-0">
+                  <SubjectIconSwitcher
+                    value={landingCurriculumTab}
+                    onChange={setLandingCurriculumTab}
+                    variant="landing"
+                    layoutGroupId="landing-subject-switcher"
+                  />
+                </div>
+              </div>
 
-                      <div className="flex flex-wrap items-center gap-3 shrink-0">
-                        {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
-                          <button
-                            type="button"
-                            onClick={() => handleLaunchFromLanding('dashboard')}
-                            className="h-11 px-5 rounded-lg bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] text-sm font-bold flex items-center justify-center cursor-pointer transition-colors"
-                          >
-                            Open study space
-                          </button>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => scrollToAuthPortal('signup')}
-                              className="h-11 px-5 rounded-lg bg-[#f59e0b] hover:bg-[#fbbf24] text-[#451a03] text-sm font-bold flex items-center justify-center cursor-pointer transition-colors"
-                            >
-                              Create free account
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => scrollToAuthPortal('signin')}
-                              className="h-11 px-5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#122131] dark:hover:bg-[#172a3e] text-slate-900 dark:text-[#F8FAFC] border border-slate-300 dark:border-white/[0.1] text-sm font-semibold flex items-center justify-center cursor-pointer transition-colors"
-                            >
-                              Sign in
-                            </button>
-                          </>
-                        )}
+              {/* Module Cards Grid with Directional Slide Cascade (9th card spans 2 cols on md so zero empty slot) */}
+              <div key={landingCurriculumTab} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
+                {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod, idx) => (
+                  <div
+                    key={mod.code + mod.title}
+                    style={{ '--stagger-idx': idx } as CSSProperties}
+                    className={`pa-surface ${landingCurriculumTab === 'setA' ? 'pa-subject-card-a' : 'pa-subject-card-b'} pa-card-lift border rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/45 md:last:col-span-2 lg:last:col-span-1 group`}
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                            landingCurriculumTab === 'setA'
+                              ? 'bg-sky-500/12 text-sky-600 dark:text-[#7bd0ff] border border-sky-500/25'
+                              : 'bg-amber-500/12 text-amber-700 dark:text-[#ffc174] border border-amber-500/25'
+                          }`}
+                        >
+                          {mod.code}
+                        </span>
+                        <span className="text-[10px] font-semibold text-slate-500 dark:text-[#94a3b8]">
+                          Notes · Cases · MCQs
+                        </span>
                       </div>
+                      <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-[#F8FAFC] leading-snug">
+                        {mod.title}
+                      </h3>
+                      <p className="text-xs pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
+                        {mod.highlights}
+                      </p>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchFromLanding('revision', landingCurriculumTab)}
+                      className="pt-3 border-t pa-divider flex items-center justify-between text-xs font-bold text-sky-600 dark:text-[#7bd0ff] hover:underline cursor-pointer"
+                    >
+                      <span>
+                        {currentUser && !isPasswordRecovery && !isAuthErrorGate
+                          ? `Open ${landingCurriculumTab === 'setA' ? 'Set A' : 'Set B'} Chapter`
+                          : 'Sign In to Open Chapter'}
+                      </span>
+                      <ArrowRight size={13} />
+                    </button>
                   </div>
-                </section>
+                ))}
+              </div>
+            </div>
+          </section>
               </>
             }
           />
@@ -5323,23 +5234,144 @@ export default function App() {
             </div>
           )}
 
+          {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) — Full-Width 12-Col Editorial Grid */}
+          <section id="landing-faq" className="py-12 sm:py-16 px-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800/80">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start text-left">
+              <div className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-[#C9A84C]/40 text-[11px] font-black uppercase tracking-widest text-[#9a7b24] dark:text-[#C9A84C]">
+                  <span>Common Questions</span>
+                </span>
+                <h2 className="text-2xl sm:text-[26px] font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+                  Frequently Asked Questions
+                </h2>
+                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Quick answers about the CA Final SPOM Set A and Set B study space, saving progress across devices, and downloading A4 PDFs.
+                </p>
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLandingCurriculumTab('setA');
+                      document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="px-3 py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-sky-700 dark:text-[#7bd0ff] text-xs font-bold flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <span>Set A Laws</span>
+                    <ArrowRight size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLandingCurriculumTab('setB');
+                      document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-800 dark:text-[#ffc174] text-xs font-bold flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <span>Set B SCMPE</span>
+                    <ArrowRight size={12} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8 space-y-2.5 text-left">
+                {landingFaqs.map((faq, idx) => {
+                  const isOpen = openFaqIdx === idx;
+                  return (
+                    <div
+                      key={faq.q}
+                      className="rounded-xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-slate-50 dark:hover:bg-[#111936] transition-colors"
+                      >
+                        <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                          {faq.q}
+                        </span>
+                        <ChevronRight
+                          size={16}
+                          className={`text-[#C9A84C] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="px-5 pb-4 pt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/80 pa-accordion-content">
+                          {faq.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 5: BOTTOM CTA BANNER — Flush Full-Width 2-Zone Split */}
+          <section className="py-10 sm:py-14 px-4 sm:px-6 bg-[#021027] text-white border-b border-[#C9A84C]/30">
+            <div className="max-w-7xl mx-auto rounded-2xl bg-gradient-to-br from-[#07193a] via-[#021027] to-[#0c1738] border border-[#C9A84C]/40 p-6 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-left shadow-2xl">
+              <div className="space-y-3 max-w-2xl">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[10px] font-black uppercase tracking-widest text-[#C9A84C]">
+                  <Sparkles size={12} />
+                  <span>Free for CA Final Students</span>
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                  Start preparing for SPOM Set A &amp; Set B
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Read chapter notes, practise case scenarios and MCQs, and take timed mock tests with your progress saved across devices.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
+                  <button
+                    type="button"
+                    onClick={() => handleLaunchFromLanding('dashboard')}
+                    className="px-7 py-3.5 rounded-xl bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/25 flex items-center gap-2 cursor-pointer transition-all"
+                  >
+                    <LayoutDashboard size={16} />
+                    <span>Open Study Space</span>
+                    <ArrowRight size={15} />
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => scrollToAuthPortal('signin')}
+                      className="px-6 py-3.5 rounded-xl bg-[#C9A84C] hover:bg-[#b0913e] text-slate-950 text-sm font-black uppercase tracking-wider shadow-lg shadow-[#C9A84C]/25 flex items-center gap-2 cursor-pointer transition-all"
+                    >
+                      <span>Sign In to Study Space</span>
+                      <ArrowRight size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollToAuthPortal('signup')}
+                      className="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-sm font-bold cursor-pointer transition-colors"
+                    >
+                      Create Free Account
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
         </main>
 
-        {/* 8. Landing Page Footer — Left-Aligned Columns Sharing Identical max-w-7xl Width & Left Edge */}
-        <footer className="w-full pa-footer text-slate-400 text-xs pt-10 pb-10 border-t relative">
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            {/* Top 4-Column Left-Aligned Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 items-start text-left w-full">
+        {/* Landing Page Footer — Full-Width Midnight Navy Footer */}
+        <footer className="w-full pa-footer text-slate-400 text-xs pt-12 pb-8 px-6 sm:px-10 lg:px-14 xl:px-20 border-t tracking-wide relative">
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#d6a836]/70 to-transparent" />
+          <div className="w-full max-w-[1600px] mx-auto space-y-8">
+            {/* Top 4-Column Evenly Spread Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 xl:gap-16 items-start justify-between text-left w-full">
               {/* Column 1: Brand Identity, Motto & Community */}
-              <div className="space-y-3.5 text-left">
+              <div className="space-y-3.5">
                 <button
                   type="button"
                   onClick={() => {
                     setShowLandingPage(true);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  aria-label="Go to practACE home page"
-                  className="cursor-pointer focus:outline-none text-left"
+                  aria-label="Go to practACE Landing Home Page"
+                  className="cursor-pointer focus:outline-none"
                 >
                   <PractAceLogo
                     mode="dark"
@@ -5347,26 +5379,27 @@ export default function App() {
                     className="h-10 sm:h-11 w-auto"
                   />
                 </button>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  CA Final Self-Paced Online Module (SPOM) study space for <strong className="text-slate-200 font-semibold">Set A (Corporate and Economic Laws)</strong> and <strong className="text-slate-200 font-semibold">Set B (Strategic Cost and Performance Management)</strong>.
+                <p className="text-[11px] text-slate-400 leading-relaxed max-w-sm">
+                  CA Final Self-Paced Online Module (SPOM) study space for <strong className="text-slate-200">Set A (Corporate &amp; Economic Laws)</strong> and <strong className="text-slate-200">Set B (Strategic Cost &amp; Performance Management)</strong>.
                 </p>
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
                   <a
                     href="https://www.linkedin.com/company/pract-ace/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-[#0A66C2]/25 text-slate-200 hover:text-sky-300 border border-slate-700 hover:border-[#0A66C2]/60 text-[11px] font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-[#0A66C2]/25 text-slate-200 hover:text-sky-300 border border-slate-700 hover:border-[#0A66C2]/60 text-[11px] font-bold transition-all"
                     title="Visit practACE on LinkedIn"
                   >
                     <Linkedin size={12} className="text-sky-400" />
                     <span>LinkedIn</span>
+                    <ExternalLink size={10} className="opacity-70" />
                   </a>
                   <a
                     href="https://discord.gg/buecjd45u"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-[#5865F2]/25 text-slate-200 hover:text-indigo-300 border border-slate-700 hover:border-[#5865F2]/60 text-[11px] font-semibold transition-colors"
-                    title="Join practACE Discord community"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-[#5865F2]/25 text-slate-200 hover:text-indigo-300 border border-slate-700 hover:border-[#5865F2]/60 text-[11px] font-bold transition-all"
+                    title="Join practACE Discord Community"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -5377,176 +5410,204 @@ export default function App() {
                       <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
                     </svg>
                     <span>Discord</span>
+                    <ExternalLink size={10} className="opacity-70" />
                   </a>
                   <a
                     href="https://forms.gle/PzWDLK1F3PsobrFL6"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-[#C9A84C]/20 text-slate-200 hover:text-amber-300 border border-slate-700 hover:border-[#C9A84C]/60 text-[11px] font-semibold transition-colors whitespace-nowrap"
-                    title="Share feedback on practACE"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-[#C9A84C]/20 text-slate-200 hover:text-amber-300 border border-slate-700 hover:border-[#C9A84C]/60 text-[11px] font-bold transition-all whitespace-nowrap"
+                    title="Share Feedback on practACE"
                   >
                     <MessageSquare size={12} className="text-[#C9A84C]" />
                     <span>Feedback</span>
+                    <ExternalLink size={10} className="opacity-70" />
                   </a>
                 </div>
               </div>
 
-              {/* Column 2: Notes and revision (Left-Aligned) */}
-              <div className="space-y-3 text-left">
-                <h4 className="text-xs font-bold text-[#C9A84C] pb-1.5 border-b border-slate-800/80">
-                  Notes and revision
+              {/* Column 2: Notes & Revision */}
+              <div className="space-y-3 lg:justify-self-center">
+                <h4 className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C] pb-1 border-b border-slate-800/80">
+                  Notes &amp; Revision
                 </h4>
-                <ul className="space-y-2 text-xs font-medium">
+                <ul className="space-y-2 text-[11px] font-semibold">
                   <li>
                     <button
                       type="button"
                       onClick={() => openAppWorkspaceFromLanding('dashboard')}
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer text-left"
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Progress dashboard
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
+                      <span>Progress Dashboard</span>
                     </button>
                   </li>
                   <li>
                     <button
                       type="button"
                       onClick={() => openAppWorkspaceFromLanding('revision', activeSubject, { revisionView: 'study' })}
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer text-left"
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Crux notes
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
+                      <span>Chapter Summary Notes</span>
                     </button>
                   </li>
                   <li>
                     <button
                       type="button"
                       onClick={() => openAppWorkspaceFromLanding('revision', activeSubject, { revisionView: activeSubject === 'setA' ? 'study' : 'frameworks' })}
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer text-left"
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Time limits and penalty charts
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
+                      <span>Section &amp; Formula Charts</span>
                     </button>
                   </li>
                   <li>
                     <button
                       type="button"
                       onClick={() => openAppWorkspaceFromLanding('revision', activeSubject, { revisionView: 'flashcards' })}
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer text-left"
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Recall cards (220+)
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
+                      <span>Revision Flashcards (220+)</span>
                     </button>
                   </li>
                   <li>
                     <button
                       type="button"
                       onClick={() => openAppWorkspaceFromLanding('sandbox')}
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer text-left"
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Simulators
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
+                      <span>Limit &amp; Formula Calculators</span>
                     </button>
                   </li>
                 </ul>
               </div>
 
-              {/* Column 3: Practice and mock tests (Left-Aligned) */}
-              <div className="space-y-3 text-left">
-                <h4 className="text-xs font-bold text-[#C9A84C] pb-1.5 border-b border-slate-800/80">
-                  Practice and mock tests
+              {/* Column 3: Practice & Mock Tests */}
+              <div className="space-y-3 lg:justify-self-center">
+                <h4 className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C] pb-1 border-b border-slate-800/80">
+                  Practice &amp; Mock Tests
                 </h4>
-                <ul className="space-y-2 text-xs font-medium">
+                <ul className="space-y-2 text-[11px] font-semibold">
                   <li>
                     <button
                       type="button"
                       onClick={() => openAppWorkspaceFromLanding('practice', activeSubject, { practiceView: 'cases' })}
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer text-left"
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Case scenarios (80)
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
+                      <span>Case Scenarios (80+)</span>
                     </button>
                   </li>
                   <li>
                     <button
                       type="button"
                       onClick={() => openAppWorkspaceFromLanding('practice', activeSubject, { practiceView: 'general' })}
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer text-left"
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Multiple choice questions (800+)
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
+                      <span>Chapter-Wise MCQs</span>
                     </button>
                   </li>
                   <li>
                     <button
                       type="button"
                       onClick={() => openAppWorkspaceFromLanding('practice', activeSubject, { practiceView: 'saved' })}
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer text-left"
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Saved questions and notes
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
+                      <span>Bookmarked Questions</span>
                     </button>
                   </li>
                   <li>
                     <button
                       type="button"
                       onClick={() => openAppWorkspaceFromLanding('mock')}
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer text-left"
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      25-minute mock tests
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
+                      <span>25-Min Mock Test</span>
                     </button>
                   </li>
                   <li>
                     <button
                       type="button"
-                      onClick={() => openAppWorkspaceFromLanding('revision', activeSubject, { revisionView: 'study' })}
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer text-left"
+                      onClick={() => openAppWorkspaceFromLanding('sandbox')}
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Download as PDF
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
+                      <span>Interactive Calculators</span>
                     </button>
                   </li>
                 </ul>
               </div>
 
-              {/* Column 4: Subjects and directory (Left-Aligned, XML sitemap hidden) */}
-              <div className="space-y-3 text-left">
-                <h4 className="text-xs font-bold text-[#C9A84C] pb-1.5 border-b border-slate-800/80">
-                  Subjects and directory
+              {/* Column 4: Subjects & Sitemap Directory */}
+              <div className="space-y-3 lg:justify-self-end">
+                <h4 className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C] pb-1 border-b border-slate-800/80">
+                  SPOM Subjects &amp; Links
                 </h4>
-                <ul className="space-y-2 text-xs font-medium">
+                <ul className="space-y-2 text-[11px] font-semibold">
                   <li>
                     <button
                       type="button"
                       onClick={() => openAppWorkspaceFromLanding('dashboard', 'setA')}
-                      className="text-slate-300 hover:text-sky-400 transition-colors cursor-pointer text-left"
+                      className="text-slate-300 hover:text-blue-400 transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Set A: Corporate and Economic Laws (14 chapters)
+                      <span className="w-1 h-1 rounded-full bg-blue-400" />
+                      <span>Set A: Corporate &amp; Economic Laws (14 Chaps)</span>
                     </button>
                   </li>
                   <li>
                     <button
                       type="button"
                       onClick={() => openAppWorkspaceFromLanding('dashboard', 'setB')}
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer text-left"
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Set B: Strategic Cost and Performance Management (13 chapters)
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]" />
+                      <span>Set B: Strategic Cost Management (10 Chaps)</span>
                     </button>
                   </li>
                   <li>
                     <button
                       type="button"
                       onClick={() => setActiveLegalDoc('sitemap')}
-                      className="text-[#C9A84C] hover:underline font-semibold transition-colors cursor-pointer text-left"
+                      className="text-[#C9A84C] hover:underline font-black transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Full site map
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]" />
+                      <span>Full Site Map →</span>
                     </button>
                   </li>
                   <li>
                     <a
                       href="#landing-faq"
-                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer inline-block"
+                      className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      Common questions
+                      <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />
+                      <span>Common Questions (FAQ)</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="./sitemap.xml"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-slate-400 hover:text-[#C9A84C] inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <span className="w-1 h-1 rounded-full bg-slate-500" />
+                      <span>XML Sitemap Index</span>
+                      <ExternalLink size={10} />
                     </a>
                   </li>
                 </ul>
               </div>
             </div>
 
-            {/* Bottom Legal, Non-Affiliation Statement & Non-Overlapping Top Button */}
-            <div className="pt-5 border-t border-slate-800/90 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs w-full text-left">
-              <div className="flex flex-wrap items-center justify-start gap-x-5 gap-y-2 font-medium">
+            {/* Bottom Legal, Security & Governance Bar — Evenly Distributed Full Width */}
+            <div className="pt-5 border-t border-slate-800/90 flex flex-col xl:flex-row items-center justify-between gap-4 text-[11px] w-full">
+              <div className="flex flex-wrap items-center justify-center xl:justify-start gap-x-6 gap-y-2 font-bold">
                 {legalDocTabs.map((doc) => (
                   <button
                     key={doc.id}
@@ -5558,23 +5619,24 @@ export default function App() {
                   </button>
                 ))}
               </div>
-              <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4">
-                <p className="text-slate-400 text-left lg:text-right">
-                  © {new Date().getFullYear()} practACE. Independent educational preparation platform; not affiliated with or endorsed by the Institute of Chartered Accountants of India (ICAI).
-                </p>
-                <button
-                  type="button"
-                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                  aria-label="Scroll back to top"
-                  className="h-8 px-3 rounded-lg bg-[#0d1c2d] hover:bg-[#122131] text-[#ffc174] border border-amber-500/35 text-xs font-semibold flex items-center justify-center cursor-pointer shrink-0 pa-landing-scroll-top"
-                >
-                  Top
-                </button>
-              </div>
+              <p className="text-slate-400 text-center xl:text-right">
+                © {new Date().getFullYear()} practACE. Independent educational preparation platform; not affiliated with or endorsed by ICAI.
+              </p>
             </div>
           </div>
         </footer>
         {renderLegalDocumentationModal()}
+
+        {/* Floating Scroll-to-Top Button */}
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll back to top"
+          className="fixed bottom-5 right-5 z-30 h-10 px-3.5 rounded-full bg-[#0d1c2d]/95 hover:bg-[#122131] text-[#ffc174] border border-amber-500/35 text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5 cursor-pointer transition-all pa-landing-scroll-top"
+        >
+          <span>↑</span>
+          <span>Top</span>
+        </button>
       </div>
     );
   }
