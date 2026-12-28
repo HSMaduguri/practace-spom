@@ -204,6 +204,14 @@ function hasPersistedOrCallbackAuthHint(): boolean {
   return false;
 }
 
+function isChapterIdValidForSubject(subject: 'setA' | 'setB', chapterId: number): boolean {
+  return subject === 'setA' ? chapterId >= 101 && chapterId <= 114 : chapterId >= 1 && chapterId <= 10;
+}
+
+function getDefaultChapterIdForSubject(subject: 'setA' | 'setB'): number {
+  return subject === 'setA' ? 101 : 1;
+}
+
 export default function App() {
   // Theme State (light / dark — defaults to light mode)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -354,28 +362,28 @@ export default function App() {
       setPostAuthIntroRunId((n) => n + 1);
       setPostAuthIntroPhase('playing');
 
-      // Primary animation sequence: 7800ms original BrandMark animation + 350ms smooth curtain dissolve
+      // Primary animation sequence: ~9.25s unhurried BrandMark animation + ~2.0s hold to read + 450ms smooth dissolve
       postAuthFadeTimerRef.current = window.setTimeout(() => {
         setPostAuthIntroPhase((prev) => (prev === 'playing' ? 'fading' : prev));
-      }, 7800);
+      }, 11200);
 
       postAuthDoneTimerRef.current = window.setTimeout(() => {
         finishPostAuthIntro();
-      }, 8150);
+      }, 11650);
     } catch (err) {
       console.error('Post-auth intro fallback triggered:', err);
       finishPostAuthIntro();
     }
   };
 
-  // Independent hard watchdog & keyboard dismissal so the post-auth intro can never get stuck
+  // Independent hard watchdog & Escape dismissal so the post-auth intro can never get stuck
   useEffect(() => {
     if (postAuthIntroPhase === 'idle') return;
     const watchdog = window.setTimeout(() => {
       finishPostAuthIntro();
-    }, 9500);
+    }, 13500);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+      if (e.key === 'Escape') {
         finishPostAuthIntro();
       }
     };
@@ -538,25 +546,59 @@ export default function App() {
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [showProfileMenu]);
 
-  // Dynamically loaded Curriculum Dataset for active subject (code-split & gated by authentication)
+  // Dynamically loaded Curriculum Dataset for active subject (with retry, error state & background preload)
   const [subjectDatasets, setSubjectDatasets] = useState<Partial<Record<'setA' | 'setB', SubjectDataset>>>({});
+  const [subjectLoadErrors, setSubjectLoadErrors] = useState<Partial<Record<'setA' | 'setB', string | null>>>({});
+  const [datasetRetryTick, setDatasetRetryTick] = useState<number>(0);
 
   useEffect(() => {
     if (!currentUser) return;
     let cancelled = false;
-    if (!subjectDatasets[activeSubject]) {
-      loadSubjectDataset(activeSubject).then((data) => {
-        if (!cancelled) {
-          setSubjectDatasets((prev) => ({ ...prev, [activeSubject]: data }));
-        }
-      });
+    const targetSubject = activeSubject;
+
+    if (!subjectDatasets[targetSubject]) {
+      setSubjectLoadErrors((prev) => ({ ...prev, [targetSubject]: null }));
+      loadSubjectDataset(targetSubject)
+        .then((data) => {
+          if (!cancelled) {
+            setSubjectDatasets((prev) => ({ ...prev, [targetSubject]: data }));
+            setSubjectLoadErrors((prev) => ({ ...prev, [targetSubject]: null }));
+          }
+        })
+        .catch((err: unknown) => {
+          console.error(`Failed to load ${targetSubject} dataset:`, err);
+          if (!cancelled) {
+            setSubjectLoadErrors((prev) => ({
+              ...prev,
+              [targetSubject]: 'Could not load question bank right now. Please retry.'
+            }));
+          }
+        });
     }
+
+    // Preload the sibling subject in background idle time so switching Set A <-> Set B is instant
+    const otherSubject: 'setA' | 'setB' = targetSubject === 'setA' ? 'setB' : 'setA';
+    const idleTimer = window.setTimeout(() => {
+      if (!cancelled && !subjectDatasets[otherSubject]) {
+        loadSubjectDataset(otherSubject)
+          .then((data) => {
+            if (!cancelled) {
+              setSubjectDatasets((prev) => (prev[otherSubject] ? prev : { ...prev, [otherSubject]: data }));
+            }
+          })
+          .catch(() => {});
+      }
+    }, 900);
+
     return () => {
       cancelled = true;
+      window.clearTimeout(idleTimer);
     };
-  }, [activeSubject, subjectDatasets, currentUser]);
+  }, [activeSubject, subjectDatasets, currentUser, datasetRetryTick]);
 
   const activeDataset = subjectDatasets[activeSubject];
+  const isActiveDatasetLoading = Boolean(currentUser) && !activeDataset && !subjectLoadErrors[activeSubject];
+  const activeDatasetError = subjectLoadErrors[activeSubject] ?? null;
   const currentChapters: Chapter[] = activeDataset?.chapters ?? [];
   const currentCaseScenarios: CaseScenario[] = activeDataset?.caseScenarios ?? [];
   const currentGeneralMCQs: GeneralMCQ[] = activeDataset?.generalMCQs ?? [];
@@ -581,12 +623,17 @@ export default function App() {
   };
 
   const handleOpenPracticeForChapter = (chapterId: number, preferredSubTab?: 'cases' | 'general') => {
-    setSelectedChapterId(chapterId);
-    const chapCases = currentCaseScenarios.filter(cs => cs.chapterId === chapterId);
-    const chapMcqs = currentGeneralMCQs.filter(q => q.chapterId === chapterId);
+    const validChapId = isChapterIdValidForSubject(activeSubject, chapterId)
+      ? chapterId
+      : getDefaultChapterIdForSubject(activeSubject);
+    setSelectedChapterId(validChapId);
+    const chapCases = currentCaseScenarios.filter(cs => cs.chapterId === validChapId);
+    const chapMcqs = currentGeneralMCQs.filter(q => q.chapterId === validChapId);
     const targetSubTab: 'cases' | 'general' =
-      preferredSubTab === 'general' && chapMcqs.length > 0
+      preferredSubTab === 'general' && (!activeDataset || chapMcqs.length > 0)
         ? 'general'
+        : preferredSubTab === 'cases' && (!activeDataset || chapCases.length > 0)
+        ? 'cases'
         : chapCases.length > 0
         ? 'cases'
         : 'general';
@@ -597,6 +644,9 @@ export default function App() {
     setSelectedOption(null);
     setHasSubmittedPractice(false);
     setShowExplanation(false);
+    setSelectedGeneralTopic('ALL');
+    setArenaGeneralDifficulty('ALL');
+    setArenaStatusFilter('ALL');
     setCurrentGeneralIndex(0);
     setSelectedGeneralOption(null);
     setHasSubmittedGeneral(false);
@@ -605,7 +655,9 @@ export default function App() {
   };
 
   // Revision Tab State
-  const [selectedRevisionChapterId, setSelectedRevisionChapterId] = useState<number>(1);
+  const [selectedRevisionChapterId, setSelectedRevisionChapterId] = useState<number>(() =>
+    getDefaultChapterIdForSubject(activeSubject)
+  );
   const [revisionSearchQuery, setRevisionSearchQuery] = useState<string>("");
   const [copiedFormulaName, setCopiedFormulaName] = useState<string | null>(null);
 
@@ -737,7 +789,9 @@ export default function App() {
   }, [revisionSubView, flashcardMode, quizTargetKey]);
 
   // Study Practice State
-  const [selectedChapterId, setSelectedChapterId] = useState<number>(1);
+  const [selectedChapterId, setSelectedChapterId] = useState<number>(() =>
+    getDefaultChapterIdForSubject(activeSubject)
+  );
   const [selectedCaseId, setSelectedCaseId] = useState<string>("case-01");
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
   const [selectedOption, setSelectedOption] = useState<'A' | 'B' | 'C' | 'D' | null>(null);
@@ -2537,37 +2591,48 @@ export default function App() {
     normalWastagePct: 10
   });
 
-  // Select first case when chapter changes
+  // Guarantee selectedChapterId & selectedRevisionChapterId always belong to activeSubject
   useEffect(() => {
-    const chapterCases = currentCaseScenarios.filter(cs => cs.chapterId === selectedChapterId);
-    if (chapterCases.length > 0) {
+    const defaultChap = getDefaultChapterIdForSubject(activeSubject);
+    if (!isChapterIdValidForSubject(activeSubject, selectedChapterId)) {
+      setSelectedChapterId(defaultChap);
+    }
+    setSelectedRevisionChapterId((prev) => {
+      if (prev === -1) return -1;
+      if (activeSubject === 'setA' && (prev === -101 || prev === -102)) return prev;
+      return isChapterIdValidForSubject(activeSubject, prev) ? prev : defaultChap;
+    });
+  }, [activeSubject, selectedChapterId]);
+
+  // Select first case when chapter changes or dataset finishes loading
+  useEffect(() => {
+    const validChap = isChapterIdValidForSubject(activeSubject, selectedChapterId)
+      ? selectedChapterId
+      : getDefaultChapterIdForSubject(activeSubject);
+    const chapterCases = currentCaseScenarios.filter(cs => cs.chapterId === validChap);
+    if (chapterCases.length > 0 && !chapterCases.some(cs => cs.id === selectedCaseId)) {
       setSelectedCaseId(chapterCases[0].id);
       setCurrentQuestionIndex(0);
       setSelectedOption(null);
       setHasSubmittedPractice(false);
       setShowExplanation(false);
     }
-    setCurrentGeneralIndex(0);
-    setSelectedGeneralOption(null);
-    setHasSubmittedGeneral(false);
-  }, [selectedChapterId, activeSubject]);
+  }, [selectedChapterId, activeSubject, currentCaseScenarios, selectedCaseId]);
 
-  // Reset chapter selection when activeSubject switches (unless driven by deep-link URL hydration)
+  // Reset practice question index when chapter or subject switches (unless driven by deep-link URL hydration)
   useEffect(() => {
     if (skipSubjectResetRef.current) {
       skipSubjectResetRef.current = false;
       return;
     }
-    const defaultChap = activeSubject === 'setA' ? 101 : 1;
-    setSelectedChapterId(prev => {
-      const isValidForSubject = activeSubject === 'setA' ? (prev >= 101 && prev <= 114) : (prev >= 1 && prev <= 10);
-      return isValidForSubject ? prev : defaultChap;
-    });
+    const defaultChap = getDefaultChapterIdForSubject(activeSubject);
+    setSelectedChapterId(prev =>
+      isChapterIdValidForSubject(activeSubject, prev) ? prev : defaultChap
+    );
     setSelectedRevisionChapterId(prev => {
       if (prev === -1) return -1;
-      if (activeSubject === 'setA' && (prev === -101 || prev === -102 || (prev >= 101 && prev <= 114))) return prev;
-      if (activeSubject === 'setB' && prev >= 1 && prev <= 10) return prev;
-      return defaultChap;
+      if (activeSubject === 'setA' && (prev === -101 || prev === -102)) return prev;
+      return isChapterIdValidForSubject(activeSubject, prev) ? prev : defaultChap;
     });
     const firstCase = currentCaseScenarios.find(cs => cs.chapterId === defaultChap);
     if (firstCase) {
@@ -2579,6 +2644,7 @@ export default function App() {
     setSelectedOption(null);
     setHasSubmittedPractice(false);
     setShowExplanation(false);
+    setSelectedGeneralTopic('ALL');
     setCurrentGeneralIndex(0);
     setSelectedGeneralOption(null);
     setHasSubmittedGeneral(false);
@@ -2638,8 +2704,9 @@ export default function App() {
       }
 
       const subjParam = params.get('subject');
+      const resolvedUrlSubj: 'setA' | 'setB' =
+        subjParam === 'setA' || subjParam === 'setB' ? subjParam : activeSubject;
       if (subjParam === 'setA' || subjParam === 'setB') {
-        skipSubjectResetRef.current = true;
         setActiveSubject(subjParam);
         setLandingCurriculumTab(subjParam);
       }
@@ -2669,7 +2736,13 @@ export default function App() {
         if (viewParam && ['study', 'flashcards', 'frameworks'].includes(viewParam)) {
           setRevisionSubView(viewParam);
         }
-        if (!Number.isNaN(parsedChap)) {
+        if (
+          !Number.isNaN(parsedChap) &&
+          (parsedChap === -1 ||
+            (resolvedUrlSubj === 'setA' && (parsedChap === -101 || parsedChap === -102)) ||
+            isChapterIdValidForSubject(resolvedUrlSubj, parsedChap))
+        ) {
+          skipSubjectResetRef.current = true;
           setSelectedRevisionChapterId(parsedChap);
         }
         const modeParam = params.get('mode') as 'drill' | 'quiz' | null;
@@ -2692,8 +2765,11 @@ export default function App() {
         if (subtabParam && ['cases', 'general', 'saved'].includes(subtabParam)) {
           setPracticeSubTab(subtabParam);
         }
-        if (!Number.isNaN(parsedChap) && parsedChap > 0) {
+        if (!Number.isNaN(parsedChap) && isChapterIdValidForSubject(resolvedUrlSubj, parsedChap)) {
+          skipSubjectResetRef.current = true;
           setSelectedChapterId(parsedChap);
+        } else {
+          setSelectedChapterId(getDefaultChapterIdForSubject(resolvedUrlSubj));
         }
         const caseParam = params.get('case');
         if (caseParam) {
@@ -2777,15 +2853,18 @@ export default function App() {
           params.set('card', String(currentFrameworkCardIndex + 1));
         }
       } else if (activeTab === 'practice') {
+        const urlChapId = isChapterIdValidForSubject(activeSubject, selectedChapterId)
+          ? selectedChapterId
+          : getDefaultChapterIdForSubject(activeSubject);
         params.set('subtab', practiceSubTab);
         if (practiceSubTab === 'cases') {
-          params.set('chapter', String(selectedChapterId));
+          params.set('chapter', String(urlChapId));
           if (selectedCaseId) {
             params.set('case', selectedCaseId);
           }
           params.set('q', String(currentQuestionIndex + 1));
         } else if (practiceSubTab === 'general') {
-          params.set('chapter', String(selectedChapterId));
+          params.set('chapter', String(urlChapId));
           if (selectedGeneralTopic && selectedGeneralTopic !== 'ALL') {
             params.set('topic', selectedGeneralTopic);
           }
@@ -3031,14 +3110,22 @@ export default function App() {
     });
   };
 
-  const selectedCase = currentCaseScenarios.find(cs => cs.id === selectedCaseId) || currentCaseScenarios[0];
-  const selectedChapterObj = currentChapters.find(chap => chap.id === selectedChapterId);
+  const effectiveChapterId = isChapterIdValidForSubject(activeSubject, selectedChapterId)
+    ? selectedChapterId
+    : getDefaultChapterIdForSubject(activeSubject);
+
+  const selectedCase =
+    currentCaseScenarios.find(cs => cs.id === selectedCaseId && cs.chapterId === effectiveChapterId) ||
+    currentCaseScenarios.find(cs => cs.chapterId === effectiveChapterId) ||
+    currentCaseScenarios[0];
+  const selectedChapterObj =
+    currentChapters.find(chap => chap.id === effectiveChapterId) || currentChapters[0];
   const currentQuestion = selectedCase?.questions[currentQuestionIndex];
   const currentCaseIdx = selectedCase ? currentCaseScenarios.findIndex(cs => cs.id === selectedCase.id) : 0;
 
   // General MCQ helpers
   const [selectedGeneralTopic, setSelectedGeneralTopic] = useState<string>('ALL');
-  const allChapterMCQs = currentGeneralMCQs.filter(q => q.chapterId === selectedChapterId);
+  const allChapterMCQs = currentGeneralMCQs.filter(q => q.chapterId === effectiveChapterId);
   const chapterTopics = Array.from(new Set(allChapterMCQs.map(q => q.topic)));
   const effectiveGeneralTopic = selectedGeneralTopic === 'ALL' || chapterTopics.includes(selectedGeneralTopic) ? selectedGeneralTopic : 'ALL';
   const chapterMCQs = allChapterMCQs.filter(q => {
@@ -3189,7 +3276,7 @@ export default function App() {
     mockQuestions,
     currentMockIndex
   ]);
-  // Restore user answered state from practiceProgress upon switching general question
+  // Restore user answered state from practiceProgress upon switching general question or dataset arrival
   useEffect(() => {
     if (currentMCQ) {
       const progressKey = `general-${currentMCQ.id}`;
@@ -3202,7 +3289,7 @@ export default function App() {
         setHasSubmittedGeneral(false);
       }
     }
-  }, [selectedChapterId, currentGeneralIndex, practiceSubTab, effectiveGeneralTopic]);
+  }, [effectiveChapterId, currentGeneralIndex, practiceSubTab, effectiveGeneralTopic, currentMCQ?.id]);
 
   // Practice Mode Option Click to Validate Automatically
   const handleOptionSelect = (opt: 'A' | 'B' | 'C' | 'D') => {
@@ -5648,26 +5735,26 @@ export default function App() {
       {/* Post-Auth Intro Transition (plays once immediately after Sign In or Sign Up into the dashboard) */}
       {postAuthIntroPhase !== 'idle' && (
         <div
-          onClick={finishPostAuthIntro}
           role="status"
           aria-live="polite"
           aria-label="Entering your practACE study space"
-          className={`welcome-intro-curtain fixed inset-0 z-[260] bg-[#051424] flex flex-col items-center justify-center px-4 cursor-pointer transition-opacity duration-300 ${
+          className={`welcome-intro-curtain fixed inset-0 z-[260] bg-[#051424] flex flex-col items-center justify-center px-4 transition-opacity duration-500 ${
             postAuthIntroPhase === 'fading' ? 'opacity-0 pointer-events-none' : 'opacity-100'
           }`}
         >
-          <div className="flex flex-col items-center justify-center gap-3 pointer-events-none">
-            <span className="welcome-intro-heading text-sm sm:text-base font-medium text-[#e2e8f0]">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(36rem,92vw)] h-[min(36rem,92vw)] rounded-full bg-[#EAC15A]/[0.06] blur-3xl pointer-events-none" />
+          <div className="relative z-10 flex flex-col items-center justify-center gap-3.5 pointer-events-none">
+            <span className="welcome-intro-heading text-base sm:text-lg md:text-xl font-medium tracking-[0.04em] text-[#e2e8f0]">
               Welcome to your study space
             </span>
-            <div key={`post-auth-intro-${postAuthIntroRunId}`} className="flex items-center justify-center max-w-[90vw]">
+            <div key={`post-auth-intro-${postAuthIntroRunId}`} className="flex items-center justify-center max-w-[92vw]">
               <BrandMark
                 showIcon
                 showTagline
                 animated
                 mode="dark"
                 align="center"
-                svgClassName="h-16 sm:h-24 md:h-28 max-w-[88vw]"
+                svgClassName="h-20 sm:h-32 md:h-40 lg:h-44 max-w-[90vw]"
               />
             </div>
           </div>
@@ -5678,9 +5765,9 @@ export default function App() {
               e.stopPropagation();
               finishPostAuthIntro();
             }}
-            className="welcome-skip-btn fixed top-4 right-4 sm:top-6 sm:right-6 px-3.5 py-2 text-xs font-semibold text-[#e2e8f0] hover:text-white bg-[#0d1c2d] hover:bg-[#122131] border border-white/15 rounded-lg transition-colors cursor-pointer"
+            className="welcome-skip-btn fixed bottom-6 right-6 sm:top-6 sm:bottom-auto sm:right-6 px-4 py-2 text-xs font-semibold text-[#e2e8f0] hover:text-white bg-[#0d1c2d]/95 hover:bg-[#122131] border border-white/15 rounded-lg transition-colors cursor-pointer z-20"
           >
-            Skip
+            Skip Intro
           </button>
         </div>
       )}
@@ -6024,9 +6111,9 @@ export default function App() {
               )}
               {activeTab === 'practice' && (
                 practiceSubTab === 'cases'
-                  ? `Practice Cases (Ch ${activeSubject === 'setA' ? selectedChapterId - 100 : selectedChapterId} • Case ${Math.max(1, currentCaseScenarios.filter(cs => cs.chapterId === selectedChapterId).findIndex(cs => cs.id === selectedCaseId) + 1)} • Q${currentQuestionIndex + 1})`
+                  ? `Practice Cases (Ch ${activeSubject === 'setA' ? effectiveChapterId - 100 : effectiveChapterId} • Case ${Math.max(1, currentCaseScenarios.filter(cs => cs.chapterId === effectiveChapterId).findIndex(cs => cs.id === selectedCaseId) + 1)} • Q${currentQuestionIndex + 1})`
                   : practiceSubTab === 'general'
-                  ? `Standalone MCQs (Ch ${activeSubject === 'setA' ? selectedChapterId - 100 : selectedChapterId} • Q${currentGeneralIndex + 1})`
+                  ? `Standalone MCQs (Ch ${activeSubject === 'setA' ? effectiveChapterId - 100 : effectiveChapterId} • Q${currentGeneralIndex + 1})`
                   : `Saved Questions Vault (${activeSubjectBookmarksCount})`
               )}
               {activeTab === 'mock' && (
@@ -6173,7 +6260,7 @@ export default function App() {
               
               {/* Card 1: Pro MCQ Practice Arena */}
               <button
-                onClick={() => { setActiveTab('practice'); setPracticeSubTab('general'); }}
+                onClick={() => handleOpenPracticeForChapter(effectiveChapterId, 'general')}
                 className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-[#C9A84C]/60 dark:hover:border-[#C9A84C]/60 rounded-2xl p-6 text-left shadow-sm hover:shadow-xl hover:shadow-[#C9A84C]/10 hover:-translate-y-1 transition-all duration-300 group flex justify-between items-center cursor-pointer min-h-[152px] relative overflow-hidden"
               >
                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C9A84C] to-amber-300 opacity-75 group-hover:opacity-100 transition-opacity" />
@@ -6457,11 +6544,13 @@ export default function App() {
                   </div>
                   <div className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-800">
                     <span>Pending: <strong className="text-blue-600 dark:text-blue-400 font-mono">{pendingGeneralMCQsCount}</strong></span>
-                    <span className="text-emerald-600 font-bold font-mono">
-                      {solvedGeneralMCQsCount > 0 
-                        ? Math.round((currentGeneralMCQs.filter(q => practiceProgress['general-' + q.id]?.correct).length / solvedGeneralMCQsCount) * 100) 
-                        : 0}% Acc
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenPracticeForChapter(effectiveChapterId, 'general')}
+                      className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer"
+                    >
+                      Practise &rarr;
+                    </button>
                   </div>
                 </div>
 
@@ -6656,7 +6745,7 @@ export default function App() {
 
         {/* TAB 2: PRO MCQ PRACTICE ARENA (CASES, STANDALONE MCQS & SAVED VAULT) */}
         {activeTab === 'practice' && (() => {
-          const activeChapCases = currentCaseScenarios.filter(cs => cs.chapterId === selectedChapterId);
+          const activeChapCases = currentCaseScenarios.filter(cs => cs.chapterId === effectiveChapterId);
           const chapTotalCaseQs = activeChapCases.reduce((sum, cs) => sum + cs.questions.length, 0);
           const chapSolvedCaseQs = activeChapCases.reduce(
             (sum, cs) => sum + cs.questions.filter(q => practiceProgress[`${cs.id}-${q.id}`]?.answered).length,
@@ -6694,7 +6783,7 @@ export default function App() {
               : arenaSplitRatio === 'console'
               ? 'lg:col-span-7'
               : 'lg:col-span-6';
-          const currentChapIdx = currentChapters.findIndex(c => c.id === selectedChapterId);
+          const currentChapIdx = currentChapters.findIndex(c => c.id === effectiveChapterId);
 
           return (
           <div key={`${activeSubject}-practice`} className={`flex-1 flex flex-col space-y-4 min-h-0 ${tabStageClass}`}>
@@ -6711,7 +6800,7 @@ export default function App() {
                       <span>Pro MCQ Practice Arena</span>
                     </span>
                     <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/10">
-                      {activeSubject === 'setA' ? `Chapter ${selectedChapterId - 100} of 14` : `Chapter ${selectedChapterId} of 10`}
+                      {activeSubject === 'setA' ? `Chapter ${effectiveChapterId - 100} of 14` : `Chapter ${effectiveChapterId} of 10`}
                     </span>
                     <span
                       className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
@@ -6911,7 +7000,7 @@ export default function App() {
                       </div>
                     </div>
                     <select
-                      value={selectedChapterId}
+                      value={effectiveChapterId}
                       onChange={(e) => {
                         const chapId = Number(e.target.value);
                         setSelectedChapterId(chapId);
@@ -7176,6 +7265,45 @@ export default function App() {
             </div>
 
             {/* Full-width Arena: split case reading + question console / general MCQs / saved vault */}
+            {practiceSubTab !== 'saved' && (isActiveDatasetLoading || activeDatasetError) ? (
+              <div className="w-full bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-10 sm:p-14 shadow-sm flex flex-col items-center justify-center text-center gap-3.5 min-h-[340px]">
+                {activeDatasetError ? (
+                  <>
+                    <AlertCircle size={36} className="text-amber-500" />
+                    <div className="space-y-1 max-w-md">
+                      <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                        {activeDatasetError}
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Check your connection or reload the question set below.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setDatasetRetryTick((n) => n + 1)}
+                      className="px-4 py-2 rounded-xl bg-[#C9A84C] hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <RefreshCw size={13} />
+                      <span>Retry Loading Questions</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-9 h-9 border-2 border-[#C9A84C] border-t-transparent rounded-full animate-spin" />
+                    <div className="space-y-1">
+                      <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                        {practiceSubTab === 'general'
+                          ? 'Loading Standalone MCQs & Chapter Notes…'
+                          : 'Loading Case Scenarios & Questions…'}
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Preparing {activeSubject === 'setA' ? 'SPOM Set A (Laws)' : 'SPOM Set B (SCMPE)'} practice arena…
+                      </p>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
             <div
               key={`${activeSubject}-${practiceSubTab}`}
               className={`${
@@ -8037,7 +8165,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => {
-                            setSelectedRevisionChapterId(selectedChapterId);
+                            setSelectedRevisionChapterId(effectiveChapterId);
                             setRevisionSubView('study');
                             setActiveTab('revision');
                           }}
@@ -8082,8 +8210,8 @@ export default function App() {
                           }
                         >
                           <ChapterVisualizer
-                            chapterId={selectedChapterId}
-                            chapterName={selectedChapterObj?.name || `Chapter ${selectedChapterId}`}
+                            chapterId={effectiveChapterId}
+                            chapterName={selectedChapterObj?.name || `Chapter ${effectiveChapterId}`}
                           />
                         </Suspense>
                       </div>
@@ -8421,6 +8549,7 @@ export default function App() {
                 </>
               )}
             </div>
+            )}
             </div>
 
             {/* Quick Reference Floating Widget */}
@@ -12233,7 +12362,7 @@ Your text persists continuously in your browser and stays accessible across all 
                 <li>
                   <button
                     type="button"
-                    onClick={() => { setActiveTab('practice'); setPracticeSubTab('general'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                    onClick={() => { handleOpenPracticeForChapter(effectiveChapterId, 'general'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                     className="text-slate-300 hover:text-[#C9A84C] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span className="w-1 h-1 rounded-full bg-[#C9A84C]/70" />

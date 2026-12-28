@@ -790,7 +790,7 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
   color: #0f172a !important;
 }
 
-/* BrandMark Intro Animation Choreography & Keyframes (Verbatim from pract-ace-1.ai.studio) */
+/* BrandMark Intro Animation Choreography & Keyframes (Unhurried ~11.6s readable pacing) */
 .practca-anim-item {
   transform-box: view-box;
   transform-origin: 50%;
@@ -799,70 +799,70 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
 .practca-anim-p {
   --spaced-x: -140px;
   animation:
-    0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards practca-letter-glow-in,
-    0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s both practca-letter-converge;
+    0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards practca-letter-glow-in,
+    0.85s cubic-bezier(0.22, 1, 0.36, 1) 5.85s both practca-letter-converge;
 }
 .practca-anim-r {
   --spaced-x: -45px;
   animation:
-    0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards practca-letter-glow-in,
-    0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s both practca-letter-converge;
+    0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards practca-letter-glow-in,
+    0.85s cubic-bezier(0.22, 1, 0.36, 1) 5.85s both practca-letter-converge;
 }
 .practca-anim-a {
   --spaced-x: 71.5px;
   animation:
-    0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.5s forwards practca-letter-glow-in,
-    0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s both practca-letter-converge;
+    0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.8s forwards practca-letter-glow-in,
+    0.85s cubic-bezier(0.22, 1, 0.36, 1) 5.85s both practca-letter-converge;
 }
 .practca-anim-c {
   --spaced-x: 157.5px;
   animation:
-    0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.25s forwards practca-letter-glow-in,
-    0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s both practca-letter-converge;
+    0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.7s forwards practca-letter-glow-in,
+    0.85s cubic-bezier(0.22, 1, 0.36, 1) 5.85s both practca-letter-converge;
 }
 .practca-anim-t {
   --spaced-x: 263px;
   animation:
-    0.75s cubic-bezier(0.22, 1, 0.36, 1) 3s forwards practca-letter-glow-in,
-    0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s both practca-letter-converge;
+    0.9s cubic-bezier(0.22, 1, 0.36, 1) 3.6s forwards practca-letter-glow-in,
+    0.85s cubic-bezier(0.22, 1, 0.36, 1) 5.85s both practca-letter-converge;
 }
 .practca-anim-ace-c {
   transform-box: view-box;
   transform-origin: 50%;
   opacity: 0;
   will-change: transform, opacity;
-  animation: 0.87s cubic-bezier(0.45, 0, 0.15, 1) 5.25s both practca-ace-c-seq;
+  animation: 0.95s cubic-bezier(0.45, 0, 0.15, 1) 6.85s both practca-ace-c-seq;
 }
 .practca-anim-ace-a {
   transform-box: view-box;
   transform-origin: 50%;
   opacity: 0;
   will-change: transform, opacity;
-  animation: 0.87s cubic-bezier(0.45, 0, 0.15, 1) 5.25s both practca-ace-a-seq;
+  animation: 0.95s cubic-bezier(0.45, 0, 0.15, 1) 6.85s both practca-ace-a-seq;
 }
 .practca-anim-ace-e {
   transform-box: view-box;
   transform-origin: 50%;
   opacity: 0;
   will-change: transform, opacity;
-  animation: 0.38s cubic-bezier(0.22, 1, 0.36, 1) 6.08s both practca-ace-e-seq;
+  animation: 0.45s cubic-bezier(0.22, 1, 0.36, 1) 7.75s both practca-ace-e-seq;
 }
 .practca-anim-book {
   transform-box: fill-box;
   transform-origin: 50%;
   opacity: 0;
-  animation: 0.55s cubic-bezier(0.22, 1, 0.36, 1) 6.55s forwards practca-clean-fade-in;
+  animation: 0.6s cubic-bezier(0.22, 1, 0.36, 1) 8.15s forwards practca-clean-fade-in;
 }
 .practca-anim-arrow {
   transform-box: fill-box;
   transform-origin: 50%;
   opacity: 0;
-  animation: 0.55s cubic-bezier(0.22, 1, 0.36, 1) 7.1s forwards practca-clean-fade-in;
+  animation: 0.6s cubic-bezier(0.22, 1, 0.36, 1) 8.65s forwards practca-clean-fade-in;
 }
 .practca-sub-words-group {
   transform-box: fill-box;
   transform-origin: 50%;
-  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 3.75s forwards practca-sub-words-to-line;
+  animation: 0.9s cubic-bezier(0.22, 1, 0.36, 1) 5.6s forwards practca-sub-words-to-line;
 }
 .practca-sub-word {
   transform-box: fill-box;
@@ -870,31 +870,31 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
   opacity: 0;
 }
 .practca-sub-p {
-  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards practca-subtitle-word-glow-in;
+  animation: 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards practca-subtitle-word-glow-in;
 }
 .practca-sub-r {
-  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards practca-subtitle-word-glow-in;
+  animation: 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards practca-subtitle-word-glow-in;
 }
 .practca-sub-a {
-  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.5s forwards practca-subtitle-word-glow-in;
+  animation: 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.8s forwards practca-subtitle-word-glow-in;
 }
 .practca-sub-c {
-  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.25s forwards practca-subtitle-word-glow-in;
+  animation: 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.7s forwards practca-subtitle-word-glow-in;
 }
 .practca-sub-t {
-  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 3s forwards practca-subtitle-word-glow-in;
+  animation: 0.9s cubic-bezier(0.22, 1, 0.36, 1) 3.6s forwards practca-subtitle-word-glow-in;
 }
 .practca-sub-line {
   transform-box: fill-box;
   transform-origin: 50%;
   opacity: 0;
-  animation: 1.5s cubic-bezier(0.22, 1, 0.36, 1) 3.75s forwards practca-sub-line-morph;
+  animation: 1.65s cubic-bezier(0.22, 1, 0.36, 1) 5.6s forwards practca-sub-line-morph;
 }
 .practca-sub-below-line {
   transform-box: fill-box;
   transform-origin: 50%;
   opacity: 0;
-  animation: 0.75s cubic-bezier(0.22, 1, 0.36, 1) 4.5s forwards practca-clean-fade-in;
+  animation: 0.85s cubic-bezier(0.22, 1, 0.36, 1) 6.35s forwards practca-clean-fade-in;
 }
 
 @keyframes practca-letter-glow-in {
