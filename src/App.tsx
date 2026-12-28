@@ -66,6 +66,12 @@ import { PractAceLogo } from './components/PractAceLogo';
 import HomeView, { type AppViewId } from './components/HomeView';
 import { motion } from 'motion/react';
 import SubjectIconSwitcher from './components/SubjectIconSwitcher';
+import GlobalNavMorphTabs, {
+  HeaderMorphAction,
+  NotionFeedbackIcon,
+  NotionWhatsNewIcon,
+  type GlobalStudyTabId
+} from './components/GlobalNavMorphTabs';
 const SetALegalCalculators = lazy(() => import('./components/SetALegalCalculators'));
 
 export interface BookmarkedQuestion {
@@ -5653,69 +5659,30 @@ export default function App() {
                 layoutGroupId="workspace-subject-switcher"
               />
 
-              {/* What's New Trigger Button (Icon on <sm, Pill on sm+) */}
-              <button
-                onClick={() => setShowSetAAnnouncement(true)}
-                className="flex items-center justify-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 text-[11px] font-black text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 rounded-xl sm:rounded-lg transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0"
+              {/* What's New Trigger Button (Notion-style Motion icon + hover Morph Label) */}
+              <HeaderMorphAction
+                label="What's New"
+                ariaLabel="What's New"
                 title="View What's New — practACE Rebrand & Set A Addition"
-                aria-label="What's New"
-              >
-                <Sparkles size={13} className="text-[#C9A84C] shrink-0" />
-                <span className="hidden sm:inline">What&apos;s New</span>
-              </button>
+                tone="amber"
+                onClick={() => setShowSetAAnnouncement(true)}
+                renderIcon={(engaged) => <NotionWhatsNewIcon engaged={engaged} />}
+              />
             </div>
 
-            {/* Zone 2 (Center): Desktop Study Navigation Capsule with Spring-Gliding Gold Pill (lg+) */}
+            {/* Zone 2 (Center): Desktop Study Navigation Capsule with Notion-Style Motion Icons & Morph Labels (lg+) */}
             <div className="hidden lg:flex items-center justify-center flex-1 min-w-0 px-1">
-              <nav
-                aria-label="Study Space Modules"
-                className="flex items-center gap-1 bg-slate-950/85 p-1 rounded-2xl border border-slate-800/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]"
-              >
-                {[
-                  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-                  { id: 'revision', label: 'Revision Deck', icon: BookOpen },
-                  { id: 'practice', label: 'Practice Cases', icon: ClipboardList },
-                  { id: 'mock', label: 'SPOM Mock', icon: Timer },
-                  { id: 'sandbox', label: 'Simulators', icon: Calculator }
-                ].map((navItem) => {
-                  const isActive = activeTab === navItem.id;
-                  const NavIcon = navItem.icon;
-                  return (
-                    <button
-                      key={navItem.id}
-                      onClick={() => {
-                        setActiveTab(navItem.id as any);
-                        setShowMobileMenu(false);
-                        if (navItem.id === 'dashboard' && examStarted) {
-                          setHasSubmittedPractice(false);
-                        }
-                      }}
-                      className={`group px-3 xl:px-3.5 py-1.5 rounded-xl text-xs tracking-wide whitespace-nowrap transition-colors relative cursor-pointer font-sans select-none shrink-0 flex items-center gap-1.5 ${
-                        isActive
-                          ? 'text-[#fcd34d] font-black'
-                          : 'text-slate-300 hover:text-white font-semibold'
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="ws-desktop-nav-pill"
-                          transition={{ type: 'spring', stiffness: 440, damping: 31 }}
-                          className="absolute inset-0 rounded-xl bg-gradient-to-b from-[#C9A84C]/26 to-[#C9A84C]/10 border border-[#C9A84C]/55 shadow-[0_4px_16px_-3px_rgba(201,168,76,0.42)]"
-                        >
-                          <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-6 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#fde68a] to-transparent" />
-                        </motion.span>
-                      )}
-                      <NavIcon
-                        size={13}
-                        className={`relative z-10 shrink-0 transition-transform duration-200 ${
-                          isActive ? 'text-[#fcd34d] scale-110' : 'text-slate-400 group-hover:text-slate-200'
-                        }`}
-                      />
-                      <span className="relative z-10">{navItem.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
+              <GlobalNavMorphTabs
+                variant="desktop"
+                activeTab={activeTab as GlobalStudyTabId}
+                onSelectTab={(tabId) => {
+                  setActiveTab(tabId);
+                  setShowMobileMenu(false);
+                  if (tabId === 'dashboard' && examStarted) {
+                    setHasSubmittedPractice(false);
+                  }
+                }}
+              />
             </div>
 
             {/* Zone 3 (Right): Community Links + Always-Visible Theme & Profile Avatar */}
@@ -5723,17 +5690,14 @@ export default function App() {
 
               {/* Desktop Community & Feedback Pills (xl+) */}
               <div className="hidden xl:flex items-center gap-1.5">
-                <a
-                  href="https://forms.gle/PzWDLK1F3PsobrFL6"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Share practACE Feedback"
-                  className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 bg-slate-800 hover:bg-[#C9A84C]/20 text-slate-300 hover:text-amber-300 rounded-full transition-all border border-slate-700 hover:border-[#C9A84C]/60 text-xs font-bold whitespace-nowrap cursor-pointer shrink-0 select-none"
+                <HeaderMorphAction
+                  label="Feedback"
+                  ariaLabel="Share practACE Feedback"
                   title="Share Feedback on practACE"
-                >
-                  <MessageSquare size={13} className="text-[#C9A84C] shrink-0" />
-                  <span>Feedback</span>
-                </a>
+                  tone="slate"
+                  href="https://forms.gle/PzWDLK1F3PsobrFL6"
+                  renderIcon={(engaged) => <NotionFeedbackIcon engaged={engaged} />}
+                />
                 <a
                   href="https://www.linkedin.com/company/pract-ace/"
                   target="_blank"
@@ -5895,49 +5859,20 @@ export default function App() {
             </div>
           </div>
 
-          {/* Mobile & Tablet Horizontal Quick-Tab Bar (< lg) with Gliding Active Pill */}
-          <nav
-            aria-label="Mobile Study Navigation"
-            className="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-800/80 w-full"
-          >
-            {[
-              { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-              { id: 'revision', label: 'Revision Deck', icon: BookOpen },
-              { id: 'practice', label: 'Practice Cases', icon: ClipboardList },
-              { id: 'mock', label: 'SPOM Mock', icon: Timer },
-              { id: 'sandbox', label: 'Simulators', icon: Calculator }
-            ].map((navItem) => {
-              const isActive = activeTab === navItem.id;
-              const NavIcon = navItem.icon;
-              return (
-                <button
-                  key={navItem.id}
-                  onClick={() => {
-                    setActiveTab(navItem.id as any);
-                    setShowMobileMenu(false);
-                    if (navItem.id === 'dashboard' && examStarted) {
-                      setHasSubmittedPractice(false);
-                    }
-                  }}
-                  className={`relative px-3 py-1.5 rounded-xl text-xs tracking-wide whitespace-nowrap transition-colors cursor-pointer font-sans select-none shrink-0 flex items-center gap-1.5 ${
-                    isActive
-                      ? 'text-[#fcd34d] font-black'
-                      : 'bg-slate-900/75 text-slate-300 hover:text-white font-semibold border border-slate-800/80'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="ws-mobile-nav-pill"
-                      transition={{ type: 'spring', stiffness: 440, damping: 31 }}
-                      className="absolute inset-0 rounded-xl bg-gradient-to-b from-[#C9A84C]/25 to-[#C9A84C]/12 border border-[#C9A84C]/50 shadow-xs"
-                    />
-                  )}
-                  <NavIcon size={12} className={`relative z-10 shrink-0 ${isActive ? 'text-[#fcd34d]' : 'text-slate-400'}`} />
-                  <span className="relative z-10">{navItem.label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          {/* Mobile & Tablet Horizontal Morph-Label Quick-Tab Bar (< lg) */}
+          <div className="lg:hidden pt-1.5 border-t border-slate-800/80 w-full">
+            <GlobalNavMorphTabs
+              variant="mobile"
+              activeTab={activeTab as GlobalStudyTabId}
+              onSelectTab={(tabId) => {
+                setActiveTab(tabId);
+                setShowMobileMenu(false);
+                if (tabId === 'dashboard' && examStarted) {
+                  setHasSubmittedPractice(false);
+                }
+              }}
+            />
+          </div>
 
           {/* Expandable Mobile Drawer for Community, Feedback & Quick Links */}
           {showMobileMenu && (

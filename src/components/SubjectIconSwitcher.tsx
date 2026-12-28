@@ -13,18 +13,92 @@ const ITEMS = [
   {
     id: 'setA' as const,
     shortBadge: 'A',
-    icon: 'balance',
     label: 'SPOM Set A · Corporate & Economic Laws',
     tooltip: 'Set A · Laws'
   },
   {
     id: 'setB' as const,
     shortBadge: 'B',
-    icon: 'calculate',
     label: 'SPOM Set B · Strategic Cost & Performance Mgmt.',
     tooltip: 'Set B · SCMPE'
   }
 ];
+
+function NotionLawScaleIcon({ isActive }: { isActive: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="w-[18px] h-[18px] shrink-0 overflow-visible"
+    >
+      <path
+        d="M12 3.5V19.5M8.2 19.5H15.8M5.2 7H18.8"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M5.4 7L3.1 12.2C3.1 13.7 4.3 14.8 5.75 14.8C7.2 14.8 8.4 13.7 8.4 12.2L6.1 7"
+        fill="currentColor"
+        fillOpacity={isActive ? 0.34 : 0.14}
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M17.9 7L15.6 12.2C15.6 13.7 16.8 14.8 18.25 14.8C19.7 14.8 20.9 13.7 20.9 12.2L18.6 7"
+        fill="currentColor"
+        fillOpacity={isActive ? 0.34 : 0.14}
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function NotionCostingIcon({ isActive }: { isActive: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="w-[18px] h-[18px] shrink-0 overflow-visible"
+    >
+      <rect
+        x="4.25"
+        y="3.25"
+        width="15.5"
+        height="17.5"
+        rx="2.8"
+        fill="currentColor"
+        fillOpacity={isActive ? 0.24 : 0.1}
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
+      <rect
+        x="7.2"
+        y="6.1"
+        width="9.6"
+        height="3.3"
+        rx="1.1"
+        fill="currentColor"
+        fillOpacity={isActive ? 0.36 : 0.2}
+      />
+      <circle cx="8.5" cy="13.1" r="1.1" fill="currentColor" />
+      <circle cx="12" cy="13.1" r="1.1" fill="currentColor" />
+      <circle cx="15.5" cy="13.1" r="1.1" fill="currentColor" />
+      <circle cx="8.5" cy="16.8" r="1.1" fill="currentColor" />
+      <path
+        d="M11.6 16.8H16"
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 export default function SubjectIconSwitcher({
   value,
@@ -101,22 +175,17 @@ export default function SubjectIconSwitcher({
                 prefersReducedMotion
                   ? undefined
                   : isActive
-                    ? { scale: 1.1, y: -0.5, rotate: 0 }
-                    : { scale: 0.94, y: 0, rotate: isSetA ? -5 : 5 }
+                    ? { scale: 1.08, y: -0.5, rotate: 0 }
+                    : { scale: 0.95, y: 0, rotate: isSetA ? -4 : 4 }
               }
               transition={{ type: 'spring', stiffness: 440, damping: 23 }}
               className="relative z-10 flex items-center justify-center"
             >
-              <span
-                className="material-symbols-outlined text-[19px] sm:text-[20px] leading-none"
-                style={{
-                  fontVariationSettings: isActive
-                    ? "'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24"
-                    : "'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24"
-                }}
-              >
-                {item.icon}
-              </span>
+              {isSetA ? (
+                <NotionLawScaleIcon isActive={isActive} />
+              ) : (
+                <NotionCostingIcon isActive={isActive} />
+              )}
             </motion.span>
 
             {/* Compact corner A / B micro-indicator */}
