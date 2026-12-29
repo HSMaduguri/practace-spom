@@ -3,12 +3,382 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence, useScroll, useSpring, useReducedMotion } from 'motion/react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { motion, useScroll, useSpring, useReducedMotion } from 'motion/react';
 import BrandMark from './BrandMark';
 
 const CLASSIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const VIEWPORT_ONCE = { once: true, amount: 0.14 } as const;
+
+interface CarouselFeatureCardItem {
+  title: string;
+  badge: string;
+  description: string;
+  icon: string;
+  accentText: string;
+  accentBg: string;
+}
+
+interface FeatureSnapCarouselProps {
+  items: CarouselFeatureCardItem[];
+  filterKey: string;
+  darkMode: boolean;
+  prefersReducedMotion: boolean;
+  ariaLabel: string;
+  statusVariant: 'live' | 'upcoming';
+  autoSlideMs?: number;
+}
+
+function FeatureSnapCarousel({
+  items,
+  filterKey,
+  darkMode,
+  prefersReducedMotion,
+  ariaLabel,
+  statusVariant,
+  autoSlideMs = 3800
+}: FeatureSnapCarouselProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const touchHoldTimerRef = useRef<number | null>(null);
+
+  const [activeStop, setActiveStop] = useState(0);
+  const [snapCount, setSnapCount] = useState(1);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isTouching, setIsTouching] = useState(false);
+  const [isFocusedWithin, setIsFocusedWithin] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+
+  const metricsRef = useRef({ stepPx: 0, maxScroll: 0, maxStopIdx: 0 });
+  const activeStopRef = useRef(0);
+  activeStopRef.current = activeStop;
+
+  const measureTrack = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const cards = track.querySelectorAll<HTMLElement>('[data-carousel-card="true"]');
+    if (cards.length <= 1) {
+      metricsRef.current = { stepPx: track.clientWidth, maxScroll: 0, maxStopIdx: 0 };
+      setSnapCount(1);
+      setActiveStop(0);
+      return;
+    }
+
+    const stepPx = Math.max(1, cards[1].offsetLeft - cards[0].offsetLeft);
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const maxStopIdx = maxScroll <= 4 ? 0 : Math.max(1, Math.round(maxScroll / stepPx));
+    metricsRef.current = { stepPx, maxScroll, maxStopIdx };
+    setSnapCount(maxStopIdx + 1);
+
+    const nextStop =
+      maxStopIdx === 0
+        ? 0
+        : track.scrollLeft >= maxScroll - 6
+          ? maxStopIdx
+          : Math.min(maxStopIdx, Math.max(0, Math.round(track.scrollLeft / stepPx)));
+    setActiveStop(nextStop);
+  }, []);
+
+  const scrollToStop = useCallback(
+    (targetIdx: number) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const { stepPx, maxScroll, maxStopIdx } = metricsRef.current;
+      if (maxStopIdx <= 0) return;
+
+      const wrappedIdx =
+        targetIdx < 0 ? maxStopIdx : targetIdx > maxStopIdx ? 0 : targetIdx;
+      const left =
+        wrappedIdx === 0
+          ? 0
+          : wrappedIdx >= maxStopIdx
+            ? maxScroll
+            : Math.min(maxScroll, wrappedIdx * stepPx);
+
+      track.scrollTo({
+        left,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+      setActiveStop(wrappedIdx);
+    },
+    [prefersReducedMotion]
+  );
+
+  // Reset scroll position cleanly whenever the category filter tab switches
+  useEffect(() => {
+    const track = trackRef.current;
+    if (track) {
+      track.scrollTo({ left: 0, behavior: 'auto' });
+    }
+    setActiveStop(0);
+    const id = window.requestAnimationFrame(measureTrack);
+    return () => window.cancelAnimationFrame(id);
+  }, [filterKey, items.length, measureTrack]);
+
+  // Re-measure on container resize so responsive breakpoints always compute exact snap stops
+  useEffect(() => {
+    measureTrack();
+    const track = trackRef.current;
+    if (!track || typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measureTrack);
+      return () => window.removeEventListener('resize', measureTrack);
+    }
+    const ro = new ResizeObserver(() => measureTrack());
+    ro.observe(track);
+    return () => ro.disconnect();
+  }, [measureTrack, items.length]);
+
+  // Only run auto-slide while the carousel section is actually visible in the viewport
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        setIsInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.2 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Gentle auto-slide that pauses on hover, touch, keyboard focus, hidden tab, or reduced motion
+  useEffect(() => {
+    if (
+      prefersReducedMotion ||
+      snapCount <= 1 ||
+      isHovered ||
+      isTouching ||
+      isFocusedWithin ||
+      !isInView
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      scrollToStop(activeStopRef.current + 1);
+    }, autoSlideMs);
+    return () => window.clearInterval(timer);
+  }, [
+    prefersReducedMotion,
+    snapCount,
+    isHovered,
+    isTouching,
+    isFocusedWithin,
+    isInView,
+    autoSlideMs,
+    scrollToStop
+  ]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+      if (touchHoldTimerRef.current !== null) window.clearTimeout(touchHoldTimerRef.current);
+    };
+  }, []);
+
+  const handleScroll = () => {
+    if (rafRef.current !== null) return;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      measureTrack();
+    });
+  };
+
+  const handleTouchStart = () => {
+    if (touchHoldTimerRef.current !== null) {
+      window.clearTimeout(touchHoldTimerRef.current);
+      touchHoldTimerRef.current = null;
+    }
+    setIsTouching(true);
+  };
+
+  const handleTouchEnd = () => {
+    if (touchHoldTimerRef.current !== null) {
+      window.clearTimeout(touchHoldTimerRef.current);
+    }
+    touchHoldTimerRef.current = window.setTimeout(() => {
+      setIsTouching(false);
+    }, 3200);
+  };
+
+  const arrowBtnClass = darkMode
+    ? 'bg-[#0d1c2d]/92 hover:bg-[#152a42] text-[#F8FAFC] hover:text-[#ffc174] border-white/15 hover:border-amber-400/55 shadow-[0_10px_28px_-6px_rgba(0,0,0,0.65)]'
+    : 'bg-white/90 hover:bg-white text-slate-800 hover:text-amber-700 border-white hover:border-amber-300 shadow-[0_10px_24px_-6px_rgba(15,35,66,0.16)]';
+
+  return (
+    <div
+      ref={wrapperRef}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={ariaLabel}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+      onFocusCapture={() => setIsFocusedWithin(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsFocusedWithin(false);
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          scrollToStop(activeStopRef.current - 1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          scrollToStop(activeStopRef.current + 1);
+        }
+      }}
+      className="relative w-full select-text"
+    >
+      {/* Desktop Floating Side Navigation Arrows (md+) */}
+      {snapCount > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={() => scrollToStop(activeStop - 1)}
+            aria-label="Previous feature card"
+            title="Previous"
+            className={`hidden md:flex absolute -left-4 lg:-left-5 top-[44%] -translate-y-1/2 z-20 w-10 h-10 rounded-full border backdrop-blur-xl items-center justify-center cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 ${arrowBtnClass}`}
+          >
+            <span className="material-symbols-outlined text-[20px]">chevron_left</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToStop(activeStop + 1)}
+            aria-label="Next feature card"
+            title="Next"
+            className={`hidden md:flex absolute -right-4 lg:-right-5 top-[44%] -translate-y-1/2 z-20 w-10 h-10 rounded-full border backdrop-blur-xl items-center justify-center cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 ${arrowBtnClass}`}
+          >
+            <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+          </button>
+        </>
+      )}
+
+      {/* Horizontal Snap Scroll Track (1 card + peek on mobile, 2 on sm, 3 on lg+) */}
+      <div
+        ref={trackRef}
+        onScroll={handleScroll}
+        className="w-full overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory flex items-stretch gap-4 sm:gap-5 py-2.5 px-1"
+      >
+        {items.map((item, idx) => (
+          <motion.div
+            key={`${filterKey}-${item.title}`}
+            data-carousel-card="true"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              opacity: { duration: 0.28, delay: Math.min(idx, 3) * 0.04, ease: CLASSIC_EASE },
+              y: { duration: 0.28, delay: Math.min(idx, 3) * 0.04, ease: CLASSIC_EASE }
+            }}
+            className="w-[85%] min-[420px]:w-[78%] sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] shrink-0 snap-center sm:snap-start pa-glass-card pa-card-lift p-5 sm:p-6 rounded-2xl border flex flex-col items-center justify-between text-center group"
+          >
+            <div className="flex flex-col items-center w-full">
+              <div className="flex flex-col items-center gap-2 mb-3">
+                <div
+                  className={`w-11 h-11 rounded-xl ${item.accentBg} ${item.accentText} flex items-center justify-center shrink-0`}
+                >
+                  <span className="material-symbols-outlined text-[22px]">{item.icon}</span>
+                </div>
+                <span
+                  className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/40 dark:bg-white/[0.05] border border-white/60 dark:border-white/[0.08] ${item.accentText}`}
+                >
+                  {item.badge}
+                </span>
+              </div>
+
+              <h3 className="text-[15.5px] leading-[22px] font-bold text-[#F8FAFC] mb-1.5">
+                {item.title}
+              </h3>
+
+              <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
+                {item.description}
+              </p>
+            </div>
+
+            {statusVariant === 'live' ? (
+              <div className="w-full mt-5 pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-[#56e5a9]">
+                <span className="material-symbols-outlined text-[15px]">check_circle</span>
+                <span>Included in Dashboard</span>
+              </div>
+            ) : (
+              <div className="w-full mt-5 pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-[#ffc174]">
+                <span>Coming Soon</span>
+                <span className="material-symbols-outlined text-[16px]">schedule</span>
+              </div>
+            )}
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Bottom Unified Carousel Control Bar: Prev Arrow + Morphing Pill Indicators + Slide Counter + Next Arrow */}
+      {snapCount > 1 && (
+        <div className="mt-3.5 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => scrollToStop(activeStop - 1)}
+            aria-label="Scroll carousel left"
+            className={`w-8 h-8 rounded-full border backdrop-blur-xl flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95 shrink-0 ${arrowBtnClass}`}
+          >
+            <span className="material-symbols-outlined text-[17px]">chevron_left</span>
+          </button>
+
+          <div
+            role="tablist"
+            aria-label={`${ariaLabel} slides`}
+            className="pa-glass-pill px-3 py-1.5 rounded-full border inline-flex items-center gap-1.5"
+          >
+            {Array.from({ length: snapCount }, (_, stopIdx) => {
+              const isCurrent = activeStop === stopIdx;
+              return (
+                <button
+                  key={stopIdx}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  aria-label={`Go to slide ${stopIdx + 1} of ${snapCount}`}
+                  onClick={() => scrollToStop(stopIdx)}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    isCurrent
+                      ? 'w-6 bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] shadow-[0_0_10px_rgba(245,158,11,0.75)]'
+                      : darkMode
+                        ? 'w-2 bg-white/25 hover:bg-white/50'
+                        : 'w-2 bg-slate-400/50 hover:bg-amber-600/70'
+                  }`}
+                />
+              );
+            })}
+            <span
+              className={`ml-1.5 pl-2 border-l text-[10.5px] font-mono font-bold tabular-nums ${
+                darkMode
+                  ? 'border-white/15 text-[#94a3b8]'
+                  : 'border-slate-300/80 text-slate-600'
+              }`}
+            >
+              {activeStop + 1}/{snapCount}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollToStop(activeStop + 1)}
+            aria-label="Scroll carousel right"
+            className={`w-8 h-8 rounded-full border backdrop-blur-xl flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95 shrink-0 ${arrowBtnClass}`}
+          >
+            <span className="material-symbols-outlined text-[17px]">chevron_right</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export type AppViewId =
   | 'home'
@@ -739,55 +1109,19 @@ export default function HomeView({
               </div>
             </motion.div>
 
-            <motion.div
-              layout
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch text-center"
-            >
-              <AnimatePresence mode="popLayout">
-                {(spomFilter === 'all'
+            <FeatureSnapCarousel
+              ariaLabel="What You Get Inside the Study Space"
+              filterKey={`spom-${spomFilter}`}
+              darkMode={darkMode}
+              prefersReducedMotion={Boolean(prefersReducedMotion)}
+              statusVariant="live"
+              autoSlideMs={3800}
+              items={
+                spomFilter === 'all'
                   ? liveSpomWorkbenches
                   : liveSpomWorkbenches.filter((item) => item.category === spomFilter)
-                ).map((item, idx) => (
-                  <motion.div
-                    layout
-                    key={item.title}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.16 } }}
-                    transition={{
-                      opacity: { duration: 0.32, delay: idx * 0.03, ease: CLASSIC_EASE },
-                      y: { duration: 0.32, delay: idx * 0.03, ease: CLASSIC_EASE },
-                      layout: { type: 'spring', stiffness: 380, damping: 30 }
-                    }}
-                    className="pa-glass-card h-full p-5 rounded-2xl border flex flex-col items-center justify-between group"
-                  >
-                    <div className="flex flex-col items-center">
-                      <div className="flex flex-col items-center gap-2 mb-3">
-                        <div
-                          className={`w-11 h-11 rounded-xl ${item.accentBg} ${item.accentText} flex items-center justify-center shrink-0`}
-                        >
-                          <span className="material-symbols-outlined text-[22px]">{item.icon}</span>
-                        </div>
-                        <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/40 dark:bg-white/[0.05] border border-white/60 dark:border-white/[0.08] ${item.accentText}`}>
-                          {item.badge}
-                        </span>
-                      </div>
-                      <h3 className="text-[15px] leading-[21px] font-bold text-[#F8FAFC] mb-1.5">
-                        {item.title}
-                      </h3>
-                      <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
-                        {item.description}
-                      </p>
-                    </div>
-
-                    <div className="w-full mt-5 pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-[#56e5a9]">
-                      <span className="material-symbols-outlined text-[15px]">check_circle</span>
-                      <span>Included in Dashboard</span>
-                    </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </motion.div>
+              }
+            />
           </div>
         </section>
 
@@ -1020,57 +1354,19 @@ export default function HomeView({
                 </div>
               </motion.div>
 
-              <motion.div
-                layout
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch text-center"
-              >
-                <AnimatePresence mode="popLayout">
-                  {(upcomingFilter === 'all'
+              <FeatureSnapCarousel
+                ariaLabel="Tools Being Built for Full CA and CMA Papers"
+                filterKey={`upcoming-${upcomingFilter}`}
+                darkMode={darkMode}
+                prefersReducedMotion={Boolean(prefersReducedMotion)}
+                statusVariant="upcoming"
+                autoSlideMs={4300}
+                items={
+                  upcomingFilter === 'all'
                     ? upcomingCaCmaModules
                     : upcomingCaCmaModules.filter((item) => item.category === upcomingFilter)
-                  ).map((item, idx) => (
-                    <motion.div
-                      layout
-                      key={item.title}
-                      initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.16 } }}
-                      transition={{
-                        opacity: { duration: 0.32, delay: idx * 0.03, ease: CLASSIC_EASE },
-                        y: { duration: 0.32, delay: idx * 0.03, ease: CLASSIC_EASE },
-                        layout: { type: 'spring', stiffness: 380, damping: 30 }
-                      }}
-                      className="pa-glass-card h-full p-5 rounded-2xl border flex flex-col items-center justify-between pa-card-lift group"
-                    >
-                      <div className="flex flex-col items-center">
-                        <div className="flex flex-col items-center gap-2 mb-3">
-                          <div
-                            className={`w-11 h-11 rounded-xl ${item.accentBg} ${item.accentText} flex items-center justify-center shrink-0`}
-                          >
-                            <span className="material-symbols-outlined text-[22px]">{item.icon}</span>
-                          </div>
-                          <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/40 dark:bg-white/[0.05] border border-white/60 dark:border-white/[0.08] ${item.accentText}`}>
-                            {item.badge}
-                          </span>
-                        </div>
-                        <h4 className="text-[15px] leading-[21px] font-bold text-[#F8FAFC] mb-1.5">
-                          {item.title}
-                        </h4>
-                        <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
-                          {item.description}
-                        </p>
-                      </div>
-
-                      <div className="w-full mt-5 pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-[#ffc174]">
-                        <span>Coming Soon</span>
-                        <span className="material-symbols-outlined text-[16px]">
-                          schedule
-                        </span>
-                      </div>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </motion.div>
+                }
+              />
             </div>
 
             {/* Upcoming 3-Phase CA & CMA Preparation Lifecycle (Centered & Balanced Glass Cards) */}
