@@ -4670,8 +4670,8 @@ export default function App() {
             spomMidSections={
               <>
           {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
-          <section id="spom-curriculum" className="relative z-10 py-10 sm:py-14 px-4 sm:px-6">
-            <div className="max-w-7xl mx-auto space-y-8">
+          <section id="spom-curriculum" className="relative z-10 py-10 sm:py-14 px-4 sm:px-6 lg:px-10">
+            <div className="max-w-[1440px] mx-auto space-y-8">
               <div className="flex flex-col items-center text-center gap-3.5">
                 <div className="pa-glass-pill px-3.5 py-1 rounded-full border inline-flex flex-wrap items-center justify-center gap-2">
                   <span className="text-xs font-bold text-amber-700 dark:text-[#ffc174]">
@@ -4697,7 +4697,7 @@ export default function App() {
                 <h2 className="text-2xl sm:text-[30px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
                   Chapter-Wise Set A &amp; Set B Syllabus
                 </h2>
-                <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad] max-w-2xl">
+                <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad] max-w-4xl">
                   Switch between Corporate &amp; Economic Laws (Set A) and Strategic Cost &amp; Performance Management (Set B) below.
                 </p>
 
@@ -5351,8 +5351,8 @@ export default function App() {
           )}
 
           {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) — Centered Glassified Stack */}
-          <section id="landing-faq" className="relative z-10 py-10 sm:py-14 px-4 sm:px-6">
-            <div className="max-w-4xl mx-auto space-y-7">
+          <section id="landing-faq" className="relative z-10 py-10 sm:py-14 px-4 sm:px-6 lg:px-10">
+            <div className="max-w-5xl mx-auto space-y-7">
               <div className="flex flex-col items-center text-center gap-2.5">
                 <span className="pa-glass-pill inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-xs font-bold text-amber-700 dark:text-[#ffc174]">
                   <span>Common Questions</span>
@@ -5360,7 +5360,7 @@ export default function App() {
                 <h2 className="text-2xl sm:text-[30px] font-bold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.02em] leading-tight">
                   Frequently Asked Questions
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-2xl">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-4xl">
                   Quick answers about the CA Final SPOM Set A and Set B study space, saving progress across devices, and downloading A4 PDFs.
                 </p>
                 <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
@@ -5423,16 +5423,16 @@ export default function App() {
           </section>
 
           {/* SECTION 5: BOTTOM CTA BANNER — Seamless Centered Frosted-Glass Callout on Unified Canvas */}
-          <section className="relative z-10 pt-4 pb-14 sm:pb-16 px-4 sm:px-6">
-            <div className="max-w-7xl mx-auto pa-glass-card rounded-3xl border p-7 sm:p-10 flex flex-col items-center text-center gap-5">
+          <section className="relative z-10 pt-4 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-10">
+            <div className="max-w-[1440px] mx-auto pa-glass-card rounded-3xl border p-7 sm:p-10 flex flex-col items-center text-center gap-5">
               <span className="pa-glass-pill inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-[11px] font-extrabold uppercase tracking-widest text-amber-700 dark:text-[#ffc174]">
                 <Sparkles size={12} />
                 <span>Free for CA Final Students</span>
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.02em] max-w-2xl">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.02em] max-w-4xl">
                 Start preparing for SPOM Set A &amp; Set B
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-4xl">
                 Read chapter notes, practise case scenarios and MCQs, and take timed mock tests with your progress saved across devices.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
