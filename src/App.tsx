@@ -217,6 +217,56 @@ function getDefaultChapterIdForSubject(subject: 'setA' | 'setB'): number {
   return subject === 'setA' ? 101 : 1;
 }
 
+const CLEAN_ROUTE_ROOT_SEGMENTS = new Set([
+  'home',
+  'set-a',
+  'set-b',
+  'sitemap',
+  'security',
+  'privacy',
+  'terms',
+  'disclaimer',
+  'cookies'
+]);
+
+function getAppBaseSegments(pathname: string): {
+  basePrefix: string;
+  routeSegments: string[];
+} {
+  const cleaned = pathname.replace(/\/index\.html$/i, '').replace(/\.html$/i, '');
+  const parts = cleaned.split('/').filter(Boolean);
+  const routeStartIdx = parts.findIndex((seg) => CLEAN_ROUTE_ROOT_SEGMENTS.has(seg.toLowerCase()));
+  if (routeStartIdx === -1) {
+    const prefix = parts.length > 0 ? `/${parts.join('/')}` : '';
+    return { basePrefix: prefix, routeSegments: [] };
+  }
+  const prefix = routeStartIdx > 0 ? `/${parts.slice(0, routeStartIdx).join('/')}` : '';
+  const routeSegments = parts.slice(routeStartIdx).map((s) => s.toLowerCase());
+  return { basePrefix: prefix, routeSegments };
+}
+
+function getAppRootPath(): string {
+  if (typeof window === 'undefined') return '/';
+  const { basePrefix } = getAppBaseSegments(window.location.pathname);
+  return basePrefix ? `${basePrefix}/` : '/';
+}
+
+function formatChapterRouteSlug(subject: 'setA' | 'setB', chapterId: number): string {
+  const num = subject === 'setA' ? Math.max(1, chapterId - 100) : Math.max(1, chapterId);
+  return `ch-${num}`;
+}
+
+function parseChapterRouteSlug(subject: 'setA' | 'setB', slug?: string): number | null {
+  if (!slug) return null;
+  const match = /^ch-(\d+)$/i.exec(slug.trim());
+  if (!match) return null;
+  const num = parseInt(match[1], 10);
+  if (Number.isNaN(num)) return null;
+  if (subject === 'setA' && num >= 1 && num <= 14) return 100 + num;
+  if (subject === 'setB' && num >= 1 && num <= 10) return num;
+  return null;
+}
+
 export default function App() {
   // Theme State (light / dark — defaults to light mode)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -598,7 +648,7 @@ export default function App() {
       }
       setIsAuthErrorGate(true);
       clearInitialAuthError();
-      window.history.replaceState(null, '', `${window.location.origin}${window.location.pathname}`);
+      window.history.replaceState(null, '', `${window.location.origin}${getAppRootPath()}`);
     }
   }, []);
 
@@ -654,7 +704,7 @@ export default function App() {
             setAuthMessage('Your email has been verified! You can now sign in with your password.');
           }
         }
-        window.history.replaceState(null, '', `${window.location.origin}${window.location.pathname}`);
+        window.history.replaceState(null, '', `${window.location.origin}${getAppRootPath()}`);
       })
       .catch((err: any) => {
         setPasswordRecoveryActive(false);
@@ -1249,7 +1299,7 @@ export default function App() {
             window.history.replaceState(
               null,
               '',
-              `${window.location.origin}${window.location.pathname}`
+              `${window.location.origin}${getAppRootPath()}`
             );
           }
           triggerPostAuthIntro(userId, true);
@@ -1774,7 +1824,7 @@ export default function App() {
       } catch {
         // ignore sessionStorage restrictions
       }
-      const redirectTo = `${window.location.origin}${window.location.pathname}`;
+      const redirectTo = `${window.location.origin}${getAppRootPath()}`;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo }
@@ -1833,7 +1883,7 @@ export default function App() {
     setAuthError(null);
     setAuthMessage(null);
     try {
-      const redirectTo = `${window.location.origin}${window.location.pathname}`;
+      const redirectTo = `${window.location.origin}${getAppRootPath()}`;
       const { error } = await supabase.auth.resend({
         type: 'signup',
         email: targetEmail,
@@ -1914,7 +1964,7 @@ export default function App() {
           triggerPostAuthIntro(signedInUser?.id, true);
         }
       } else {
-        const redirectTo = `${window.location.origin}${window.location.pathname}`;
+        const redirectTo = `${window.location.origin}${getAppRootPath()}`;
         const safeFullName = fullNameInput.trim().slice(0, 120);
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -1981,7 +2031,7 @@ export default function App() {
     setAuthError(null);
     setAuthMessage(null);
     try {
-      const redirectTo = `${window.location.origin}${window.location.pathname}`;
+      const redirectTo = `${window.location.origin}${getAppRootPath()}`;
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
       if (error) {
         setAuthError(
@@ -2161,7 +2211,7 @@ export default function App() {
         setPasswordRecoveryActive(false, sessionData?.session);
         setIsAuthErrorGate(false);
         setIsChangingPasswordInSession(false);
-        window.history.replaceState(null, '', `${window.location.origin}${window.location.pathname}`);
+        window.history.replaceState(null, '', `${window.location.origin}${getAppRootPath()}`);
         setIsPasswordRecovery(false);
         if (!sessionUser) {
           setAuthMode('signin');
@@ -2198,7 +2248,7 @@ export default function App() {
     setConfirmPasswordInput('');
     setAuthError(null);
     setAuthMessage(null);
-    window.history.replaceState(null, '', `${window.location.origin}${window.location.pathname}`);
+    window.history.replaceState(null, '', `${window.location.origin}${getAppRootPath()}`);
   };
 
   const handleSignOut = async () => {
@@ -2835,14 +2885,26 @@ export default function App() {
   }, [activeSubject]);
 
   // ============================================================================
-  // LIVE BROWSER URL SITEMAP ROUTER (HYDRATION + POPSTATE + REAL-TIME URL SYNC)
-  // Updates the browser address bar URL for every page, tab, revision sub-view,
-  // chapter change, practice case/question, mock exam state, simulator, & modal.
+  // CLEAN URL SITEMAP ROUTER (HYDRATION + POPSTATE + REAL-TIME CLEAN PATH SYNC)
+  // Uses short, human-readable paths (e.g. /set-a, /set-a/ch-1, /set-a/cases,
+  // /set-a/case-laws, /set-a/mock, /sitemap) while remaining backward-compatible
+  // with legacy ?subject=...&tab=... links.
   // ============================================================================
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const applyUrlParamsToState = () => {
+    const applyUrlToState = (isPopState = false) => {
+      // Restore deep path captured by 404.html SPA fallback if present
+      try {
+        const redirected = window.sessionStorage.getItem('practace_spa_redirect');
+        if (redirected) {
+          window.sessionStorage.removeItem('practace_spa_redirect');
+          window.history.replaceState(null, '', redirected);
+        }
+      } catch {
+        // ignore sessionStorage restrictions
+      }
+
       const params = new URLSearchParams(window.location.search);
       // Do not interfere with Supabase OAuth / recovery callback parameters
       if (
@@ -2855,6 +2917,131 @@ export default function App() {
         return;
       }
 
+      const { routeSegments } = getAppBaseSegments(window.location.pathname);
+
+      // 1. Clean slash-path routes (/set-a/..., /set-b/..., /sitemap, /privacy, etc.)
+      if (routeSegments.length > 0) {
+        isApplyingUrlRef.current = true;
+        const [seg0, seg1, seg2] = routeSegments;
+
+        if (
+          seg0 === 'sitemap' ||
+          seg0 === 'security' ||
+          seg0 === 'privacy' ||
+          seg0 === 'terms' ||
+          seg0 === 'disclaimer' ||
+          seg0 === 'cookies'
+        ) {
+          setActiveLegalDoc(seg0);
+        } else if (seg0 === 'home') {
+          setActiveLegalDoc(null);
+          setShowLandingPage(true);
+        } else if (seg0 === 'set-a' || seg0 === 'set-b') {
+          const subj: 'setA' | 'setB' = seg0 === 'set-a' ? 'setA' : 'setB';
+          setActiveLegalDoc(null);
+          setActiveSubject(subj);
+          setLandingCurriculumTab(subj);
+          setShowLandingPage(false);
+          setShowSetAAnnouncement(false);
+
+          const directChap = parseChapterRouteSlug(subj, seg1);
+          if (!seg1 || seg1 === 'dashboard') {
+            setActiveTab('dashboard');
+          } else if (seg1 === 'notes') {
+            setActiveTab('revision');
+            setRevisionSubView('study');
+            const subChap = parseChapterRouteSlug(subj, seg2);
+            if (subChap !== null) {
+              skipSubjectResetRef.current = true;
+              setSelectedRevisionChapterId(subChap);
+            } else {
+              setSelectedRevisionChapterId(-1);
+            }
+          } else if (seg1 === 'time-limits' && subj === 'setA') {
+            setActiveTab('revision');
+            setRevisionSubView('study');
+            skipSubjectResetRef.current = true;
+            setSelectedRevisionChapterId(-101);
+          } else if (seg1 === 'monetary-limits' && subj === 'setA') {
+            setActiveTab('revision');
+            setRevisionSubView('study');
+            skipSubjectResetRef.current = true;
+            setSelectedRevisionChapterId(-102);
+          } else if (directChap !== null) {
+            setActiveTab('revision');
+            setRevisionSubView('study');
+            skipSubjectResetRef.current = true;
+            setSelectedRevisionChapterId(directChap);
+          } else if (seg1 === 'flashcards') {
+            setActiveTab('revision');
+            setRevisionSubView('flashcards');
+            setFlashcardMode('drill');
+          } else if (seg1 === 'quiz') {
+            setActiveTab('revision');
+            setRevisionSubView('flashcards');
+            setFlashcardMode('quiz');
+          } else if (seg1 === 'case-laws' || seg1 === 'frameworks') {
+            setActiveTab('revision');
+            setRevisionSubView('frameworks');
+          } else if (seg1 === 'cases') {
+            setActiveTab('practice');
+            setPracticeSubTab('cases');
+            const practiceChap = parseChapterRouteSlug(subj, seg2);
+            if (practiceChap !== null) {
+              skipSubjectResetRef.current = true;
+              setSelectedChapterId(practiceChap);
+            } else {
+              setSelectedChapterId(getDefaultChapterIdForSubject(subj));
+            }
+          } else if (seg1 === 'mcqs') {
+            setActiveTab('practice');
+            setPracticeSubTab('general');
+            const practiceChap = parseChapterRouteSlug(subj, seg2);
+            if (practiceChap !== null) {
+              skipSubjectResetRef.current = true;
+              setSelectedChapterId(practiceChap);
+            } else {
+              setSelectedChapterId(getDefaultChapterIdForSubject(subj));
+            }
+          } else if (seg1 === 'vault') {
+            setActiveTab('practice');
+            setPracticeSubTab('saved');
+          } else if (seg1 === 'mock') {
+            setActiveTab('mock');
+          } else if (
+            seg1 === 'calculators' ||
+            seg1 === 'csr' ||
+            seg1 === 'board' ||
+            seg1 === 'remuneration' ||
+            seg1 === 'cirp'
+          ) {
+            setActiveTab('sandbox');
+            if (seg1 !== 'calculators') {
+              setSetACalcType(seg1);
+            }
+          } else if (
+            seg1 === 'simulators' ||
+            seg1 === 'pareto' ||
+            seg1 === 'oee' ||
+            seg1 === 'relevant' ||
+            seg1 === 'target'
+          ) {
+            setActiveTab('sandbox');
+            if (seg1 !== 'simulators') {
+              setSandboxType(seg1);
+            }
+          } else {
+            setActiveTab('dashboard');
+          }
+        }
+
+        window.setTimeout(() => {
+          isApplyingUrlRef.current = false;
+        }, 0);
+        return;
+      }
+
+      // 2. Legacy ?subject=...&tab=... query parameter backward compatibility
       const hasRouteParams =
         params.has('page') ||
         params.has('subject') ||
@@ -2868,7 +3055,17 @@ export default function App() {
         params.has('calc') ||
         params.has('doc');
 
-      if (!hasRouteParams) return;
+      if (!hasRouteParams) {
+        if (isPopState) {
+          isApplyingUrlRef.current = true;
+          setActiveLegalDoc(null);
+          setShowLandingPage(true);
+          window.setTimeout(() => {
+            isApplyingUrlRef.current = false;
+          }, 0);
+        }
+        return;
+      }
 
       isApplyingUrlRef.current = true;
 
@@ -2885,6 +3082,8 @@ export default function App() {
         ['sitemap', 'security', 'privacy', 'terms', 'disclaimer', 'cookies'].includes(docParam)
       ) {
         setActiveLegalDoc(docParam);
+      } else {
+        setActiveLegalDoc(null);
       }
 
       const subjParam = params.get('subject');
@@ -2933,17 +3132,6 @@ export default function App() {
         if (modeParam === 'drill' || modeParam === 'quiz') {
           setFlashcardMode(modeParam);
         }
-        const cardParam = params.get('card');
-        if (cardParam) {
-          if (viewParam === 'frameworks') {
-            const idx = parseInt(cardParam, 10);
-            if (!Number.isNaN(idx) && idx >= 1) {
-              setCurrentFrameworkCardIndex(idx - 1);
-            }
-          } else {
-            setCurrentFlashcardKey(cardParam);
-          }
-        }
       } else if (tabParam === 'practice') {
         const subtabParam = params.get('subtab') as 'cases' | 'general' | 'saved' | null;
         if (subtabParam && ['cases', 'general', 'saved'].includes(subtabParam)) {
@@ -2954,31 +3142,6 @@ export default function App() {
           setSelectedChapterId(parsedChap);
         } else {
           setSelectedChapterId(getDefaultChapterIdForSubject(resolvedUrlSubj));
-        }
-        const caseParam = params.get('case');
-        if (caseParam) {
-          setSelectedCaseId(caseParam);
-        }
-        const qParam = params.get('q');
-        const parsedQ = qParam !== null ? parseInt(qParam, 10) : NaN;
-        if (!Number.isNaN(parsedQ) && parsedQ >= 1) {
-          if (subtabParam === 'general') {
-            setCurrentGeneralIndex(parsedQ - 1);
-          } else {
-            setCurrentQuestionIndex(parsedQ - 1);
-          }
-        }
-        const topicParam = params.get('topic');
-        if (topicParam) {
-          setSelectedGeneralTopic(topicParam);
-        }
-        const filterParam = params.get('filter') as 'all' | 'case' | 'general' | null;
-        if (filterParam && ['all', 'case', 'general'].includes(filterParam)) {
-          setSavedFilterType(filterParam);
-        }
-        const statusParam = params.get('status') as 'all' | 'solved' | 'pending' | null;
-        if (statusParam && ['all', 'solved', 'pending'].includes(statusParam)) {
-          setSavedFilterStatus(statusParam);
         }
       } else if (tabParam === 'mock') {
         const poolParam = params.get('pool');
@@ -2997,89 +3160,97 @@ export default function App() {
         }
       }
 
-      setTimeout(() => {
+      window.setTimeout(() => {
         isApplyingUrlRef.current = false;
       }, 0);
     };
 
-    applyUrlParamsToState();
-    window.addEventListener('popstate', applyUrlParamsToState);
+    applyUrlToState(false);
+    const onPopState = () => applyUrlToState(true);
+    window.addEventListener('popstate', onPopState);
     return () => {
-      window.removeEventListener('popstate', applyUrlParamsToState);
+      window.removeEventListener('popstate', onPopState);
     };
   }, []);
 
-  // Build canonical query string & document title for the current active route
-  const buildCurrentSitemapSearch = () => {
-    const params = new URLSearchParams();
-    const isOnLanding = showLandingPage || !currentUser || isPasswordRecovery || isAuthErrorGate;
-
-    if (isOnLanding) {
-      params.set('page', 'landing');
-      params.set('subject', landingCurriculumTab);
-    } else {
-      params.set('subject', activeSubject);
-      params.set('tab', activeTab);
-
-      if (activeTab === 'revision') {
-        params.set('view', revisionSubView);
-        if (revisionSubView === 'study') {
-          params.set('chapter', String(selectedRevisionChapterId));
-          if (revisionSearchQuery.trim()) {
-            params.set('q', revisionSearchQuery.trim());
-          }
-        } else if (revisionSubView === 'flashcards') {
-          params.set('mode', flashcardMode);
-          if (flashcardMode === 'drill' && currentFlashcardKey) {
-            params.set('card', currentFlashcardKey);
-          }
-        } else if (revisionSubView === 'frameworks') {
-          params.set('card', String(currentFrameworkCardIndex + 1));
-        }
-      } else if (activeTab === 'practice') {
-        const urlChapId = isChapterIdValidForSubject(activeSubject, selectedChapterId)
-          ? selectedChapterId
-          : getDefaultChapterIdForSubject(activeSubject);
-        params.set('subtab', practiceSubTab);
-        if (practiceSubTab === 'cases') {
-          params.set('chapter', String(urlChapId));
-          if (selectedCaseId) {
-            params.set('case', selectedCaseId);
-          }
-          params.set('q', String(currentQuestionIndex + 1));
-        } else if (practiceSubTab === 'general') {
-          params.set('chapter', String(urlChapId));
-          if (selectedGeneralTopic && selectedGeneralTopic !== 'ALL') {
-            params.set('topic', selectedGeneralTopic);
-          }
-          params.set('q', String(currentGeneralIndex + 1));
-        } else if (practiceSubTab === 'saved') {
-          if (savedFilterType !== 'all') params.set('filter', savedFilterType);
-          if (savedFilterStatus !== 'all') params.set('status', savedFilterStatus);
-        }
-      } else if (activeTab === 'mock') {
-        params.set('pool', String(totalMockQuestionsCount));
-        params.set('state', !examStarted ? 'setup' : examFinished ? 'results' : 'active');
-        if (examStarted && !examFinished) {
-          params.set('q', String(currentMockIndex + 1));
-        }
-      } else if (activeTab === 'sandbox') {
-        if (activeSubject === 'setA') {
-          params.set('calc', setACalcType);
-        } else {
-          params.set('sim', sandboxType);
-        }
-      }
-    }
+  // Build concise, clean slash-path URL for the current active route (zero query-string clutter)
+  const buildCurrentCleanPath = () => {
+    const basePrefix =
+      typeof window !== 'undefined' ? getAppBaseSegments(window.location.pathname).basePrefix : '';
+    const rootPath = basePrefix ? `${basePrefix}/` : '/';
 
     if (activeLegalDoc) {
-      params.set('doc', activeLegalDoc);
+      return `${basePrefix}/${activeLegalDoc}`;
     }
 
-    return `?${params.toString()}`;
+    const isOnLanding = showLandingPage || !currentUser || isPasswordRecovery || isAuthErrorGate;
+    if (isOnLanding) {
+      return rootPath;
+    }
+
+    const subjSlug = activeSubject === 'setA' ? 'set-a' : 'set-b';
+
+    if (activeTab === 'dashboard') {
+      return `${basePrefix}/${subjSlug}`;
+    }
+
+    if (activeTab === 'revision') {
+      if (revisionSubView === 'study') {
+        if (selectedRevisionChapterId === -1) {
+          return `${basePrefix}/${subjSlug}/notes`;
+        }
+        if (activeSubject === 'setA' && selectedRevisionChapterId === -101) {
+          return `${basePrefix}/set-a/time-limits`;
+        }
+        if (activeSubject === 'setA' && selectedRevisionChapterId === -102) {
+          return `${basePrefix}/set-a/monetary-limits`;
+        }
+        if (isChapterIdValidForSubject(activeSubject, selectedRevisionChapterId)) {
+          return `${basePrefix}/${subjSlug}/${formatChapterRouteSlug(activeSubject, selectedRevisionChapterId)}`;
+        }
+        return `${basePrefix}/${subjSlug}/notes`;
+      }
+      if (revisionSubView === 'flashcards') {
+        return flashcardMode === 'quiz'
+          ? `${basePrefix}/${subjSlug}/quiz`
+          : `${basePrefix}/${subjSlug}/flashcards`;
+      }
+      return activeSubject === 'setA'
+        ? `${basePrefix}/set-a/case-laws`
+        : `${basePrefix}/set-b/frameworks`;
+    }
+
+    if (activeTab === 'practice') {
+      const defaultChapId = getDefaultChapterIdForSubject(activeSubject);
+      const urlChapId = isChapterIdValidForSubject(activeSubject, selectedChapterId)
+        ? selectedChapterId
+        : defaultChapId;
+      const chapSuffix =
+        urlChapId !== defaultChapId ? `/${formatChapterRouteSlug(activeSubject, urlChapId)}` : '';
+
+      if (practiceSubTab === 'cases') {
+        return `${basePrefix}/${subjSlug}/cases${chapSuffix}`;
+      }
+      if (practiceSubTab === 'general') {
+        return `${basePrefix}/${subjSlug}/mcqs${chapSuffix}`;
+      }
+      return `${basePrefix}/${subjSlug}/vault`;
+    }
+
+    if (activeTab === 'mock') {
+      return `${basePrefix}/${subjSlug}/mock`;
+    }
+
+    if (activeTab === 'sandbox') {
+      return activeSubject === 'setA'
+        ? `${basePrefix}/set-a/${setACalcType}`
+        : `${basePrefix}/set-b/${sandboxType}`;
+    }
+
+    return `${basePrefix}/${subjSlug}`;
   };
 
-  const currentSitemapSearch = buildCurrentSitemapSearch();
+  const currentCleanPath = buildCurrentCleanPath();
 
   // Synchronize browser address bar URL & document.title on every route/chapter/sub-tab change
   useEffect(() => {
@@ -3096,26 +3267,20 @@ export default function App() {
       return;
     }
 
-    const nextUrl = `${window.location.pathname}${currentSitemapSearch}${window.location.hash}`;
-    const currentRelUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const nextUrl = `${currentCleanPath}${window.location.hash}`;
+    const normalizedCurrentPath =
+      window.location.pathname.length > 1
+        ? window.location.pathname.replace(/\/+$/, '')
+        : window.location.pathname;
+    const currentRelUrl = `${normalizedCurrentPath}${window.location.search}${window.location.hash}`;
 
     if (nextUrl !== currentRelUrl) {
-      const prevParams = new URLSearchParams(window.location.search);
-      const nextParams = new URLSearchParams(currentSitemapSearch);
-      const isMajorNavigation =
-        prevParams.get('page') !== nextParams.get('page') ||
-        prevParams.get('subject') !== nextParams.get('subject') ||
-        prevParams.get('tab') !== nextParams.get('tab') ||
-        prevParams.get('view') !== nextParams.get('view') ||
-        prevParams.get('subtab') !== nextParams.get('subtab') ||
-        prevParams.get('chapter') !== nextParams.get('chapter') ||
-        prevParams.get('sim') !== nextParams.get('sim') ||
-        prevParams.get('calc') !== nextParams.get('calc');
-
-      if (isMajorNavigation) {
-        window.history.pushState(null, '', nextUrl);
-      } else {
+      // Upgrade legacy ?query URLs in-place via replaceState; pushState on distinct path navigation
+      const hasLegacyQuery = Boolean(window.location.search);
+      if (hasLegacyQuery || normalizedCurrentPath === currentCleanPath) {
         window.history.replaceState(null, '', nextUrl);
+      } else {
+        window.history.pushState(null, '', nextUrl);
       }
     }
 
@@ -3170,7 +3335,7 @@ export default function App() {
     }
   }, [
     isAuthLoading,
-    currentSitemapSearch,
+    currentCleanPath,
     showLandingPage,
     currentUser,
     isPasswordRecovery,
@@ -3847,7 +4012,7 @@ export default function App() {
                   </div>
                   <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
                     <a
-                      href="./sitemap.xml"
+                      href={`${getAppRootPath()}sitemap.xml`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#021027] text-[#C9A84C] border border-[#C9A84C]/40 hover:bg-slate-900 text-[11px] font-black whitespace-nowrap"
@@ -5856,7 +6021,7 @@ export default function App() {
                   </li>
                   <li>
                     <a
-                      href="./sitemap.xml"
+                      href={`${getAppRootPath()}sitemap.xml`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-slate-400 hover:text-[#C9A84C] inline-flex items-center gap-1.5 transition-colors"
@@ -12728,7 +12893,7 @@ Your text persists continuously in your browser and stays accessible across all 
                 </li>
                 <li>
                   <a
-                    href="./sitemap.xml"
+                    href={`${getAppRootPath()}sitemap.xml`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-slate-400 hover:text-[#C9A84C] inline-flex items-center gap-1.5 transition-colors"

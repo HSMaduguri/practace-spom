@@ -3,17 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>practACE — Redirecting...</title>
+    <title>practACE — Loading...</title>
     <script>
-      // Single Page App fallback for GitHub Pages
-      // Redirects back to the root of the repo/site while preserving any hash or query
-      const pathSegments = window.location.pathname.split('/');
-      // In GitHub Pages, path is /<repo-name>/...
-      // Redirect to the repository root directory
-      window.location.replace(window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1));
+      // Single Page App clean-route fallback for GitHub Pages (preserves deep clean paths on refresh)
+      (function () {
+        var routeRoots = ['home', 'set-a', 'set-b', 'sitemap', 'security', 'privacy', 'terms', 'disclaimer', 'cookies'];
+        var pathname = window.location.pathname || '/';
+        var parts = pathname.split('/').filter(Boolean);
+        var routeIdx = -1;
+        for (var i = 0; i < parts.length; i++) {
+          if (routeRoots.indexOf(parts[i].toLowerCase()) !== -1) {
+            routeIdx = i;
+            break;
+          }
+        }
+        var rootPath = routeIdx > 0 ? '/' + parts.slice(0, routeIdx).join('/') + '/' : '/';
+        try {
+          sessionStorage.setItem(
+            'practace_spa_redirect',
+            pathname + (window.location.search || '') + (window.location.hash || '')
+          );
+        } catch (e) {}
+        window.location.replace(window.location.origin + rootPath);
+      })();
     </script>
   </head>
-  <body style="background-color: #030712; color: #f8fafc; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0;">
-    <p>Redirecting to practACE...</p>
+  <body style="background-color: #051424; color: #f8fafc; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0;">
+    <p>Opening practACE...</p>
   </body>
 </html>

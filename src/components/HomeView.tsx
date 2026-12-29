@@ -1334,7 +1334,14 @@ export default function HomeView({
                     }`}
                   >
                     <img
-                      src={`${import.meta.env.BASE_URL}founder-photo.jpg`}
+                      src={(() => {
+                        if (typeof window === 'undefined') return `${import.meta.env.BASE_URL}founder-photo.jpg`;
+                        const routeRoots = new Set(['home', 'set-a', 'set-b', 'sitemap', 'security', 'privacy', 'terms', 'disclaimer', 'cookies']);
+                        const parts = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\.html$/i, '').split('/').filter(Boolean);
+                        const idx = parts.findIndex((p) => routeRoots.has(p.toLowerCase()));
+                        const rootPrefix = idx === -1 ? (parts.length ? `/${parts.join('/')}/` : '/') : (idx > 0 ? `/${parts.slice(0, idx).join('/')}/` : '/');
+                        return `${rootPrefix}founder-photo.jpg`;
+                      })()}
                       alt="Founder of practACE"
                       referrerPolicy="no-referrer"
                       onLoad={() => setFounderImgLoaded(true)}

@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -200,10 +201,100 @@ function criticalCssPlugin(): Plugin {
   };
 }
 
+/**
+ * Pre-generates static HTML entrypoints (<route>.html and <route>/index.html) for every
+ * clean slash-path route in the sitemap so static hosts (GitHub Pages) serve HTTP 200 OK
+ * directly without 404s or query-string clutter.
+ */
+const CLEAN_STATIC_ROUTES: string[] = [
+  'home',
+  'sitemap',
+  'security',
+  'privacy',
+  'terms',
+  'disclaimer',
+  'cookies',
+  'set-a',
+  'set-a/notes',
+  'set-a/time-limits',
+  'set-a/monetary-limits',
+  'set-a/flashcards',
+  'set-a/quiz',
+  'set-a/case-laws',
+  'set-a/cases',
+  'set-a/mcqs',
+  'set-a/vault',
+  'set-a/mock',
+  'set-a/calculators',
+  'set-a/csr',
+  'set-a/board',
+  'set-a/remuneration',
+  'set-a/cirp',
+  ...Array.from({ length: 14 }, (_, i) => `set-a/ch-${i + 1}`),
+  'set-b',
+  'set-b/notes',
+  'set-b/flashcards',
+  'set-b/quiz',
+  'set-b/frameworks',
+  'set-b/cases',
+  'set-b/mcqs',
+  'set-b/vault',
+  'set-b/mock',
+  'set-b/simulators',
+  'set-b/pareto',
+  'set-b/oee',
+  'set-b/relevant',
+  'set-b/target',
+  ...Array.from({ length: 10 }, (_, i) => `set-b/ch-${i + 1}`),
+];
+
+function staticCleanRoutesPlugin(): Plugin {
+  return {
+    name: 'practace-static-clean-routes',
+    enforce: 'post',
+    apply: 'build',
+    writeBundle(options) {
+      const outDir = options.dir ? path.resolve(options.dir) : path.resolve(__dirname, 'dist');
+      const rootHtmlPath = path.join(outDir, 'index.html');
+      if (!fs.existsSync(rootHtmlPath)) {
+        return;
+      }
+      const rootHtml = fs.readFileSync(rootHtmlPath, 'utf8');
+
+      const rewriteRelativeAssets = (html: string, depth: number, route: string): string => {
+        const prefix = depth <= 0 ? './' : '../'.repeat(depth);
+        const rewritten = html.replace(/(href|src)="\.\/assets\//g, `$1="${prefix}assets/`);
+        const canonicalTag = `<link rel="canonical" href="https://practace.in/${route}" />`;
+        return rewritten.replace('</head>', `  ${canonicalTag}\n  </head>`);
+      };
+
+      for (const route of CLEAN_STATIC_ROUTES) {
+        const segments = route.split('/').filter(Boolean);
+
+        // 1. Extensionless file (<route>.html) served directly at /<route> with HTTP 200 on GitHub Pages
+        const flatDepth = Math.max(0, segments.length - 1);
+        const flatFilePath = path.join(outDir, ...segments) + '.html';
+        fs.mkdirSync(path.dirname(flatFilePath), { recursive: true });
+        fs.writeFileSync(flatFilePath, rewriteRelativeAssets(rootHtml, flatDepth, route), 'utf8');
+
+        // 2. Directory index (<route>/index.html) served at /<route>/ with HTTP 200
+        const indexDepth = segments.length;
+        const indexDirPath = path.join(outDir, ...segments);
+        fs.mkdirSync(indexDirPath, { recursive: true });
+        fs.writeFileSync(
+          path.join(indexDirPath, 'index.html'),
+          rewriteRelativeAssets(rootHtml, indexDepth, route),
+          'utf8'
+        );
+      }
+    },
+  };
+}
+
 export default defineConfig(() => {
   return {
     base: './',
-    plugins: [react(), tailwindcss(), criticalCssPlugin()],
+    plugins: [react(), tailwindcss(), criticalCssPlugin(), staticCleanRoutesPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

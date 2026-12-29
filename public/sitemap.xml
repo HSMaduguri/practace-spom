@@ -1,85 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Homepage -->
-  <url>
-    <loc>https://practace.in/</loc>
-    <lastmod>2026-12-28</lastmod>
-  </url>
+  <!-- Homepage & Site Map -->
+  <url><loc>https://practace.in/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/sitemap</loc><lastmod>2026-12-29</lastmod></url>
 
-  <!-- SPOM Set A & Set B Main Hubs -->
-  <url>
-    <loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=-1</loc>
-    <lastmod>2026-12-28</lastmod>
-  </url>
-  <url>
-    <loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=flashcards&amp;mode=drill</loc>
-    <lastmod>2026-12-28</lastmod>
-  </url>
-  <url>
-    <loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=frameworks</loc>
-    <lastmod>2026-12-28</lastmod>
-  </url>
-  <url>
-    <loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=study&amp;chapter=-1</loc>
-    <lastmod>2026-12-28</lastmod>
-  </url>
-  <url>
-    <loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=flashcards&amp;mode=drill</loc>
-    <lastmod>2026-12-28</lastmod>
-  </url>
-  <url>
-    <loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=frameworks</loc>
-    <lastmod>2026-12-28</lastmod>
-  </url>
+  <!-- SPOM Set A & Set B Dashboards and Revision Hubs -->
+  <url><loc>https://practace.in/set-a</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/notes</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/time-limits</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/monetary-limits</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/flashcards</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/quiz</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/case-laws</loc><lastmod>2026-12-29</lastmod></url>
+
+  <url><loc>https://practace.in/set-b</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/notes</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/flashcards</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/quiz</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/frameworks</loc><lastmod>2026-12-29</lastmod></url>
 
   <!-- SPOM Set A (Corporate & Economic Laws) Chapters -->
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=101</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=102</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=103</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=104</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=105</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=106</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=107</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=108</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=109</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=110</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=111</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=112</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=113</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=revision&amp;view=study&amp;chapter=114</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-1</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-2</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-3</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-4</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-5</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-6</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-7</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-8</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-9</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-10</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-11</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-12</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-13</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/ch-14</loc><lastmod>2026-12-29</lastmod></url>
 
   <!-- SPOM Set B (SCMPE) Chapters -->
-  <url><loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=study&amp;chapter=1</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=study&amp;chapter=2</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=study&amp;chapter=3</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=study&amp;chapter=4</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=study&amp;chapter=5</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=study&amp;chapter=6</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=study&amp;chapter=7</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=study&amp;chapter=8</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=study&amp;chapter=9</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=revision&amp;view=study&amp;chapter=10</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://practace.in/set-b/ch-1</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/ch-2</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/ch-3</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/ch-4</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/ch-5</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/ch-6</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/ch-7</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/ch-8</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/ch-9</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/ch-10</loc><lastmod>2026-12-29</lastmod></url>
 
-  <!-- Practice & Mock Tests -->
-  <url><loc>https://practace.in/?subject=setA&amp;tab=practice&amp;subtab=cases</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=practice&amp;subtab=general</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=mock&amp;pool=25</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=practice&amp;subtab=cases</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=practice&amp;subtab=general</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=mock&amp;pool=25</loc><lastmod>2026-12-28</lastmod></url>
+  <!-- Practice Cases, Standalone MCQs & Mock Tests -->
+  <url><loc>https://practace.in/set-a/cases</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/mcqs</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/mock</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/cases</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/mcqs</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/mock</loc><lastmod>2026-12-29</lastmod></url>
 
   <!-- Interactive Calculators & Simulators -->
-  <url><loc>https://practace.in/?subject=setA&amp;tab=sandbox&amp;calc=csr</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=sandbox&amp;calc=board</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=sandbox&amp;calc=remuneration</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setA&amp;tab=sandbox&amp;calc=cirp</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=sandbox&amp;sim=pareto</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=sandbox&amp;sim=oee</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=sandbox&amp;sim=relevant</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?subject=setB&amp;tab=sandbox&amp;sim=target</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://practace.in/set-a/csr</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/board</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/remuneration</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-a/cirp</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/pareto</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/oee</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/relevant</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/set-b/target</loc><lastmod>2026-12-29</lastmod></url>
 
-  <!-- Legal & Info -->
-  <url><loc>https://practace.in/?doc=privacy</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?doc=terms</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://practace.in/?doc=disclaimer</loc><lastmod>2026-12-28</lastmod></url>
+  <!-- Legal & Governance -->
+  <url><loc>https://practace.in/security</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/privacy</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/terms</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://practace.in/disclaimer</loc><lastmod>2026-12-29</lastmod></url>
 </urlset>
