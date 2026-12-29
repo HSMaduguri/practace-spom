@@ -345,8 +345,8 @@ export default function HomeView({
       )}
 
       {/* Top BrandMark Showcase + Theme Switcher & Sign In / Dashboard Button (Seamless Single-Canvas Header) */}
-      <div className="relative z-[100] w-full pt-[max(1.25rem,env(safe-area-inset-top,0px))] sm:pt-7 pb-2 sm:pb-3 safe-x-pad sm:px-6 lg:px-10 flex flex-col items-center justify-center bg-transparent">
-        <div className="w-full max-w-[1440px] mx-auto relative flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+      <div className="relative z-[100] w-full pt-[max(1.25rem,env(safe-area-inset-top,0px))] sm:pt-7 pb-2 sm:pb-3 px-6 sm:px-10 lg:px-14 xl:px-20 flex flex-col items-center justify-center bg-transparent">
+        <div className="w-full max-w-7xl mx-auto relative flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
           <div className="flex flex-col items-center justify-center">
             <div
               className="flex items-center justify-center max-w-full"
@@ -467,9 +467,9 @@ export default function HomeView({
             ===================================================================== */}
 
         {/* TOP SECTION 1: Full-Width Centered Hero Header + Compact Symmetrical Glass Workspace Row */}
-        <section className="relative z-10 w-full safe-x-pad sm:px-6 lg:px-10 pt-3 sm:pt-5 pb-10 sm:pb-12">
-          <div className="max-w-[1440px] mx-auto flex flex-col gap-7 sm:gap-8">
-            {/* 1A. FULL-WIDTH CENTERED MAIN HERO HEADER */}
+        <section className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 pt-3 sm:pt-5 pb-10 sm:pb-12">
+          <div className="max-w-7xl mx-auto flex flex-col gap-7 sm:gap-8">
+            {/* 1A. FULL-WIDTH CENTERED MAIN HERO HEADER (Two-line main heading just like earlier) */}
             <div className="w-full flex flex-col items-center text-center gap-3.5">
               <motion.div
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
@@ -489,10 +489,11 @@ export default function HomeView({
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                 animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
                 transition={{ duration: 0.6, delay: 0.1, ease: CLASSIC_EASE }}
-                className="w-full mx-auto text-3xl sm:text-4xl lg:text-[40px] xl:text-[44px] lg:leading-[50px] xl:leading-[54px] font-extrabold text-[#F8FAFC] leading-tight tracking-[-0.025em]"
+                className="w-full max-w-5xl mx-auto text-3xl sm:text-4xl lg:text-[44px] lg:leading-[52px] font-extrabold text-[#F8FAFC] leading-tight tracking-[-0.025em]"
               >
-                Revise notes, solve case MCQs, and take timed mocks in one study space.
-                <span className="block text-[#f59e0b] mt-1">
+                <span className="sm:block">Revise notes, solve case MCQs, and</span>{' '}
+                <span className="sm:block">take timed mocks in one study space.</span>
+                <span className="block text-[#f59e0b] mt-1.5">
                   Built for CA Final SPOM Set A &amp; Set B.
                 </span>
               </motion.h1>
@@ -566,7 +567,7 @@ export default function HomeView({
                       Short on time?
                     </span>{' '}
                     <span className={darkMode ? 'text-slate-300' : 'text-slate-700'}>
-                      Take a 25-min mock test or flip revision flashcards.
+                      Try a 25-min mock or quick flashcards.
                     </span>
                   </div>
                   <div className="flex items-center justify-center gap-2 shrink-0">
@@ -800,8 +801,8 @@ export default function HomeView({
         </section>
 
         {/* TOP SECTION 2: What You Get Inside the Study Space */}
-        <section className="relative z-10 w-full px-4 sm:px-6 lg:px-10 py-10 bg-transparent" id="features-grid">
-          <div className="max-w-[1440px] mx-auto">
+        <section className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-10 bg-transparent" id="features-grid">
+          <div className="max-w-7xl mx-auto">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -915,13 +916,13 @@ export default function HomeView({
         </section>
 
         {/* TOP SECTION 3: Active SPOM Subject Tracks Strip (Set A, Set B & CBT Mock) */}
-        <section className="relative z-10 w-full px-4 sm:px-6 lg:px-10 py-6 bg-transparent">
+        <section className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-6 bg-transparent">
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={VIEWPORT_ONCE}
             transition={{ duration: 0.58, ease: CLASSIC_EASE }}
-            className="max-w-[1440px] mx-auto flex flex-col items-center gap-4"
+            className="max-w-7xl mx-auto flex flex-col items-center gap-4"
           >
             <div className="flex flex-wrap items-center justify-center gap-2.5 text-center">
               <span className="pa-glass-pill px-3.5 py-1 rounded-full border text-xs font-bold text-[#56e5a9] tracking-wide">
@@ -992,9 +993,9 @@ export default function HomeView({
             ===================================================================== */}
         <section
           id="ca-cma-releasing-soon"
-          className="relative z-10 w-full px-4 sm:px-6 lg:px-10 pt-10 pb-14"
+          className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 pt-10 pb-14"
         >
-          <div className="max-w-[1440px] mx-auto space-y-12">
+          <div className="max-w-7xl mx-auto space-y-12">
             {/* Prominent RELEASING SOON Glass Banner — Centered & Balanced */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 22, scale: 0.99 }}
@@ -1312,9 +1313,9 @@ export default function HomeView({
 
         <section
           id="founder-story"
-          className="relative z-10 w-full px-4 sm:px-6 lg:px-10 py-10 sm:py-14"
+          className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-10 sm:py-14"
         >
-          <div className="max-w-[1440px] mx-auto">
+          <div className="max-w-7xl mx-auto">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
               whileInView={{ opacity: 1, y: 0 }}

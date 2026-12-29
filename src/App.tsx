@@ -4670,8 +4670,8 @@ export default function App() {
             spomMidSections={
               <>
           {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
-          <section id="spom-curriculum" className="relative z-10 py-10 sm:py-14 px-4 sm:px-6 lg:px-10">
-            <div className="max-w-[1440px] mx-auto space-y-8">
+          <section id="spom-curriculum" className="relative z-10 py-10 sm:py-14 px-6 sm:px-10 lg:px-14 xl:px-20">
+            <div className="max-w-7xl mx-auto space-y-8">
               <div className="flex flex-col items-center text-center gap-3.5">
                 <div className="pa-glass-pill px-3.5 py-1 rounded-full border inline-flex flex-wrap items-center justify-center gap-2">
                   <span className="text-xs font-bold text-amber-700 dark:text-[#ffc174]">
@@ -5351,7 +5351,7 @@ export default function App() {
           )}
 
           {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) — Centered Glassified Stack */}
-          <section id="landing-faq" className="relative z-10 py-10 sm:py-14 px-4 sm:px-6 lg:px-10">
+          <section id="landing-faq" className="relative z-10 py-10 sm:py-14 px-6 sm:px-10 lg:px-14 xl:px-20">
             <div className="max-w-5xl mx-auto space-y-7">
               <div className="flex flex-col items-center text-center gap-2.5">
                 <span className="pa-glass-pill inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-xs font-bold text-amber-700 dark:text-[#ffc174]">
@@ -5423,8 +5423,8 @@ export default function App() {
           </section>
 
           {/* SECTION 5: BOTTOM CTA BANNER — Seamless Centered Frosted-Glass Callout on Unified Canvas */}
-          <section className="relative z-10 pt-4 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-10">
-            <div className="max-w-[1440px] mx-auto pa-glass-card rounded-3xl border p-7 sm:p-10 flex flex-col items-center text-center gap-5">
+          <section className="relative z-10 pt-4 pb-14 sm:pb-16 px-6 sm:px-10 lg:px-14 xl:px-20">
+            <div className="max-w-7xl mx-auto pa-glass-card rounded-3xl border p-7 sm:p-10 flex flex-col items-center text-center gap-5">
               <span className="pa-glass-pill inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-[11px] font-extrabold uppercase tracking-widest text-amber-700 dark:text-[#ffc174]">
                 <Sparkles size={12} />
                 <span>Free for CA Final Students</span>
