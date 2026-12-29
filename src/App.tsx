@@ -161,6 +161,7 @@ const SITEMAP_SET_B_CHAPTERS: Array<{ id: number; code: string; title: string }>
 
 const POST_AUTH_INTRO_OAUTH_PENDING_KEY = 'practace_post_auth_intro_oauth_pending_v1';
 const POST_AUTH_INTRO_PLAYED_KEY = 'practace_post_auth_intro_played_v1';
+const POST_AUTH_RETURN_PATH_KEY = 'practace_post_auth_return_path_v1';
 
 function prefersReducedMotionNow(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
@@ -491,7 +492,17 @@ export default function App() {
   const [isGoogleProviderEnabled, setIsGoogleProviderEnabled] = useState<boolean>(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [showProfileMenu, setShowProfileMenu] = useState<boolean>(false);
-  const [showLandingPage, setShowLandingPage] = useState<boolean>(false);
+  const [showLandingPage, setShowLandingPage] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    const { routeSegments } = getAppBaseSegments(window.location.pathname);
+    if (routeSegments[0] === 'set-a' || routeSegments[0] === 'set-b') return false;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    if (tabParam && ['dashboard', 'revision', 'practice', 'mock', 'sandbox'].includes(tabParam)) {
+      return false;
+    }
+    return true;
+  });
   const [landingCurriculumTab, setLandingCurriculumTab] = useState<'setA' | 'setB'>('setA');
   const [showAuthPassword, setShowAuthPassword] = useState<boolean>(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
@@ -757,7 +768,7 @@ export default function App() {
   const [datasetRetryTick, setDatasetRetryTick] = useState<number>(0);
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (showLandingPage && !activeLegalDoc) return;
     let cancelled = false;
     const targetSubject = activeSubject;
 
@@ -799,10 +810,10 @@ export default function App() {
       cancelled = true;
       window.clearTimeout(idleTimer);
     };
-  }, [activeSubject, subjectDatasets, currentUser, datasetRetryTick]);
+  }, [activeSubject, subjectDatasets, showLandingPage, activeLegalDoc, datasetRetryTick]);
 
   const activeDataset = subjectDatasets[activeSubject];
-  const isActiveDatasetLoading = Boolean(currentUser) && !activeDataset && !subjectLoadErrors[activeSubject];
+  const isActiveDatasetLoading = !activeDataset && !subjectLoadErrors[activeSubject];
   const activeDatasetError = subjectLoadErrors[activeSubject] ?? null;
   const currentChapters: Chapter[] = activeDataset?.chapters ?? [];
   const currentCaseScenarios: CaseScenario[] = activeDataset?.caseScenarios ?? [];
@@ -1176,6 +1187,10 @@ export default function App() {
     explanation: string;
     examinerWarning?: string;
   }) => {
+    if (!currentUser) {
+      scrollToAuthPortal('signin');
+      return;
+    }
     const bookmarkKey = item.key || item.id || '';
     if (!bookmarkKey) return;
     setSavedBookmarks(prev => {
@@ -1291,7 +1306,19 @@ export default function App() {
           (!Number.isFinite(pendingTs) || Date.now() - pendingTs < 15 * 60 * 1000);
 
         if (wasUrlAuthCallback || hasFreshPendingOAuth) {
-          // Strip callback query/hash tokens so subsequent page refreshes never replay the intro
+          let returnPath: string | null = null;
+          try {
+            returnPath = window.sessionStorage.getItem(POST_AUTH_RETURN_PATH_KEY);
+            window.sessionStorage.removeItem(POST_AUTH_RETURN_PATH_KEY);
+          } catch {
+            // ignore sessionStorage errors
+          }
+          const appRoot = getAppRootPath();
+          const safeReturnPath =
+            returnPath && returnPath.startsWith('/') && !returnPath.startsWith('//')
+              ? returnPath
+              : appRoot;
+          // Strip callback query/hash tokens and restore the route where Sign In was triggered
           if (
             /[?&]code=/.test(window.location.search || '') ||
             /[#&]access_token=/.test(window.location.hash || '')
@@ -1299,8 +1326,11 @@ export default function App() {
             window.history.replaceState(
               null,
               '',
-              `${window.location.origin}${getAppRootPath()}`
+              `${window.location.origin}${safeReturnPath}`
             );
+            if (safeReturnPath !== appRoot && safeReturnPath !== `${appRoot}/`) {
+              window.dispatchEvent(new PopStateEvent('popstate'));
+            }
           }
           triggerPostAuthIntro(userId, true);
         }
@@ -1821,6 +1851,9 @@ export default function App() {
       try {
         window.sessionStorage.removeItem(POST_AUTH_INTRO_PLAYED_KEY);
         window.sessionStorage.setItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY, String(Date.now()));
+        if (typeof window !== 'undefined' && window.location.pathname) {
+          window.sessionStorage.setItem(POST_AUTH_RETURN_PATH_KEY, window.location.pathname);
+        }
       } catch {
         // ignore sessionStorage restrictions
       }
@@ -1832,6 +1865,7 @@ export default function App() {
       if (error) {
         try {
           window.sessionStorage.removeItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY);
+          window.sessionStorage.removeItem(POST_AUTH_RETURN_PATH_KEY);
         } catch {
           // ignore
         }
@@ -1841,6 +1875,7 @@ export default function App() {
     } catch (error: any) {
       try {
         window.sessionStorage.removeItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY);
+        window.sessionStorage.removeItem(POST_AUTH_RETURN_PATH_KEY);
       } catch {
         // ignore
       }
@@ -2272,6 +2307,7 @@ export default function App() {
       try {
         window.sessionStorage.removeItem(POST_AUTH_INTRO_PLAYED_KEY);
         window.sessionStorage.removeItem(POST_AUTH_INTRO_OAUTH_PENDING_KEY);
+        window.sessionStorage.removeItem(POST_AUTH_RETURN_PATH_KEY);
       } catch {
         // ignore
       }
@@ -3183,7 +3219,7 @@ export default function App() {
       return `${basePrefix}/${activeLegalDoc}`;
     }
 
-    const isOnLanding = showLandingPage || !currentUser || isPasswordRecovery || isAuthErrorGate;
+    const isOnLanding = showLandingPage || isPasswordRecovery || isAuthErrorGate;
     if (isOnLanding) {
       return rootPath;
     }
@@ -3285,7 +3321,7 @@ export default function App() {
     }
 
     // Update browser tab title dynamically to reflect the exact active section & chapter
-    const isOnLanding = showLandingPage || !currentUser || isPasswordRecovery || isAuthErrorGate;
+    const isOnLanding = showLandingPage || isPasswordRecovery || isAuthErrorGate;
     const subjLabel = activeSubject === 'setA' ? 'SPOM Set A (Laws)' : 'SPOM Set B (SCMPE)';
     const allStaticChapters = activeSubject === 'setA' ? SITEMAP_SET_A_CHAPTERS : SITEMAP_SET_B_CHAPTERS;
 
@@ -3386,6 +3422,10 @@ export default function App() {
 
   // Start Mock Exam
   const handleStartMockExam = () => {
+    if (!currentUser) {
+      scrollToAuthPortal('signin');
+      return;
+    }
     // Collect all questions from current active curriculum pool (optionally filtered by chapter)
     const pool: (Question & { caseId: string; caseTitle: string; caseText: string; chapterId: number; chapterName: string })[] = [];
     const sourceCases =
@@ -3490,6 +3530,10 @@ export default function App() {
   const currentMCQ = chapterMCQs[safeGeneralIndex];
 
   const handleResetQuestionProgress = (progressKey: string, isCaseQuestion: boolean) => {
+    if (!currentUser) {
+      scrollToAuthPortal('signin');
+      return;
+    }
     setPracticeProgress(prev => {
       const next = { ...prev };
       delete next[progressKey];
@@ -3511,6 +3555,10 @@ export default function App() {
   };
 
   const handleResetCurrentCaseProgress = (caseObj: CaseScenario) => {
+    if (!currentUser) {
+      scrollToAuthPortal('signin');
+      return;
+    }
     setPracticeProgress(prev => {
       const next = { ...prev };
       caseObj.questions.forEach(q => {
@@ -3642,6 +3690,10 @@ export default function App() {
 
   // Practice Mode Option Click to Validate Automatically
   const handleOptionSelect = (opt: 'A' | 'B' | 'C' | 'D') => {
+    if (!currentUser) {
+      scrollToAuthPortal('signin');
+      return;
+    }
     if (hasSubmittedPractice || !currentQuestion || !selectedCase) return;
     
     setSelectedOption(opt);
@@ -3664,6 +3716,10 @@ export default function App() {
 
   // General MCQs Option Click to Validate Automatically
   const handleGeneralOptionSelect = (opt: 'A' | 'B' | 'C' | 'D') => {
+    if (!currentUser) {
+      scrollToAuthPortal('signin');
+      return;
+    }
     if (hasSubmittedGeneral || !currentMCQ) return;
     
     setSelectedGeneralOption(opt);
@@ -4071,7 +4127,7 @@ export default function App() {
                         <li key={item.label}>
                           <button
                             type="button"
-                            onClick={() => { item.action(); if (!currentUser) scrollToAuthPortal('signin'); }}
+                            onClick={() => { item.action(); setShowSetAAnnouncement(false); }}
                             className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-[#9a7b24] dark:hover:text-[#C9A84C] font-semibold flex items-center justify-between group transition-colors cursor-pointer"
                           >
                             <span>{item.label}</span>
@@ -4149,7 +4205,7 @@ export default function App() {
                         <li key={item.label}>
                           <button
                             type="button"
-                            onClick={() => { item.action(); if (!currentUser) scrollToAuthPortal('signin'); }}
+                            onClick={() => { item.action(); setShowSetAAnnouncement(false); }}
                             className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 font-semibold flex items-center justify-between group transition-colors cursor-pointer"
                           >
                             <span>{item.label}</span>
@@ -4172,7 +4228,7 @@ export default function App() {
                       <li>
                         <button
                           type="button"
-                          onClick={() => { setShowLandingPage(false); setActiveSubject('setA'); setActiveTab('dashboard'); setActiveLegalDoc(null); if (!currentUser) scrollToAuthPortal('signin'); }}
+                          onClick={() => { setShowLandingPage(false); setActiveSubject('setA'); setActiveTab('dashboard'); setActiveLegalDoc(null); setShowSetAAnnouncement(false); }}
                           className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-between cursor-pointer"
                         >
                           <span>SPOM Set A: Corporate &amp; Economic Laws</span>
@@ -4182,7 +4238,7 @@ export default function App() {
                       <li>
                         <button
                           type="button"
-                          onClick={() => { setShowLandingPage(false); setActiveSubject('setB'); setActiveTab('dashboard'); setActiveLegalDoc(null); if (!currentUser) scrollToAuthPortal('signin'); }}
+                          onClick={() => { setShowLandingPage(false); setActiveSubject('setB'); setActiveTab('dashboard'); setActiveLegalDoc(null); setShowSetAAnnouncement(false); }}
                           className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-950/40 text-amber-700 dark:text-[#C9A84C] font-bold flex items-center justify-between cursor-pointer"
                         >
                           <span>SPOM Set B: Strategic Cost Management</span>
@@ -4261,7 +4317,7 @@ export default function App() {
                                     setRevisionSubView('study');
                                     setActiveTab('revision');
                                     setActiveLegalDoc(null);
-                                    if (!currentUser) scrollToAuthPortal('signin');
+                                    setShowSetAAnnouncement(false);
                                   }}
                                 className="px-2 py-1 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 cursor-pointer"
                               >
@@ -4273,7 +4329,7 @@ export default function App() {
                                     setShowLandingPage(false);
                                     handleOpenPracticeForChapter(chap.id, 'cases');
                                     setActiveLegalDoc(null);
-                                    if (!currentUser) scrollToAuthPortal('signin');
+                                    setShowSetAAnnouncement(false);
                                   }}
                                 className="px-2 py-1 rounded-md text-[10px] font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-100 cursor-pointer"
                               >
@@ -4285,7 +4341,7 @@ export default function App() {
                                     setShowLandingPage(false);
                                     handleOpenPracticeForChapter(chap.id, 'general');
                                     setActiveLegalDoc(null);
-                                    if (!currentUser) scrollToAuthPortal('signin');
+                                    setShowSetAAnnouncement(false);
                                   }}
                                 className="px-2 py-1 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 cursor-pointer"
                               >
@@ -4547,539 +4603,37 @@ export default function App() {
     );
   }
 
-  if (!currentUser || isPasswordRecovery || isAuthErrorGate || showLandingPage) {
-    const landingSetAModules = [
-      {
-        code: 'Part I • Ch 1',
-        title: 'Appointment & Qualifications of Directors',
-        highlights: 'DIN, Independent Directors, Woman Director, Rotational vs. Non-Rotational, Disqualifications (Sec 149–172)'
-      },
-      {
-        code: 'Part I • Ch 2',
-        title: 'Appointment & Remuneration of Managerial Personnel',
-        highlights: 'MD/WTD/Manager, Schedule V ceilings, KMP mandates, Managerial Remuneration limits (Sec 196–205)'
-      },
-      {
-        code: 'Part I • Ch 3',
-        title: 'Meetings of Board & Its Powers',
-        highlights: 'Quorum, Video Conferencing, Audit/NRC/SRC Committees, Loan & Investment thresholds, Related Party (Sec 173–195)'
-      },
-      {
-        code: 'Part I • Ch 4–5',
-        title: 'Inspection, Inquiry, Investigation & Compromises',
-        highlights: 'SFIO Investigation, Search & Seizure, NCLT Schemes of Arrangement, Fast-Track Mergers & Cross-Border (Sec 206–240)'
-      },
-      {
-        code: 'Part I • Ch 6–9',
-        title: 'Oppression, Mismanagement, Winding Up & Producer Cos.',
-        highlights: 'Class Action Suits (Sec 241–246), Compulsory Winding Up, Foreign Companies, Strike Off, Valuers & Nidhi Rules'
-      },
-      {
-        code: 'Part II • Ch 1',
-        title: 'SEBI Act, 1992 & SEBI (LODR) Regulations, 2015',
-        highlights: 'Insider Trading penalties, Board Composition, Quarterly/Annual Compliance Timelines & Material Subsidiary Rules'
-      },
-      {
-        code: 'Part III • Ch 1',
-        title: 'Foreign Exchange Management Act (FEMA), 1999',
-        highlights: 'Residential Status, LRS USD 2,50,000 Schedule I/II/III Current Account Rules, ODI/ECB & Compounding'
-      },
-      {
-        code: 'Part III • Ch 2',
-        title: 'Foreign Contribution (Regulation) Act (FCRA), 2010',
-        highlights: 'Prohibited Persons (Sec 3), 20% Administrative Expense Cap, FCRA Designated SBI Account & 5-Year Renewal'
-      },
-      {
-        code: 'Part III • Ch 3',
-        title: 'Insolvency and Bankruptcy Code (IBC), 2016',
-        highlights: 'Rs. 1 Crore Default Threshold, 180/270/330-Day CIRP Timeline, CoC 66% Voting, Sec 29A Ineligibility & Waterfall (Sec 53)'
-      }
-    ];
+  const handleLaunchFromLanding = (
+    targetTab: 'dashboard' | 'revision' | 'practice' | 'mock' | 'sandbox' = 'dashboard',
+    targetSubject?: 'setA' | 'setB',
+    options?: {
+      revisionView?: 'study' | 'flashcards' | 'frameworks';
+      practiceView?: 'cases' | 'general' | 'saved';
+    }
+  ) => {
+    if (isPasswordRecovery || isAuthErrorGate) {
+      scrollToAuthPortal('signin');
+      return;
+    }
+    if (targetSubject) {
+      setActiveSubject(targetSubject);
+    }
+    if (options?.revisionView) {
+      setRevisionSubView(options.revisionView);
+    }
+    if (options?.practiceView) {
+      setPracticeSubTab(options.practiceView);
+    }
+    setActiveTab(targetTab);
+    setShowLandingPage(false);
+    setShowSetAAnnouncement(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-    const landingSetBModules = [
-      {
-        code: 'Module 01',
-        title: 'Introduction to Strategic Cost Management',
-        highlights: 'Value Chain Analysis (Porter), Strategic Positioning (Cost Leadership vs. Differentiation) & Value Shop Model'
-      },
-      {
-        code: 'Module 02',
-        title: 'Modern Business Environment & Cost of Quality',
-        highlights: 'PAF Model (Prevention, Appraisal, Internal/External Failure), TQM, Theory of Constraints & Supply Chain'
-      },
-      {
-        code: 'Module 03',
-        title: 'Lean System & Innovation (JIT, TPM, OEE, Six Sigma)',
-        highlights: 'Nakajima OEE (Availability × Performance × Quality), 6 Big Losses, Kaizen, 5S, Kanban & DMAIC/DMADV'
-      },
-      {
-        code: 'Module 04',
-        title: 'Specialist Cost Management Techniques',
-        highlights: 'Target Costing & Value Engineering, Life Cycle Costing, Throughput Accounting Ratio (TPAR) & Environmental EMA'
-      },
-      {
-        code: 'Module 05–06',
-        title: 'Decision Making & Relevant Costing Analysis',
-        highlights: 'Make-or-Buy, Shut Down vs. Continue, Minimum Pricing, Limiting Factor, Incremental Contribution & Sunk Cost Traps'
-      },
-      {
-        code: 'Module 07',
-        title: 'Pricing Decisions & Strategic Pricing Models',
-        highlights: 'Skimming vs. Penetration, Pareto 80/20 Profit Analysis, Price Elasticity, Sealed Bid & Life-Cycle Pricing'
-      },
-      {
-        code: 'Module 08',
-        title: 'Performance Evaluation & Balanced Scorecard',
-        highlights: 'Kaplan & Norton 4 Perspectives, Fitzgerald & Moon Building Blocks, Performance Pyramid, EVA & Triple Bottom Line'
-      },
-      {
-        code: 'Module 09',
-        title: 'Divisional Transfer Pricing',
-        highlights: 'Minimum (Variable Cost + Opportunity Cost) vs. Maximum Transfer Price, Dual Rate, International Tax & Goal Congruence'
-      },
-      {
-        code: 'Module 10–12',
-        title: 'Strategic Operating Income, Budgetary & Standard Costing',
-        highlights: 'Growth/Price-Recovery/Productivity Components, ABB/ZBB, Planning vs. Operational Variances & Market Size/Share'
-      }
-    ];
+  const openAppWorkspaceFromLanding = handleLaunchFromLanding;
 
-    const practPillars = [
-      {
-        letter: 'P',
-        word: 'Plan',
-        title: 'Telemetry-Driven Study Planning',
-        desc: 'Map every chapter of SPOM Set A (Laws) and Set B (SCMPE) with live Solved vs. Pending question tracking, completion rings, and high-weightage statutory priority guides.',
-        icon: LayoutDashboard,
-        badge: 'Dashboard Telemetry'
-      },
-      {
-        letter: 'R',
-        word: 'Revise',
-        title: 'Crux Bulletins, Formula Books & 3D Flashcards',
-        desc: 'Condense bulky ICAI modules into high-retention chapter summaries, statutory time/penalty charts, 220+ 3D spaced-repetition flashcards, and downloadable A4 PDF decks.',
-        icon: BookOpen,
-        badge: 'Revision Deck'
-      },
-      {
-        letter: 'A',
-        word: 'Analyse',
-        title: 'Live Costing & Statutory Compliance Simulators',
-        desc: 'Run interactive what-if simulations on OEE 6 Big Losses, Pareto 80/20 curves, Airline Relevant Costing, Target Costing, and Companies Act / FEMA / IBC threshold calculators.',
-        icon: Calculator,
-        badge: '9 Live Simulators'
-      },
-      {
-        letter: 'C',
-        word: 'Correct',
-        title: 'Examiner Trap Alerts & Step-by-Step Reconciliations',
-        desc: 'Eliminate conceptual blind spots with instant option validation, statutory section & proviso reconciliations, and amber Examiner Trap callouts on every question.',
-        icon: ShieldCheck,
-        badge: 'Mistake Remediation'
-      },
-      {
-        letter: 'T',
-        word: 'Track',
-        title: '25-Min CBT Mock Exams, Saved Vault & Cloud Sync',
-        desc: 'Simulate real ICAI CBT exam pressure with timed mock assessments, bookmark tricky MCQs into your Saved Vault, and sync progress automatically across all devices.',
-        icon: Trophy,
-        badge: 'Real-Time Cloud Sync'
-      }
-    ];
-
-    const landingFaqs = [
-      {
-        q: 'What is included in practACE for CA Final SPOM?',
-        a: 'practACE covers both CA Final Self-Paced Online Modules: Set A (Corporate and Economic Laws) and Set B (Strategic Cost and Performance Management). Inside your study space, you get multi-question case scenarios, chapter-wise MCQs, short chapter notes, formula and statutory limit sheets, flashcards, 9 interactive calculators, a 25-minute mock test, and A4 PDF downloads.'
-      },
-      {
-        q: 'How does practACE help me prepare for SPOM exams?',
-        a: 'SPOM exams focus on 2-mark case scenario questions where small statutory provisos or relevant-cost rules change the answer. Here you can read short chapter notes first, check numerical thresholds or costing formulas in the calculators, practise case scenarios with clear explanations of common mistakes, and test your timing with a 25-minute mock exam.'
-      },
-      {
-        q: 'Is my study progress saved across my laptop, tablet, and phone?',
-        a: 'Yes. When you sign in to your student account, your solved MCQs, flashcard status, bookmarked questions, and study notepad entries are saved automatically to the cloud so you can pick up from any device.'
-      },
-      {
-        q: 'Can I download study notes and case scenarios as PDFs for offline reading?',
-        a: 'Yes. You can download any individual case scenario (with its questions, solutions, and your notes) or export a full chapter and formula summary as an A4 PDF in one click.'
-      },
-      {
-        q: 'Is practACE affiliated with ICAI?',
-        a: 'practACE is an independent study platform built for CA Final students preparing for the ICAI Self-Paced Online Modules (SPOM). It is not affiliated with or endorsed by the Institute of Chartered Accountants of India (ICAI).'
-      }
-    ];
-
-    const handleLaunchFromLanding = (
-      targetTab: 'dashboard' | 'revision' | 'practice' | 'mock' | 'sandbox' = 'dashboard',
-      targetSubject?: 'setA' | 'setB',
-      options?: {
-        revisionView?: 'study' | 'flashcards' | 'frameworks';
-        practiceView?: 'cases' | 'general' | 'saved';
-      }
-    ) => {
-      if (targetSubject) {
-        setActiveSubject(targetSubject);
-      }
-      if (options?.revisionView) {
-        setRevisionSubView(options.revisionView);
-      }
-      if (options?.practiceView) {
-        setPracticeSubTab(options.practiceView);
-      }
-      setActiveTab(targetTab);
-      if (currentUser && !isPasswordRecovery && !isAuthErrorGate) {
-        setShowLandingPage(false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        scrollToAuthPortal('signin');
-      }
-    };
-
-    const openAppWorkspaceFromLanding = handleLaunchFromLanding;
-
-    const coreLandingModules = [
-      {
-        id: 'crux-notes',
-        category: 'revision' as const,
-        title: 'Crux Notes & Blueprints',
-        tag: 'Curated Library',
-        tagColor: 'text-amber-600 dark:text-[#ffc174]',
-        iconBg: 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
-        icon: BookOpen,
-        desc: 'Condense bulky ICAI modules into high-retention chapter summaries, sections, and costing frameworks.',
-        cta: 'Open Revision Studio',
-        onClick: () => handleLaunchFromLanding('revision', activeSubject, { revisionView: 'study' })
-      },
-      {
-        id: 'flashcards',
-        category: 'revision' as const,
-        title: '3D Active Recall Flashcards',
-        tag: '220+ Cards',
-        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
-        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
-        icon: Award,
-        desc: 'Flip interactive 3D cards, track Known vs. Still Learning status, and test bidirectional recall.',
-        cta: 'Open Flashcards',
-        onClick: () => handleLaunchFromLanding('revision', activeSubject, { revisionView: 'flashcards' })
-      },
-      {
-        id: 'limit-charts',
-        category: 'revision' as const,
-        title: 'Statutory Limit Charts',
-        tag: 'Visual Rules',
-        tagColor: 'text-amber-600 dark:text-[#ffc174]',
-        iconBg: 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
-        icon: BarChart2,
-        desc: 'Scan every critical statutory time limit (days), approval threshold, and monetary penalty at a glance.',
-        cta: 'View Limit Charts',
-        onClick: () => handleLaunchFromLanding('revision', 'setA', { revisionView: 'study' })
-      },
-      {
-        id: 'pdf-vault',
-        category: 'revision' as const,
-        title: 'Saved Vault & PDF Export',
-        tag: 'A4 Ready',
-        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
-        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
-        icon: Download,
-        desc: 'Bookmark tricky MCQs into your personal vault and download formatted A4 PDF study handouts anytime.',
-        cta: 'Open Saved Vault',
-        onClick: () => handleLaunchFromLanding('dashboard')
-      },
-      {
-        id: 'cases',
-        category: 'practice' as const,
-        title: 'Case Scenario Practice',
-        tag: '80+ Cases',
-        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
-        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
-        icon: ClipboardList,
-        desc: 'Practise full-length integrated SPOM case scenarios with explanations and Examiner Trap warnings.',
-        cta: 'Open Practice Arena',
-        onClick: () => handleLaunchFromLanding('practice', activeSubject, { practiceView: 'cases' })
-      },
-      {
-        id: 'simulators',
-        category: 'practice' as const,
-        title: '9 Live Exam Simulators',
-        tag: 'Interactive',
-        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
-        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
-        icon: Calculator,
-        desc: 'Explore 4 SCMPE costing sandboxes (OEE, Pareto, Target Costing) and 5 Set A legal calculators.',
-        cta: 'Launch Simulators',
-        onClick: () => handleLaunchFromLanding('sandbox')
-      },
-      {
-        id: 'cbt-mock',
-        category: 'practice' as const,
-        title: '25-Min CBT Mock Engine',
-        tag: 'Exam Simulation',
-        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
-        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
-        icon: Timer,
-        desc: 'Run timed exam-grade CBT mocks with question palette, review flags, and chapter accuracy scorecards.',
-        cta: 'Start Mock Test',
-        onClick: () => handleLaunchFromLanding('mock')
-      },
-      {
-        id: 'analytics',
-        category: 'practice' as const,
-        title: 'Accuracy & Cloud Sync',
-        tag: 'Live Telemetry',
-        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
-        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
-        icon: LayoutDashboard,
-        desc: 'Monitor chapter completion, accuracy trends, and synced progress across laptop, tablet, and mobile.',
-        cta: 'Open Dashboard',
-        onClick: () => handleLaunchFromLanding('dashboard')
-      }
-    ];
-
-    const preparationPhases = [
-      {
-        step: '01. First Read',
-        badgeColor: 'text-amber-600 dark:text-[#f59e0b]',
-        iconBg: 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
-        icon: BookOpen,
-        title: 'Foundation & Syllabus Completion',
-        desc: 'Complete lectures, statutory summaries, and core concepts with daily chapter targets and centralized notes.',
-        items: ['SPOM Set A & B crux notes & charts (Live)', 'Always-on focus timer & video vault (Coming Soon)']
-      },
-      {
-        step: '02. R1–R3 Cycles',
-        badgeColor: 'text-sky-600 dark:text-[#7bd0ff]',
-        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
-        icon: Award,
-        title: 'Revision Cycles & Practice',
-        desc: 'Strengthen recall through case scenarios, 3D flashcards, and upcoming R1–R3 revision logs & past-paper drills.',
-        items: ['80+ SPOM cases & 800+ MCQs (Live)', 'Auto-synced R1–R3 logs & RTP archive (Coming Soon)']
-      },
-      {
-        step: '03. Exam Window',
-        badgeColor: 'text-emerald-600 dark:text-[#56e5a9]',
-        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
-        icon: Timer,
-        title: '1.5-Day Final Sprint & CBT Mock',
-        desc: 'Execute timed CBT mocks today, with automated 1.5-day pre-exam chapter blocks arriving in the full CA & CMA suite.',
-        items: ['25-min timed CBT mock & PDF export (Live)', 'Auto-allocated 1.5-day schedules (Coming Soon)']
-      }
-    ];
-
-    const upcomingCaCmaModules = [
-      {
-        id: 'focus-timer',
-        category: 'planning' as const,
-        title: 'Focus Timer & Study Overlay',
-        tag: 'Real-Time Sync',
-        tagColor: 'text-amber-600 dark:text-[#ffc174]',
-        iconBg: 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
-        icon: Timer,
-        desc: 'Track study hours alongside lectures with an always-on timer that auto-logs your revision progress.'
-      },
-      {
-        id: 'study-planner',
-        category: 'planning' as const,
-        title: 'Adaptive Study Planner',
-        tag: 'Auto Roadmap',
-        tagColor: 'text-amber-600 dark:text-[#ffc174]',
-        iconBg: 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
-        icon: Clock,
-        desc: 'Schedule daily targets and auto-generate your 1.5-day pre-exam revision plan from your exam dates.'
-      },
-      {
-        id: 'revision-tracker',
-        category: 'revision' as const,
-        title: 'Multi-Stage Revision Tracker',
-        tag: 'Baseline to R3',
-        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
-        iconBg: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
-        icon: BarChart2,
-        desc: 'Track chapter completion across initial study and three revision cycles for every paper.'
-      },
-      {
-        id: 'video-vault',
-        category: 'revision' as const,
-        title: 'Statutory Notes & Video Vault',
-        tag: 'Curated Library',
-        tagColor: 'text-amber-600 dark:text-[#ffc174]',
-        iconBg: 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
-        icon: BookOpen,
-        desc: 'Review concise statutory summaries paired with chapter-wise faculty revision lectures.'
-      },
-      {
-        id: 'past-papers',
-        category: 'revision' as const,
-        title: 'Past Paper & RTP Archive',
-        tag: 'Chapter-Indexed',
-        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
-        iconBg: 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
-        icon: FileText,
-        desc: 'Practice Past Papers, RTPs, and MTPs with priority bookmarking for exam-eve review.'
-      },
-      {
-        id: 'timed-arena',
-        category: 'revision' as const,
-        title: 'Timed Practice Arena',
-        tag: 'Exam Simulation',
-        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
-        iconBg: 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
-        icon: ClipboardList,
-        desc: 'Build exam speed with timed MCQs, case scenarios, and daily answer-writing drills.'
-      },
-      {
-        id: 'syllabus-search',
-        category: 'planning' as const,
-        title: 'Instant Syllabus Search',
-        tag: 'Quick Lookup',
-        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
-        iconBg: 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
-        icon: Search,
-        desc: 'Jump directly to any Accounting or Auditing Standard, tax section, or chapter across your syllabus.'
-      },
-      {
-        id: 'mind-space',
-        category: 'planning' as const,
-        title: 'Rest & Peer Network',
-        tag: 'Balanced Pace',
-        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
-        iconBg: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
-        icon: Users,
-        desc: 'Sustain daily momentum with guided rest timers, sleep logs, and an accountability peer group.'
-      }
-    ];
-
-    return (
-      <div
-        className={`min-h-screen pa-landing flex flex-col font-sans select-text antialiased overflow-x-clip max-w-full transition-colors duration-200 ${theme === 'dark' ? 'dark' : ''}`}
-      >
-        <main id="top" className="flex-1">
-          <HomeView
-            darkMode={theme === 'dark'}
-            onToggleDarkMode={handleToggleTheme}
-            userName={currentUser && !isPasswordRecovery && !isAuthErrorGate ? (currentUser.displayName || currentUser.email || 'Student') : null}
-            onTriggerSignIn={() => scrollToAuthPortal('signin')}
-            onTriggerSignOut={handleSignOut}
-            skipIntro={isPasswordRecovery || isAuthErrorGate}
-            onLaunchSpom={handleLaunchFromLanding}
-            onSelectSpomCurriculum={(subj) => {
-              setLandingCurriculumTab(subj);
-              window.setTimeout(() => {
-                document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
-              }, 20);
-            }}
-            onOpenSearch={() => document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' })}
-            onNavigate={(view: AppViewId) => {
-              if (view === 'home') {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              } else if (view === 'subjects') {
-                document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
-              } else if (view === 'practice' || view === 'pastpapers') {
-                handleLaunchFromLanding('practice', activeSubject, { practiceView: 'cases' });
-              } else if (view === 'revision' || view === 'references') {
-                handleLaunchFromLanding('revision', activeSubject, { revisionView: 'study' });
-              } else {
-                handleLaunchFromLanding('dashboard');
-              }
-            }}
-            spomMidSections={
-              <>
-          {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
-          <section id="spom-curriculum" className="relative z-10 py-10 sm:py-14 px-4 sm:px-10 lg:px-14 xl:px-20">
-            <div className="max-w-7xl mx-auto space-y-8">
-              <div className="flex flex-col items-center text-center gap-3.5">
-                <div className="pa-glass-pill px-3.5 py-1 rounded-full border inline-flex flex-wrap items-center justify-center gap-2">
-                  <span className="text-xs font-bold text-amber-700 dark:text-[#ffc174]">
-                    Full SPOM Syllabus
-                  </span>
-                  <span className="text-slate-400 dark:text-slate-500">·</span>
-                  <span
-                    key={landingCurriculumTab}
-                    className={`pa-subject-pill-morph inline-flex items-center gap-1.5 text-xs font-bold ${
-                      landingCurriculumTab === 'setA'
-                        ? 'text-sky-700 dark:text-[#7bd0ff]'
-                        : 'text-amber-800 dark:text-[#ffc174]'
-                    }`}
-                  >
-                    <span>
-                      {landingCurriculumTab === 'setA'
-                        ? 'Set A · Corporate & Economic Laws'
-                        : 'Set B · Strategic Cost & Performance Mgmt.'}
-                    </span>
-                  </span>
-                </div>
-
-                <h2 className="text-2xl sm:text-[30px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
-                  Chapter-Wise Set A &amp; Set B Syllabus
-                </h2>
-                <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad] max-w-4xl">
-                  Switch between Corporate &amp; Economic Laws (Set A) and Strategic Cost &amp; Performance Management (Set B) below.
-                </p>
-
-                {/* Centered Space-Saving Icon Switcher */}
-                <div className="pt-1">
-                  <SubjectIconSwitcher
-                    value={landingCurriculumTab}
-                    onChange={setLandingCurriculumTab}
-                    variant="landing"
-                    layoutGroupId="landing-subject-switcher"
-                  />
-                </div>
-              </div>
-
-              {/* Module Cards Grid — Centered & Glassified (9th card spans 2 cols on md so zero empty slot) */}
-              <div key={landingCurriculumTab} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-center">
-                {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod, idx) => (
-                  <div
-                    key={mod.code + mod.title}
-                    style={{ '--stagger-idx': idx } as CSSProperties}
-                    className={`pa-glass-card ${landingCurriculumTab === 'setA' ? 'pa-subject-card-a' : 'pa-subject-card-b'} pa-card-lift border rounded-2xl p-5 flex flex-col items-center justify-between gap-4 md:last:col-span-2 lg:last:col-span-1 group`}
-                  >
-                    <div className="space-y-2.5 flex flex-col items-center">
-                      <div className="flex flex-wrap items-center justify-center gap-2">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                            landingCurriculumTab === 'setA'
-                              ? 'bg-sky-500/12 text-sky-700 dark:text-[#7bd0ff] border border-sky-500/25'
-                              : 'bg-amber-500/12 text-amber-800 dark:text-[#ffc174] border border-amber-500/25'
-                          }`}
-                        >
-                          {mod.code}
-                        </span>
-                        <span className="text-[10px] font-semibold text-slate-500 dark:text-[#94a3b8]">
-                          Notes · Cases · MCQs
-                        </span>
-                      </div>
-                      <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-[#F8FAFC] leading-snug">
-                        {mod.title}
-                      </h3>
-                      <p className="text-xs pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
-                        {mod.highlights}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleLaunchFromLanding('revision', landingCurriculumTab)}
-                      className="w-full pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-sky-700 dark:text-[#7bd0ff] hover:underline cursor-pointer"
-                    >
-                      <span>
-                        {currentUser && !isPasswordRecovery && !isAuthErrorGate
-                          ? `Open ${landingCurriculumTab === 'setA' ? 'Set A' : 'Set B'} Chapter`
-                          : 'Sign In to Open Chapter'}
-                      </span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-              </>
-            }
-          />
-
+  const renderAuthPortalModal = () => (
+    <>
           {/* ON-DEMAND STUDENT PORTAL POPUP (#landing-auth-portal) — opens only when a Sign In / Sign Up trigger fires */}
           {showAuthModal && (
             <div
@@ -5665,6 +5219,514 @@ export default function App() {
               </div>
             </div>
           )}
+    </>
+  );
+
+  if (isPasswordRecovery || isAuthErrorGate || showLandingPage) {
+    const landingSetAModules = [
+      {
+        code: 'Part I • Ch 1',
+        title: 'Appointment & Qualifications of Directors',
+        highlights: 'DIN, Independent Directors, Woman Director, Rotational vs. Non-Rotational, Disqualifications (Sec 149–172)'
+      },
+      {
+        code: 'Part I • Ch 2',
+        title: 'Appointment & Remuneration of Managerial Personnel',
+        highlights: 'MD/WTD/Manager, Schedule V ceilings, KMP mandates, Managerial Remuneration limits (Sec 196–205)'
+      },
+      {
+        code: 'Part I • Ch 3',
+        title: 'Meetings of Board & Its Powers',
+        highlights: 'Quorum, Video Conferencing, Audit/NRC/SRC Committees, Loan & Investment thresholds, Related Party (Sec 173–195)'
+      },
+      {
+        code: 'Part I • Ch 4–5',
+        title: 'Inspection, Inquiry, Investigation & Compromises',
+        highlights: 'SFIO Investigation, Search & Seizure, NCLT Schemes of Arrangement, Fast-Track Mergers & Cross-Border (Sec 206–240)'
+      },
+      {
+        code: 'Part I • Ch 6–9',
+        title: 'Oppression, Mismanagement, Winding Up & Producer Cos.',
+        highlights: 'Class Action Suits (Sec 241–246), Compulsory Winding Up, Foreign Companies, Strike Off, Valuers & Nidhi Rules'
+      },
+      {
+        code: 'Part II • Ch 1',
+        title: 'SEBI Act, 1992 & SEBI (LODR) Regulations, 2015',
+        highlights: 'Insider Trading penalties, Board Composition, Quarterly/Annual Compliance Timelines & Material Subsidiary Rules'
+      },
+      {
+        code: 'Part III • Ch 1',
+        title: 'Foreign Exchange Management Act (FEMA), 1999',
+        highlights: 'Residential Status, LRS USD 2,50,000 Schedule I/II/III Current Account Rules, ODI/ECB & Compounding'
+      },
+      {
+        code: 'Part III • Ch 2',
+        title: 'Foreign Contribution (Regulation) Act (FCRA), 2010',
+        highlights: 'Prohibited Persons (Sec 3), 20% Administrative Expense Cap, FCRA Designated SBI Account & 5-Year Renewal'
+      },
+      {
+        code: 'Part III • Ch 3',
+        title: 'Insolvency and Bankruptcy Code (IBC), 2016',
+        highlights: 'Rs. 1 Crore Default Threshold, 180/270/330-Day CIRP Timeline, CoC 66% Voting, Sec 29A Ineligibility & Waterfall (Sec 53)'
+      }
+    ];
+
+    const landingSetBModules = [
+      {
+        code: 'Module 01',
+        title: 'Introduction to Strategic Cost Management',
+        highlights: 'Value Chain Analysis (Porter), Strategic Positioning (Cost Leadership vs. Differentiation) & Value Shop Model'
+      },
+      {
+        code: 'Module 02',
+        title: 'Modern Business Environment & Cost of Quality',
+        highlights: 'PAF Model (Prevention, Appraisal, Internal/External Failure), TQM, Theory of Constraints & Supply Chain'
+      },
+      {
+        code: 'Module 03',
+        title: 'Lean System & Innovation (JIT, TPM, OEE, Six Sigma)',
+        highlights: 'Nakajima OEE (Availability × Performance × Quality), 6 Big Losses, Kaizen, 5S, Kanban & DMAIC/DMADV'
+      },
+      {
+        code: 'Module 04',
+        title: 'Specialist Cost Management Techniques',
+        highlights: 'Target Costing & Value Engineering, Life Cycle Costing, Throughput Accounting Ratio (TPAR) & Environmental EMA'
+      },
+      {
+        code: 'Module 05–06',
+        title: 'Decision Making & Relevant Costing Analysis',
+        highlights: 'Make-or-Buy, Shut Down vs. Continue, Minimum Pricing, Limiting Factor, Incremental Contribution & Sunk Cost Traps'
+      },
+      {
+        code: 'Module 07',
+        title: 'Pricing Decisions & Strategic Pricing Models',
+        highlights: 'Skimming vs. Penetration, Pareto 80/20 Profit Analysis, Price Elasticity, Sealed Bid & Life-Cycle Pricing'
+      },
+      {
+        code: 'Module 08',
+        title: 'Performance Evaluation & Balanced Scorecard',
+        highlights: 'Kaplan & Norton 4 Perspectives, Fitzgerald & Moon Building Blocks, Performance Pyramid, EVA & Triple Bottom Line'
+      },
+      {
+        code: 'Module 09',
+        title: 'Divisional Transfer Pricing',
+        highlights: 'Minimum (Variable Cost + Opportunity Cost) vs. Maximum Transfer Price, Dual Rate, International Tax & Goal Congruence'
+      },
+      {
+        code: 'Module 10–12',
+        title: 'Strategic Operating Income, Budgetary & Standard Costing',
+        highlights: 'Growth/Price-Recovery/Productivity Components, ABB/ZBB, Planning vs. Operational Variances & Market Size/Share'
+      }
+    ];
+
+    const practPillars = [
+      {
+        letter: 'P',
+        word: 'Plan',
+        title: 'Telemetry-Driven Study Planning',
+        desc: 'Map every chapter of SPOM Set A (Laws) and Set B (SCMPE) with live Solved vs. Pending question tracking, completion rings, and high-weightage statutory priority guides.',
+        icon: LayoutDashboard,
+        badge: 'Dashboard Telemetry'
+      },
+      {
+        letter: 'R',
+        word: 'Revise',
+        title: 'Crux Bulletins, Formula Books & 3D Flashcards',
+        desc: 'Condense bulky ICAI modules into high-retention chapter summaries, statutory time/penalty charts, 220+ 3D spaced-repetition flashcards, and downloadable A4 PDF decks.',
+        icon: BookOpen,
+        badge: 'Revision Deck'
+      },
+      {
+        letter: 'A',
+        word: 'Analyse',
+        title: 'Live Costing & Statutory Compliance Simulators',
+        desc: 'Run interactive what-if simulations on OEE 6 Big Losses, Pareto 80/20 curves, Airline Relevant Costing, Target Costing, and Companies Act / FEMA / IBC threshold calculators.',
+        icon: Calculator,
+        badge: '9 Live Simulators'
+      },
+      {
+        letter: 'C',
+        word: 'Correct',
+        title: 'Examiner Trap Alerts & Step-by-Step Reconciliations',
+        desc: 'Eliminate conceptual blind spots with instant option validation, statutory section & proviso reconciliations, and amber Examiner Trap callouts on every question.',
+        icon: ShieldCheck,
+        badge: 'Mistake Remediation'
+      },
+      {
+        letter: 'T',
+        word: 'Track',
+        title: '25-Min CBT Mock Exams, Saved Vault & Cloud Sync',
+        desc: 'Simulate real ICAI CBT exam pressure with timed mock assessments, bookmark tricky MCQs into your Saved Vault, and sync progress automatically across all devices.',
+        icon: Trophy,
+        badge: 'Real-Time Cloud Sync'
+      }
+    ];
+
+    const landingFaqs = [
+      {
+        q: 'What is included in practACE for CA Final SPOM?',
+        a: 'practACE covers both CA Final Self-Paced Online Modules: Set A (Corporate and Economic Laws) and Set B (Strategic Cost and Performance Management). Inside your study space, you get multi-question case scenarios, chapter-wise MCQs, short chapter notes, formula and statutory limit sheets, flashcards, 9 interactive calculators, a 25-minute mock test, and A4 PDF downloads.'
+      },
+      {
+        q: 'How does practACE help me prepare for SPOM exams?',
+        a: 'SPOM exams focus on 2-mark case scenario questions where small statutory provisos or relevant-cost rules change the answer. Here you can read short chapter notes first, check numerical thresholds or costing formulas in the calculators, practise case scenarios with clear explanations of common mistakes, and test your timing with a 25-minute mock exam.'
+      },
+      {
+        q: 'Is my study progress saved across my laptop, tablet, and phone?',
+        a: 'Yes. When you sign in to your student account, your solved MCQs, flashcard status, bookmarked questions, and study notepad entries are saved automatically to the cloud so you can pick up from any device.'
+      },
+      {
+        q: 'Can I download study notes and case scenarios as PDFs for offline reading?',
+        a: 'Yes. You can download any individual case scenario (with its questions, solutions, and your notes) or export a full chapter and formula summary as an A4 PDF in one click.'
+      },
+      {
+        q: 'Is practACE affiliated with ICAI?',
+        a: 'practACE is an independent study platform built for CA Final students preparing for the ICAI Self-Paced Online Modules (SPOM). It is not affiliated with or endorsed by the Institute of Chartered Accountants of India (ICAI).'
+      }
+    ];
+
+
+    const coreLandingModules = [
+      {
+        id: 'crux-notes',
+        category: 'revision' as const,
+        title: 'Crux Notes & Blueprints',
+        tag: 'Curated Library',
+        tagColor: 'text-amber-600 dark:text-[#ffc174]',
+        iconBg: 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: BookOpen,
+        desc: 'Condense bulky ICAI modules into high-retention chapter summaries, sections, and costing frameworks.',
+        cta: 'Open Revision Studio',
+        onClick: () => handleLaunchFromLanding('revision', activeSubject, { revisionView: 'study' })
+      },
+      {
+        id: 'flashcards',
+        category: 'revision' as const,
+        title: '3D Active Recall Flashcards',
+        tag: '220+ Cards',
+        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: Award,
+        desc: 'Flip interactive 3D cards, track Known vs. Still Learning status, and test bidirectional recall.',
+        cta: 'Open Flashcards',
+        onClick: () => handleLaunchFromLanding('revision', activeSubject, { revisionView: 'flashcards' })
+      },
+      {
+        id: 'limit-charts',
+        category: 'revision' as const,
+        title: 'Statutory Limit Charts',
+        tag: 'Visual Rules',
+        tagColor: 'text-amber-600 dark:text-[#ffc174]',
+        iconBg: 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: BarChart2,
+        desc: 'Scan every critical statutory time limit (days), approval threshold, and monetary penalty at a glance.',
+        cta: 'View Limit Charts',
+        onClick: () => handleLaunchFromLanding('revision', 'setA', { revisionView: 'study' })
+      },
+      {
+        id: 'pdf-vault',
+        category: 'revision' as const,
+        title: 'Saved Vault & PDF Export',
+        tag: 'A4 Ready',
+        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: Download,
+        desc: 'Bookmark tricky MCQs into your personal vault and download formatted A4 PDF study handouts anytime.',
+        cta: 'Open Saved Vault',
+        onClick: () => handleLaunchFromLanding('dashboard')
+      },
+      {
+        id: 'cases',
+        category: 'practice' as const,
+        title: 'Case Scenario Practice',
+        tag: '80+ Cases',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: ClipboardList,
+        desc: 'Practise full-length integrated SPOM case scenarios with explanations and Examiner Trap warnings.',
+        cta: 'Open Practice Arena',
+        onClick: () => handleLaunchFromLanding('practice', activeSubject, { practiceView: 'cases' })
+      },
+      {
+        id: 'simulators',
+        category: 'practice' as const,
+        title: '9 Live Exam Simulators',
+        tag: 'Interactive',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: Calculator,
+        desc: 'Explore 4 SCMPE costing sandboxes (OEE, Pareto, Target Costing) and 5 Set A legal calculators.',
+        cta: 'Launch Simulators',
+        onClick: () => handleLaunchFromLanding('sandbox')
+      },
+      {
+        id: 'cbt-mock',
+        category: 'practice' as const,
+        title: '25-Min CBT Mock Engine',
+        tag: 'Exam Simulation',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: Timer,
+        desc: 'Run timed exam-grade CBT mocks with question palette, review flags, and chapter accuracy scorecards.',
+        cta: 'Start Mock Test',
+        onClick: () => handleLaunchFromLanding('mock')
+      },
+      {
+        id: 'analytics',
+        category: 'practice' as const,
+        title: 'Accuracy & Cloud Sync',
+        tag: 'Live Telemetry',
+        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: LayoutDashboard,
+        desc: 'Monitor chapter completion, accuracy trends, and synced progress across laptop, tablet, and mobile.',
+        cta: 'Open Dashboard',
+        onClick: () => handleLaunchFromLanding('dashboard')
+      }
+    ];
+
+    const preparationPhases = [
+      {
+        step: '01. First Read',
+        badgeColor: 'text-amber-600 dark:text-[#f59e0b]',
+        iconBg: 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: BookOpen,
+        title: 'Foundation & Syllabus Completion',
+        desc: 'Complete lectures, statutory summaries, and core concepts with daily chapter targets and centralized notes.',
+        items: ['SPOM Set A & B crux notes & charts (Live)', 'Always-on focus timer & video vault (Coming Soon)']
+      },
+      {
+        step: '02. R1–R3 Cycles',
+        badgeColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/12 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: Award,
+        title: 'Revision Cycles & Practice',
+        desc: 'Strengthen recall through case scenarios, 3D flashcards, and upcoming R1–R3 revision logs & past-paper drills.',
+        items: ['80+ SPOM cases & 800+ MCQs (Live)', 'Auto-synced R1–R3 logs & RTP archive (Coming Soon)']
+      },
+      {
+        step: '03. Exam Window',
+        badgeColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: Timer,
+        title: '1.5-Day Final Sprint & CBT Mock',
+        desc: 'Execute timed CBT mocks today, with automated 1.5-day pre-exam chapter blocks arriving in the full CA & CMA suite.',
+        items: ['25-min timed CBT mock & PDF export (Live)', 'Auto-allocated 1.5-day schedules (Coming Soon)']
+      }
+    ];
+
+    const upcomingCaCmaModules = [
+      {
+        id: 'focus-timer',
+        category: 'planning' as const,
+        title: 'Focus Timer & Study Overlay',
+        tag: 'Real-Time Sync',
+        tagColor: 'text-amber-600 dark:text-[#ffc174]',
+        iconBg: 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: Timer,
+        desc: 'Track study hours alongside lectures with an always-on timer that auto-logs your revision progress.'
+      },
+      {
+        id: 'study-planner',
+        category: 'planning' as const,
+        title: 'Adaptive Study Planner',
+        tag: 'Auto Roadmap',
+        tagColor: 'text-amber-600 dark:text-[#ffc174]',
+        iconBg: 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: Clock,
+        desc: 'Schedule daily targets and auto-generate your 1.5-day pre-exam revision plan from your exam dates.'
+      },
+      {
+        id: 'revision-tracker',
+        category: 'revision' as const,
+        title: 'Multi-Stage Revision Tracker',
+        tag: 'Baseline to R3',
+        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: BarChart2,
+        desc: 'Track chapter completion across initial study and three revision cycles for every paper.'
+      },
+      {
+        id: 'video-vault',
+        category: 'revision' as const,
+        title: 'Statutory Notes & Video Vault',
+        tag: 'Curated Library',
+        tagColor: 'text-amber-600 dark:text-[#ffc174]',
+        iconBg: 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-[#f59e0b]',
+        icon: BookOpen,
+        desc: 'Review concise statutory summaries paired with chapter-wise faculty revision lectures.'
+      },
+      {
+        id: 'past-papers',
+        category: 'revision' as const,
+        title: 'Past Paper & RTP Archive',
+        tag: 'Chapter-Indexed',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: FileText,
+        desc: 'Practice Past Papers, RTPs, and MTPs with priority bookmarking for exam-eve review.'
+      },
+      {
+        id: 'timed-arena',
+        category: 'revision' as const,
+        title: 'Timed Practice Arena',
+        tag: 'Exam Simulation',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: ClipboardList,
+        desc: 'Build exam speed with timed MCQs, case scenarios, and daily answer-writing drills.'
+      },
+      {
+        id: 'syllabus-search',
+        category: 'planning' as const,
+        title: 'Instant Syllabus Search',
+        tag: 'Quick Lookup',
+        tagColor: 'text-sky-600 dark:text-[#7bd0ff]',
+        iconBg: 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-[#7bd0ff]',
+        icon: Search,
+        desc: 'Jump directly to any Accounting or Auditing Standard, tax section, or chapter across your syllabus.'
+      },
+      {
+        id: 'mind-space',
+        category: 'planning' as const,
+        title: 'Rest & Peer Network',
+        tag: 'Balanced Pace',
+        tagColor: 'text-emerald-600 dark:text-[#56e5a9]',
+        iconBg: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-[#56e5a9]',
+        icon: Users,
+        desc: 'Sustain daily momentum with guided rest timers, sleep logs, and an accountability peer group.'
+      }
+    ];
+
+    return (
+      <div
+        className={`min-h-screen pa-landing flex flex-col font-sans select-text antialiased overflow-x-clip max-w-full transition-colors duration-200 ${theme === 'dark' ? 'dark' : ''}`}
+      >
+        <main id="top" className="flex-1">
+          <HomeView
+            darkMode={theme === 'dark'}
+            onToggleDarkMode={handleToggleTheme}
+            userName={currentUser && !isPasswordRecovery && !isAuthErrorGate ? (currentUser.displayName || currentUser.email || 'Student') : null}
+            onTriggerSignIn={() => scrollToAuthPortal('signin')}
+            onTriggerSignOut={handleSignOut}
+            skipIntro={isPasswordRecovery || isAuthErrorGate}
+            onLaunchSpom={handleLaunchFromLanding}
+            onSelectSpomCurriculum={(subj) => {
+              setLandingCurriculumTab(subj);
+              window.setTimeout(() => {
+                document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
+              }, 20);
+            }}
+            onOpenSearch={() => document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' })}
+            onNavigate={(view: AppViewId) => {
+              if (view === 'home') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              } else if (view === 'subjects') {
+                document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
+              } else if (view === 'practice' || view === 'pastpapers') {
+                handleLaunchFromLanding('practice', activeSubject, { practiceView: 'cases' });
+              } else if (view === 'revision' || view === 'references') {
+                handleLaunchFromLanding('revision', activeSubject, { revisionView: 'study' });
+              } else {
+                handleLaunchFromLanding('dashboard');
+              }
+            }}
+            spomMidSections={
+              <>
+          {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
+          <section id="spom-curriculum" className="relative z-10 py-10 sm:py-14 px-4 sm:px-10 lg:px-14 xl:px-20">
+            <div className="max-w-7xl mx-auto space-y-8">
+              <div className="flex flex-col items-center text-center gap-3.5">
+                <div className="pa-glass-pill px-3.5 py-1 rounded-full border inline-flex flex-wrap items-center justify-center gap-2">
+                  <span className="text-xs font-bold text-amber-700 dark:text-[#ffc174]">
+                    Full SPOM Syllabus
+                  </span>
+                  <span className="text-slate-400 dark:text-slate-500">·</span>
+                  <span
+                    key={landingCurriculumTab}
+                    className={`pa-subject-pill-morph inline-flex items-center gap-1.5 text-xs font-bold ${
+                      landingCurriculumTab === 'setA'
+                        ? 'text-sky-700 dark:text-[#7bd0ff]'
+                        : 'text-amber-800 dark:text-[#ffc174]'
+                    }`}
+                  >
+                    <span>
+                      {landingCurriculumTab === 'setA'
+                        ? 'Set A · Corporate & Economic Laws'
+                        : 'Set B · Strategic Cost & Performance Mgmt.'}
+                    </span>
+                  </span>
+                </div>
+
+                <h2 className="text-2xl sm:text-[30px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
+                  Chapter-Wise Set A &amp; Set B Syllabus
+                </h2>
+                <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad] max-w-4xl">
+                  Switch between Corporate &amp; Economic Laws (Set A) and Strategic Cost &amp; Performance Management (Set B) below.
+                </p>
+
+                {/* Centered Space-Saving Icon Switcher */}
+                <div className="pt-1">
+                  <SubjectIconSwitcher
+                    value={landingCurriculumTab}
+                    onChange={setLandingCurriculumTab}
+                    variant="landing"
+                    layoutGroupId="landing-subject-switcher"
+                  />
+                </div>
+              </div>
+
+              {/* Module Cards Grid — Centered & Glassified (9th card spans 2 cols on md so zero empty slot) */}
+              <div key={landingCurriculumTab} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-center">
+                {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod, idx) => (
+                  <div
+                    key={mod.code + mod.title}
+                    style={{ '--stagger-idx': idx } as CSSProperties}
+                    className={`pa-glass-card ${landingCurriculumTab === 'setA' ? 'pa-subject-card-a' : 'pa-subject-card-b'} pa-card-lift border rounded-2xl p-5 flex flex-col items-center justify-between gap-4 md:last:col-span-2 lg:last:col-span-1 group`}
+                  >
+                    <div className="space-y-2.5 flex flex-col items-center">
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                            landingCurriculumTab === 'setA'
+                              ? 'bg-sky-500/12 text-sky-700 dark:text-[#7bd0ff] border border-sky-500/25'
+                              : 'bg-amber-500/12 text-amber-800 dark:text-[#ffc174] border border-amber-500/25'
+                          }`}
+                        >
+                          {mod.code}
+                        </span>
+                        <span className="text-[10px] font-semibold text-slate-500 dark:text-[#94a3b8]">
+                          Notes · Cases · MCQs
+                        </span>
+                      </div>
+                      <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-[#F8FAFC] leading-snug">
+                        {mod.title}
+                      </h3>
+                      <p className="text-xs pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
+                        {mod.highlights}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchFromLanding('revision', landingCurriculumTab)}
+                      className="w-full pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-sky-700 dark:text-[#7bd0ff] hover:underline cursor-pointer"
+                    >
+                      <span>
+                        {`Open ${landingCurriculumTab === 'setA' ? 'Set A' : 'Set B'} Chapter`}
+                      </span>
+                      <ArrowRight size={13} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+              </>
+            }
+          />
+
+          {renderAuthPortalModal()}
 
           {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) — Centered Glassified Stack */}
           <section id="landing-faq" className="relative z-10 py-10 sm:py-14 px-4 sm:px-10 lg:px-14 xl:px-20">
@@ -5766,18 +5828,19 @@ export default function App() {
                   <>
                     <button
                       type="button"
-                      onClick={() => scrollToAuthPortal('signin')}
+                      onClick={() => handleLaunchFromLanding('dashboard')}
                       className="px-6 py-3.5 rounded-xl pa-amber-btn text-sm font-extrabold flex items-center gap-2 cursor-pointer transition-all"
                     >
-                      <span>Sign In to Study Space</span>
+                      <LayoutDashboard size={16} />
+                      <span>Explore Study Space</span>
                       <ArrowRight size={15} />
                     </button>
                     <button
                       type="button"
-                      onClick={() => scrollToAuthPortal('signup')}
+                      onClick={() => scrollToAuthPortal('signin')}
                       className="pa-glass-subcard px-6 py-3.5 rounded-xl border text-slate-900 dark:text-[#F8FAFC] text-sm font-bold cursor-pointer transition-all"
                     >
-                      Create Free Account
+                      Sign In / Create Account
                     </button>
                   </>
                 )}
@@ -6231,7 +6294,8 @@ export default function App() {
                 {theme === 'light' ? <Moon size={14} className="text-sky-400" /> : <Sun size={14} className="text-[#C9A84C]" />}
               </button>
 
-              {/* Always-Visible User Account Icon & Popover (Mobile + Desktop) */}
+              {/* Always-Visible User Account Icon & Popover OR Guest Sign In Trigger (Mobile + Desktop) */}
+              {currentUser ? (
               <div className="relative shrink-0" ref={profileMenuRef}>
                 <button
                   onClick={() => setShowProfileMenu(prev => !prev)}
@@ -6338,6 +6402,18 @@ export default function App() {
                   </div>
                 )}
               </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => scrollToAuthPortal('signin')}
+                  aria-label="Sign In to Save Progress"
+                  title="Sign In to Practice, Take Mock Tests & Save Progress"
+                  className="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] hover:from-[#fcd34d] hover:to-[#fbbf24] text-[#451a03] text-[11px] sm:text-xs font-black tracking-wide inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  <Lock size={12} className="shrink-0" />
+                  <span>Sign In</span>
+                </button>
+              )}
 
               {/* Mobile & Tablet Menu Button (< lg) */}
               <button
@@ -7105,6 +7181,114 @@ export default function App() {
 
         {/* TAB 2: PRO MCQ PRACTICE ARENA (CASES, STANDALONE MCQS & SAVED VAULT) */}
         {activeTab === 'practice' && (() => {
+          if (!currentUser) {
+            return (
+              <div key={`${activeSubject}-practice-guest`} className={`flex-1 flex flex-col ${tabStageClass}`}>
+                <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#C9A84C]/35 shadow-lg overflow-hidden text-left">
+                  <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] px-5 sm:px-8 py-6 sm:py-8 text-white border-b border-[#C9A84C]/35 relative overflow-hidden">
+                    <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500" />
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-[#C9A84C]/15 border border-[#C9A84C]/40 flex items-center justify-center shrink-0">
+                        <Lock size={22} className="text-[#C9A84C]" />
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C]">
+                          Sign In Required to Save Progress
+                        </p>
+                        <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                          {practiceSubTab === 'saved'
+                            ? 'Access Your Saved Questions Vault'
+                            : `Sign In to Practise ${activeSubject === 'setA' ? 'Set A (Laws)' : 'Set B (SCMPE)'} Cases & MCQs`}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                          Revision Notes, Limit Charts, Flashcards, and Simulators are open without login. Sign in free to answer practice questions, bookmark tricky MCQs, and sync progress across all devices.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-5 sm:p-8 space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                      <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#111936] border border-slate-200 dark:border-slate-800 space-y-1">
+                        <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
+                          <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
+                          <span>Solved vs. Pending Tracker</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                          Save every attempted MCQ and track chapter-wise accuracy automatically.
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#111936] border border-slate-200 dark:border-slate-800 space-y-1">
+                        <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
+                          <BookmarkCheck size={14} className="text-[#C9A84C] shrink-0" />
+                          <span>Saved Vault &amp; Notes</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                          Bookmark examiner traps and store sticky annotations beside each case.
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#111936] border border-slate-200 dark:border-slate-800 space-y-1">
+                        <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
+                          <ShieldCheck size={14} className="text-blue-500 shrink-0" />
+                          <span>Cross-Device Cloud Sync</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                          Start on mobile and continue seamlessly on desktop with the same email.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => scrollToAuthPortal('signin')}
+                        className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] hover:from-[#fcd34d] hover:to-[#fbbf24] text-[#451a03] text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                      >
+                        <Lock size={15} />
+                        <span>Sign In to Practise</span>
+                        <ArrowRight size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => scrollToAuthPortal('signup')}
+                        className="px-5 py-3 rounded-xl bg-slate-100 dark:bg-[#171f3a] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition-all cursor-pointer"
+                      >
+                        Create Free Account
+                      </button>
+                    </div>
+                    <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">
+                        Or continue browsing without login:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => { setRevisionSubView('study'); setActiveTab('revision'); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#171f3a] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold transition-colors cursor-pointer"
+                      >
+                        <BookOpen size={13} className="text-[#C9A84C]" />
+                        <span>Revision Notes</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setRevisionSubView('flashcards'); setActiveTab('revision'); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#171f3a] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold transition-colors cursor-pointer"
+                      >
+                        <Award size={13} className="text-emerald-500" />
+                        <span>3D Flashcards</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('sandbox')}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#171f3a] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold transition-colors cursor-pointer"
+                      >
+                        <Calculator size={13} className="text-blue-500" />
+                        <span>Simulators</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
           const activeChapCases = currentCaseScenarios.filter(cs => cs.chapterId === effectiveChapterId);
           const chapTotalCaseQs = activeChapCases.reduce((sum, cs) => sum + cs.questions.length, 0);
           const chapSolvedCaseQs = activeChapCases.reduce(
@@ -9678,6 +9862,20 @@ export default function App() {
                   if (flashcardMode === 'drill') {
                     return (
                       <div id="flashcard-drill-section" className="bg-white dark:bg-[#0c1228] rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-6 shadow-sm space-y-5">
+                        {!currentUser && (
+                          <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="text-amber-900 dark:text-amber-200 font-semibold">
+                              Browsing flashcards in guest mode — sign in to save your mastery ratings across devices.
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => scrollToAuthPortal('signin')}
+                              className="px-3 py-1 rounded-lg bg-[#C9A84C] hover:bg-[#d8b75c] text-slate-950 font-black text-[11px] cursor-pointer transition-colors"
+                            >
+                              Sign In to Save
+                            </button>
+                          </div>
+                        )}
                         {/* Unified Header: Title + Inline Activity Mode Switcher + Mastery Pod */}
                         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                           <div className="text-left min-w-0">
@@ -9867,6 +10065,10 @@ export default function App() {
                                     type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
+                                      if (!currentUser) {
+                                        scrollToAuthPortal('signin');
+                                        return;
+                                      }
                                       setFlashcardPerformance({
                                         ...flashcardPerformance,
                                         [activeKey]: 'learning'
@@ -9884,6 +10086,10 @@ export default function App() {
                                     type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
+                                      if (!currentUser) {
+                                        scrollToAuthPortal('signin');
+                                        return;
+                                      }
                                       setFlashcardPerformance({
                                         ...flashcardPerformance,
                                         [activeKey]: 'known'
@@ -9925,7 +10131,13 @@ export default function App() {
                                 <button
                                   id="btn-reset-flashcard-stats"
                                   type="button"
-                                  onClick={() => setFlashcardPerformance({})}
+                                  onClick={() => {
+                                    if (!currentUser) {
+                                      scrollToAuthPortal('signin');
+                                      return;
+                                    }
+                                    setFlashcardPerformance({});
+                                  }}
                                   className="text-[10px] text-slate-400 hover:text-rose-500 font-extrabold uppercase tracking-wide hover:underline cursor-pointer"
                                 >
                                   Reset Stats
@@ -10247,6 +10459,20 @@ export default function App() {
             ) : (
               /* Quick-Fire Theoretical Frameworks Deck Layout */
               <div id="frameworks-layout-root" className="space-y-6 flex-1 flex flex-col animate-fadeIn">
+                {!currentUser && (
+                  <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-amber-900 dark:text-amber-200 font-semibold">
+                      Browsing in guest mode — sign in to save your confidence ratings across devices.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => scrollToAuthPortal('signin')}
+                      className="px-3 py-1 rounded-lg bg-[#C9A84C] hover:bg-[#d8b75c] text-slate-950 font-black text-[11px] cursor-pointer transition-colors"
+                    >
+                      Sign In to Save
+                    </button>
+                  </div>
+                )}
                 
                 {/* Stats Header Summary block */}
                 <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-5">
@@ -10418,6 +10644,10 @@ export default function App() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
+                            if (!currentUser) {
+                              scrollToAuthPortal('signin');
+                              return;
+                            }
                             setFrameworkCardAssessments(prev => ({
                               ...prev,
                               [currentFlashcards[currentFrameworkCardIndex].framework]: 'Hard'
@@ -10443,6 +10673,10 @@ export default function App() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
+                            if (!currentUser) {
+                              scrollToAuthPortal('signin');
+                              return;
+                            }
                             setFrameworkCardAssessments(prev => ({
                               ...prev,
                               [currentFlashcards[currentFrameworkCardIndex].framework]: 'Medium'
@@ -10467,6 +10701,10 @@ export default function App() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
+                            if (!currentUser) {
+                              scrollToAuthPortal('signin');
+                              return;
+                            }
                             setFrameworkCardAssessments(prev => ({
                               ...prev,
                               [currentFlashcards[currentFrameworkCardIndex].framework]: 'Mastered'
@@ -10630,6 +10868,114 @@ export default function App() {
 
         {/* TAB 3: timed mock EXAM simulator */}
         {activeTab === 'mock' && (() => {
+          if (!currentUser) {
+            return (
+              <div key={`${activeSubject}-mock-guest`} className={`flex-1 flex flex-col ${tabStageClass}`}>
+                <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#C9A84C]/35 shadow-lg overflow-hidden text-left">
+                  <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] px-5 sm:px-8 py-6 sm:py-8 text-white border-b border-[#C9A84C]/35 relative overflow-hidden">
+                    <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500" />
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-[#C9A84C]/15 border border-[#C9A84C]/40 flex items-center justify-center shrink-0">
+                        <Timer size={22} className="text-[#C9A84C]" />
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C]">
+                          Sign In Required for Timed Mock Exams
+                        </p>
+                        <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                          {activeSubject === 'setA'
+                            ? 'Corporate & Economic Laws Timed SPOM Mock'
+                            : 'SCM & PM Full-Length SPOM Mock Exam'}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                          Sign in free to launch the timed CBT mock exam, track your chapter-wise accuracy scorecard, and save your test progress across devices.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-5 sm:p-8 space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                      <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#111936] border border-slate-200 dark:border-slate-800 space-y-1">
+                        <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
+                          <Timer size={14} className="text-rose-500 shrink-0" />
+                          <span>Live CBT Countdown</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                          Choose 10, 15, or 25 questions with question palette and review flags.
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#111936] border border-slate-200 dark:border-slate-800 space-y-1">
+                        <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
+                          <BarChart2 size={14} className="text-[#C9A84C] shrink-0" />
+                          <span>Chapter Accuracy Report</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                          Instant pass/fail scorecard with detailed answer explanations afterward.
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#111936] border border-slate-200 dark:border-slate-800 space-y-1">
+                        <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
+                          <ShieldCheck size={14} className="text-blue-500 shrink-0" />
+                          <span>Saved Across Devices</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                          Keep all your exam attempts synced cleanly to your free student account.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => scrollToAuthPortal('signin')}
+                        className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] hover:from-[#fcd34d] hover:to-[#fbbf24] text-[#451a03] text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                      >
+                        <Lock size={15} />
+                        <span>Sign In to Start Mock Exam</span>
+                        <ArrowRight size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => scrollToAuthPortal('signup')}
+                        className="px-5 py-3 rounded-xl bg-slate-100 dark:bg-[#171f3a] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition-all cursor-pointer"
+                      >
+                        Create Free Account
+                      </button>
+                    </div>
+                    <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">
+                        Or continue browsing without login:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => { setRevisionSubView('study'); setActiveTab('revision'); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#171f3a] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold transition-colors cursor-pointer"
+                      >
+                        <BookOpen size={13} className="text-[#C9A84C]" />
+                        <span>Revision Notes</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setRevisionSubView('flashcards'); setActiveTab('revision'); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#171f3a] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold transition-colors cursor-pointer"
+                      >
+                        <Award size={13} className="text-emerald-500" />
+                        <span>3D Flashcards</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('sandbox')}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#171f3a] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold transition-colors cursor-pointer"
+                      >
+                        <Calculator size={13} className="text-blue-500" />
+                        <span>Simulators</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
           const answeredMockCount = Object.values(mockAnswers).filter(a => a !== null && a !== undefined).length;
           const flaggedMockCount = Object.values(flaggedQuestions).filter(Boolean).length;
           const unansweredMockCount = Math.max(0, mockQuestions.length - answeredMockCount);
@@ -12928,6 +13274,7 @@ Your text persists continuously in your browser and stays accessible across all 
         </div>
       </footer>
       {renderLegalDocumentationModal()}
+      {renderAuthPortalModal()}
 
       {/* =========================================================================
           OPENING WELCOME POP-UP: 1. pract.CA TO practACE  |  2. INTRO OF SET A
