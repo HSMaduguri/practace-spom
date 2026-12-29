@@ -5845,7 +5845,7 @@ export default function App() {
                     <ExternalLink size={10} className="opacity-70" />
                   </a>
                   <a
-                    href="https://discord.gg/buecjd45u"
+                    href="https://discord.gg/dg7wkphDaq"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-[#5865F2]/25 text-slate-200 hover:text-indigo-300 border border-slate-700 hover:border-[#5865F2]/60 text-[11px] font-bold transition-all"
@@ -6222,7 +6222,7 @@ export default function App() {
                   <Linkedin size={13} className="text-[#0A66C2] dark:text-sky-400 shrink-0" />
                 </a>
                 <a
-                  href="https://discord.gg/buecjd45u"
+                  href="https://discord.gg/dg7wkphDaq"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Join practACE Discord Community"
@@ -6435,7 +6435,7 @@ export default function App() {
                   <span>LinkedIn</span>
                 </a>
                 <a
-                  href="https://discord.gg/buecjd45u"
+                  href="https://discord.gg/dg7wkphDaq"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-800 text-slate-300 rounded-full border border-slate-700 text-xs font-bold"
@@ -12999,7 +12999,7 @@ Your text persists continuously in your browser and stays accessible across all 
                   <ExternalLink size={10} className="opacity-70" />
                 </a>
                 <a
-                  href="https://discord.gg/buecjd45u"
+                  href="https://discord.gg/dg7wkphDaq"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-[#5865F2]/25 text-slate-200 hover:text-indigo-300 border border-slate-700 hover:border-[#5865F2]/60 text-[11px] font-bold transition-all"
