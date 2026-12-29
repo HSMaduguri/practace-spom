@@ -5706,17 +5706,6 @@ export default function App() {
                         {mod.highlights}
                       </p>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleLaunchFromLanding('revision', landingCurriculumTab)}
-                      className="w-full pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-sky-700 dark:text-[#7bd0ff] hover:underline cursor-pointer"
-                    >
-                      <span>
-                        {`Open ${landingCurriculumTab === 'setA' ? 'Set A' : 'Set B'} Chapter`}
-                      </span>
-                      <ArrowRight size={13} />
-                    </button>
                   </div>
                 ))}
               </div>
@@ -5813,38 +5802,6 @@ export default function App() {
               <p className="text-xs sm:text-sm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-4xl">
                 Read chapter notes, practise case scenarios and MCQs, and take timed mock tests with your progress saved across devices.
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
-                  <button
-                    type="button"
-                    onClick={() => handleLaunchFromLanding('dashboard')}
-                    className="px-7 py-3.5 rounded-xl pa-amber-btn text-sm font-extrabold flex items-center gap-2 cursor-pointer transition-all"
-                  >
-                    <LayoutDashboard size={16} />
-                    <span>Open Study Space</span>
-                    <ArrowRight size={15} />
-                  </button>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleLaunchFromLanding('dashboard')}
-                      className="px-6 py-3.5 rounded-xl pa-amber-btn text-sm font-extrabold flex items-center gap-2 cursor-pointer transition-all"
-                    >
-                      <LayoutDashboard size={16} />
-                      <span>Explore Study Space</span>
-                      <ArrowRight size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollToAuthPortal('signin')}
-                      className="pa-glass-subcard px-6 py-3.5 rounded-xl border text-slate-900 dark:text-[#F8FAFC] text-sm font-bold cursor-pointer transition-all"
-                    >
-                      Sign In / Create Account
-                    </button>
-                  </>
-                )}
-              </div>
             </div>
           </section>
         </main>

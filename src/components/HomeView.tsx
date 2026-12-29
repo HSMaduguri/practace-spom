@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -363,7 +363,7 @@ export default function HomeView({
           </div>
 
           <div
-            className={`sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 max-w-full transition-all duration-500 ${
+            className={`sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 flex items-center justify-center gap-2 max-w-full transition-all duration-500 ${
               isRevealPhase
                 ? 'opacity-100 translate-y-0 pointer-events-auto'
                 : 'opacity-0 translate-y-2 pointer-events-none'
@@ -385,70 +385,6 @@ export default function HomeView({
                 </span>
                 <span className="hidden md:inline">{darkMode ? 'Light' : 'Dark'}</span>
               </button>
-            )}
-
-            {userName ? (
-              <div className="flex items-center gap-2 shrink-0">
-                <motion.button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    launchSpom('dashboard');
-                  }}
-                  animate={{ backgroundColor: '#f59e0b', color: '#451a03' }}
-                  whileHover={{ scale: 1.03, backgroundColor: '#fbbf24', color: '#451a03' }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                  className="h-11 px-4 sm:px-5 rounded-xl text-xs sm:text-[13px] font-bold flex items-center justify-center gap-2 shadow-[0_0_24px_-4px_rgba(245,158,11,0.45)] group cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <span className="h-2 w-2 rounded-full bg-emerald-600 shrink-0" />
-                  <span>Dashboard</span>
-                  <span className="material-symbols-outlined text-[17px] transition-transform group-hover:translate-x-1">
-                    arrow_forward
-                  </span>
-                </motion.button>
-
-                {onTriggerSignOut && (
-                  <button
-                    type="button"
-                    disabled={isSigningOut}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onTriggerSignOut();
-                    }}
-                    title="Sign Out"
-                    aria-label="Sign Out"
-                    className={`h-11 px-3.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60 ${
-                      darkMode
-                        ? 'bg-[#0d1c2d] hover:bg-rose-500/15 border-rose-500/30 hover:border-rose-400/60 text-rose-300'
-                        : 'bg-white/75 backdrop-blur-2xl hover:bg-rose-50 border-rose-200 text-rose-700 shadow-xs'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[17px]">logout</span>
-                    <span className="hidden sm:inline">{isSigningOut ? 'Signing out...' : 'Sign Out'}</span>
-                  </button>
-                )}
-              </div>
-            ) : (
-              <motion.button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (onTriggerSignIn) {
-                    onTriggerSignIn();
-                  } else {
-                    launchSpom('dashboard');
-                  }
-                }}
-                animate={{ backgroundColor: '#f59e0b', color: '#451a03' }}
-                whileHover={{ scale: 1.03, backgroundColor: '#fbbf24', color: '#451a03' }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                className="h-11 px-5 rounded-xl text-xs sm:text-[13px] font-bold flex items-center justify-center gap-2 shadow-[0_0_24px_-4px_rgba(245,158,11,0.45)] group cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <span className="material-symbols-outlined text-[18px]">login</span>
-                <span>Sign In</span>
-              </motion.button>
             )}
           </div>
         </div>
@@ -510,85 +446,37 @@ export default function HomeView({
 
             {/* 1B. BALANCED 12-COL GLASS DECK: Left Action & Study Highlights + Right Compact Zero-Void "How You Prepare Here" */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-              {/* Left Column (7 cols): Primary CTAs, Quick Sprint Bar & 3 Centered Glass Study Cards */}
-              <div className="lg:col-span-7 pa-glass-card rounded-2xl border p-5 flex flex-col justify-between gap-4">
-                {/* Primary Actions */}
+              {/* Left Column (7 cols): Single Primary Entry CTA & 3 Centered Glass Study Highlights */}
+              <div className="lg:col-span-7 pa-glass-card rounded-2xl border p-5 sm:p-6 flex flex-col justify-between gap-4">
+                {/* Single Unified Entry Button → Dashboard */}
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
                   animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
                   transition={{ duration: 0.54, delay: 0.22, ease: CLASSIC_EASE }}
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full"
+                  className="flex flex-col items-center gap-3 w-full"
                 >
                   <motion.button
                     type="button"
-                    onClick={() => launchSpom('practice', undefined, { practiceView: 'cases' })}
+                    onClick={() => launchSpom('dashboard')}
                     animate={{ backgroundColor: '#f59e0b', color: '#451a03' }}
                     whileHover={{ scale: 1.015, backgroundColor: '#fbbf24', color: '#451a03' }}
                     whileTap={{ scale: 0.985 }}
                     transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                    className="h-12 px-5 rounded-xl text-[13px] font-bold flex items-center justify-center gap-2 shadow-[0_10px_24px_-6px_rgba(245,158,11,0.48)] group cursor-pointer whitespace-nowrap"
+                    className="w-full h-14 px-6 rounded-xl text-sm sm:text-[15px] font-extrabold flex items-center justify-center gap-2.5 shadow-[0_12px_28px_-6px_rgba(245,158,11,0.52)] group cursor-pointer whitespace-nowrap"
                   >
-                    <span className="material-symbols-outlined text-[19px]">quiz</span>
-                    <span>Practise Case MCQs</span>
-                    <span className="material-symbols-outlined text-[17px] transition-transform group-hover:translate-x-1">
+                    <span className="material-symbols-outlined text-[21px]">dashboard</span>
+                    <span>Enter Study Space</span>
+                    <span className="material-symbols-outlined text-[19px] transition-transform group-hover:translate-x-1">
                       arrow_forward
                     </span>
                   </motion.button>
 
-                  <motion.button
-                    type="button"
-                    onClick={() => launchSpom('revision', undefined, { revisionView: 'study' })}
-                    whileHover={{ scale: 1.015 }}
-                    whileTap={{ scale: 0.985 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                    className="pa-glass-subcard h-12 px-5 rounded-xl text-[13px] font-bold border flex items-center justify-center gap-2 group cursor-pointer whitespace-nowrap text-[#F8FAFC]"
-                  >
-                    <span className="material-symbols-outlined text-[19px] text-[#7bd0ff]">menu_book</span>
-                    <span>Read Chapter Notes</span>
-                    <span className="material-symbols-outlined text-[17px] text-[#7bd0ff] group-hover:translate-x-1 transition-transform">
-                      arrow_forward
-                    </span>
-                  </motion.button>
+                  <p className={`text-xs text-center leading-relaxed ${darkMode ? 'text-[#d8c3ad]' : 'text-slate-600'}`}>
+                    Opens your CA Final SPOM Dashboard — browse Set A &amp; Set B notes, flashcards, and calculators right away, or sign in inside for practice &amp; mock tests.
+                  </p>
                 </motion.div>
 
-                {/* Quick Access Strip: Timed Mock & Flashcards (Single clean line on desktop — zero orphan word wrap) */}
-                <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                  animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-                  transition={{ duration: 0.52, delay: 0.27, ease: CLASSIC_EASE }}
-                  className={`px-4 py-2.5 rounded-xl border flex flex-col sm:flex-row items-center justify-between gap-2.5 text-center sm:text-left ${
-                    darkMode
-                      ? 'bg-[#0b1f33]/75 backdrop-blur-xl border-amber-400/35 text-slate-200'
-                      : 'bg-amber-50/70 backdrop-blur-xl border-amber-300/85 text-slate-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]'
-                  }`}
-                >
-                  <div className="text-xs leading-relaxed xl:whitespace-nowrap">
-                    <span className={`font-bold ${darkMode ? 'text-amber-300' : 'text-amber-800'}`}>
-                      Short on time?
-                    </span>{' '}
-                    <span className={darkMode ? 'text-slate-300' : 'text-slate-700'}>
-                      Try a 25-min mock or quick flashcards.
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-center gap-2 w-full sm:w-auto shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => launchSpom('mock')}
-                      className="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs whitespace-nowrap cursor-pointer transition-colors shadow-2xs"
-                    >
-                      Take Mock Test
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => launchSpom('revision', undefined, { revisionView: 'flashcards' })}
-                      className="pa-glass-subcard flex-1 sm:flex-initial px-3 py-1.5 rounded-lg border font-bold text-xs whitespace-nowrap cursor-pointer transition-colors text-[#F8FAFC]"
-                    >
-                      Open Flashcards
-                    </button>
-                  </div>
-                </motion.div>
-
-                {/* 3 Core Study Areas — Centered & Symmetrical Glass Tiles */}
+                {/* 3 Core Study Areas — Centered & Symmetrical Glass Overview Tiles */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
                   {[
                     {
@@ -596,34 +484,29 @@ export default function HomeView({
                       sub: 'Key sections, formulas & limits',
                       icon: 'menu_book',
                       tile: 'pa-tile pa-tile-amber',
-                      color: 'text-[#F8FAFC]',
-                      onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
+                      color: 'text-[#F8FAFC]'
                     },
                     {
                       title: 'Case Scenarios & MCQs',
                       sub: '80+ case studies & 800+ MCQs',
                       icon: 'quiz',
                       tile: 'pa-tile pa-tile-emerald',
-                      color: 'text-[#56e5a9]',
-                      onClick: () => launchSpom('practice', undefined, { practiceView: 'cases' })
+                      color: 'text-[#56e5a9]'
                     },
                     {
                       title: 'Timed Mocks & Cards',
                       sub: '25-min mock · 220+ flashcards',
                       icon: 'timer',
                       tile: 'pa-tile pa-tile-sky',
-                      color: 'text-[#7bd0ff]',
-                      onClick: () => launchSpom('mock')
+                      color: 'text-[#7bd0ff]'
                     }
                   ].map((pillar, idx) => (
                     <motion.div
                       key={pillar.title}
                       initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
                       animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                      whileHover={prefersReducedMotion ? undefined : { y: -2 }}
                       transition={{ duration: 0.48, delay: 0.31 + idx * 0.05, ease: CLASSIC_EASE }}
-                      onClick={pillar.onClick}
-                      className="pa-glass-subcard p-3.5 rounded-xl border flex flex-col items-center justify-center text-center cursor-pointer transition-all gap-1.5"
+                      className="pa-glass-subcard p-3.5 rounded-xl border flex flex-col items-center justify-center text-center gap-1.5"
                     >
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${pillar.tile}`}>
                         <span className="material-symbols-outlined text-[17px]">{pillar.icon}</span>
@@ -743,8 +626,7 @@ export default function HomeView({
                                 : { opacity: 0.72, y: 0, scale: 1 }
                           }
                           transition={{ duration: 0.36, ease: CLASSIC_EASE }}
-                          onClick={step.onClick}
-                          className={`pa-glass-subcard p-3 rounded-xl border transition-all duration-300 flex flex-col items-center text-center justify-between gap-1.5 cursor-pointer group ${
+                          className={`pa-glass-subcard p-3 rounded-xl border transition-all duration-300 flex flex-col items-center text-center justify-between gap-1.5 group ${
                             isStepActive ? step.activeClass : ''
                           }`}
                         >
@@ -869,19 +751,15 @@ export default function HomeView({
                   <motion.div
                     layout
                     key={item.title}
-                    onClick={item.onClick}
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.16 } }}
-                    whileHover={prefersReducedMotion ? undefined : { y: -4 }}
-                    whileTap={{ scale: 0.99 }}
                     transition={{
                       opacity: { duration: 0.32, delay: idx * 0.03, ease: CLASSIC_EASE },
                       y: { duration: 0.32, delay: idx * 0.03, ease: CLASSIC_EASE },
-                      layout: { type: 'spring', stiffness: 380, damping: 30 },
-                      default: { type: 'spring', stiffness: 360, damping: 24 }
+                      layout: { type: 'spring', stiffness: 380, damping: 30 }
                     }}
-                    className="pa-glass-card h-full p-5 rounded-2xl border flex flex-col items-center justify-between group cursor-pointer"
+                    className="pa-glass-card h-full p-5 rounded-2xl border flex flex-col items-center justify-between group"
                   >
                     <div className="flex flex-col items-center">
                       <div className="flex flex-col items-center gap-2 mb-3">
@@ -894,7 +772,7 @@ export default function HomeView({
                           {item.badge}
                         </span>
                       </div>
-                      <h3 className="text-[15px] leading-[21px] font-bold text-[#F8FAFC] group-hover:text-[#ffc174] transition-colors mb-1.5">
+                      <h3 className="text-[15px] leading-[21px] font-bold text-[#F8FAFC] mb-1.5">
                         {item.title}
                       </h3>
                       <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
@@ -902,11 +780,9 @@ export default function HomeView({
                       </p>
                     </div>
 
-                    <div className="w-full mt-5 pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-[#7bd0ff] group-hover:text-[#ffc174] transition-colors">
-                      <span>{item.footerLabel}</span>
-                      <span className="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-1">
-                        arrow_forward
-                      </span>
+                    <div className="w-full mt-5 pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-[#56e5a9]">
+                      <span className="material-symbols-outlined text-[15px]">check_circle</span>
+                      <span>Included in Dashboard</span>
                     </div>
                   </motion.div>
                 ))}
@@ -954,21 +830,16 @@ export default function HomeView({
                   onClick: () => launchSpom('mock')
                 }
               ].map((track, idx) => (
-                <motion.button
+                <motion.div
                   key={track.title}
-                  type="button"
-                  onClick={track.onClick}
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={VIEWPORT_ONCE}
-                  whileHover={prefersReducedMotion ? undefined : { y: -3 }}
-                  whileTap={{ scale: 0.99 }}
                   transition={{
                     opacity: { duration: 0.5, delay: idx * 0.065, ease: CLASSIC_EASE },
-                    y: { duration: 0.5, delay: idx * 0.065, ease: CLASSIC_EASE },
-                    default: { type: 'spring', stiffness: 400, damping: 22 }
+                    y: { duration: 0.5, delay: idx * 0.065, ease: CLASSIC_EASE }
                   }}
-                  className="pa-glass-card h-full p-5 rounded-2xl border flex flex-col items-center justify-between text-center cursor-pointer gap-2"
+                  className="pa-glass-card h-full p-5 rounded-2xl border flex flex-col items-center justify-between text-center gap-2"
                 >
                   <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold uppercase tracking-wider text-[#56e5a9] shrink-0">
                     Live
@@ -979,7 +850,7 @@ export default function HomeView({
                   <span className="text-xs text-[#94a3b8] leading-relaxed w-full">
                     {track.detail}
                   </span>
-                </motion.button>
+                </motion.div>
               ))}
             </div>
           </motion.div>
