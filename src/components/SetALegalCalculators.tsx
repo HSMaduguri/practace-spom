@@ -231,7 +231,7 @@ export default function SetALegalCalculators({
               role="tab"
               aria-selected={isSelected}
               onClick={() => setActiveCalc(t.id as any)}
-              className={`relative w-full px-3.5 py-2.5 text-xs font-extrabold rounded-xl transition-colors cursor-pointer text-center truncate ${
+              className={`relative w-full px-3 py-2.5 text-xs font-extrabold rounded-xl transition-colors cursor-pointer text-center whitespace-normal sm:truncate leading-snug ${
                 isSelected
                   ? 'text-white'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
@@ -319,12 +319,12 @@ export default function SetALegalCalculators({
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 shadow-sm space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 Statutory Audit Verdict (Section 135)
               </h3>
-              <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+              <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
                 csrRes.isApplicable ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-700' : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700'
               }`}>
                 {csrRes.isApplicable ? 'CSR Mandatorily Applicable' : 'CSR Not Applicable'}
@@ -332,7 +332,7 @@ export default function SetALegalCalculators({
             </div>
 
             {/* Threshold Triad */}
-            <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-center">
               <div className={`p-3 rounded-lg border ${csrRes.nwTrigger ? 'bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800' : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700'}`}>
                 <div className="text-[10px] font-medium text-slate-500 uppercase">Net Worth</div>
                 <div className="text-sm font-black font-mono mt-1 text-slate-900 dark:text-slate-100">Rs. {csrParams.netWorth} Cr</div>
@@ -360,7 +360,7 @@ export default function SetALegalCalculators({
 
             {/* Minimum Spend Card */}
             <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
                 <span className="text-slate-600 dark:text-slate-400">Mandatory 2% CSR Spend Requirement:</span>
                 <span className="text-sm font-mono font-black text-blue-600 dark:text-blue-400">
                   Rs. {csrRes.mandatorySpendCrores.toFixed(3)} Crore ({csrRes.mandatorySpendLakhs.toFixed(1)} Lakhs)
@@ -456,14 +456,14 @@ export default function SetALegalCalculators({
 
             <div className="space-y-3">
               {/* Woman Director */}
-              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 flex items-start justify-between bg-slate-50 dark:bg-slate-800/40">
-                <div>
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col min-[420px]:flex-row items-start justify-between gap-2 bg-slate-50 dark:bg-slate-800/40">
+                <div className="min-w-0">
                   <div className="text-xs font-bold text-slate-900 dark:text-slate-100">1. Woman Director (Sec 149(1) & Rule 3)</div>
                   <div className="text-[11px] text-slate-500 mt-0.5">
                     {boardRes.womanReq ? 'Mandatory at least 1 Woman Director' : 'Exempt (Below 100 Cr capital and 300 Cr turnover)'}
                   </div>
                 </div>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                <span className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 whitespace-nowrap ${
                   boardRes.womanReq ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
                 }`}>
                   {boardRes.womanReq ? 'REQUIRED' : 'NOT REQUIRED'}
@@ -471,13 +471,13 @@ export default function SetALegalCalculators({
               </div>
 
               {/* Independent Directors */}
-              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 flex items-start justify-between bg-slate-50 dark:bg-slate-800/40">
-                <div>
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col min-[420px]:flex-row items-start justify-between gap-2 bg-slate-50 dark:bg-slate-800/40">
+                <div className="min-w-0">
                   <div className="text-xs font-bold text-slate-900 dark:text-slate-100">2. Independent Directors (Sec 149(4) & Rule 4)</div>
                   <div className="text-[11px] text-slate-500 mt-0.5">{boardRes.idReason}</div>
                 </div>
-                <div className="text-right">
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                <div className="min-[420px]:text-right shrink-0">
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${
                     boardRes.idApplicable ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
                   }`}>
                     {boardRes.idApplicable ? `MIN ${boardRes.idReqCount} ID` : 'NOT REQUIRED'}
@@ -486,14 +486,14 @@ export default function SetALegalCalculators({
               </div>
 
               {/* Audit Committee */}
-              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 flex items-start justify-between bg-slate-50 dark:bg-slate-800/40">
-                <div>
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col min-[420px]:flex-row items-start justify-between gap-2 bg-slate-50 dark:bg-slate-800/40">
+                <div className="min-w-0">
                   <div className="text-xs font-bold text-slate-900 dark:text-slate-100">3. Audit Committee (Sec 177)</div>
                   <div className="text-[11px] text-slate-500 mt-0.5">
                     {boardRes.auditCommReq ? 'Mandatory min 3 directors (IDs forming majority)' : 'Not statutorily required'}
                   </div>
                 </div>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                <span className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 whitespace-nowrap ${
                   boardRes.auditCommReq ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
                 }`}>
                   {boardRes.auditCommReq ? 'MANDATORY' : 'EXEMPT'}
@@ -576,7 +576,7 @@ export default function SetALegalCalculators({
               Statutory Ceiling Audit (Section 197)
             </h3>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700">
                 <span className="text-slate-500 text-[10px] uppercase font-semibold">Overall Cap (11%)</span>
                 <div className="text-sm font-mono font-black text-slate-900 dark:text-slate-100 mt-1">

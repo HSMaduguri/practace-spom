@@ -399,7 +399,7 @@ export default function GlobalNavMorphTabs({
         }
         className={
           isMobile
-            ? 'flex items-center justify-between gap-1 bg-slate-950/90 p-1 rounded-2xl border border-slate-800/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] w-full'
+            ? 'flex items-center justify-between gap-1 bg-slate-950/90 p-1 rounded-2xl border border-slate-800/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] w-full max-w-full min-w-0 overflow-x-auto no-scrollbar'
             : 'inline-flex items-center gap-1 bg-slate-950/90 p-1 rounded-2xl border border-slate-800/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)]'
         }
       >
@@ -442,9 +442,15 @@ export default function GlobalNavMorphTabs({
                   ? { duration: 0 }
                   : { type: 'spring', stiffness: 460, damping: 34, mass: 0.8 }
               }
-              className={`group/tab relative h-9 ${
-                isActive || showLabel ? 'px-3' : isMobile ? 'px-2.5 flex-1 justify-center' : 'px-2.5'
-              } rounded-xl text-xs tracking-wide whitespace-nowrap cursor-pointer font-sans select-none shrink-0 inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/70 transition-colors ${
+              className={`group/tab relative h-8.5 sm:h-9 ${
+                isActive || showLabel
+                  ? isMobile
+                    ? 'px-2.5'
+                    : 'px-3'
+                  : isMobile
+                    ? 'px-1.5 min-[380px]:px-2.5 flex-1 justify-center'
+                    : 'px-2.5'
+              } rounded-xl text-[11px] sm:text-xs tracking-wide whitespace-nowrap cursor-pointer font-sans select-none shrink-0 inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/70 transition-colors ${
                 isActive
                   ? 'text-[#fcd34d] font-extrabold'
                   : showLabel
@@ -604,6 +610,7 @@ export interface HeaderMorphActionProps {
   tone?: 'amber' | 'slate';
   href?: string;
   onClick?: () => void;
+  className?: string;
   renderIcon: (engaged: boolean) => React.ReactNode;
 }
 
@@ -614,6 +621,7 @@ export function HeaderMorphAction({
   tone = 'slate',
   href,
   onClick,
+  className = '',
   renderIcon
 }: HeaderMorphActionProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -630,14 +638,20 @@ export function HeaderMorphAction({
     'aria-label': ariaLabel,
     title: showLabel ? undefined : title || label,
     onPointerEnter: (e: React.PointerEvent) => {
-      if (e.pointerType === 'mouse') setHovered(true);
+      if (e.pointerType === 'mouse' && (typeof window === 'undefined' || window.innerWidth >= 640)) {
+        setHovered(true);
+      }
     },
     onPointerLeave: (e: React.PointerEvent) => {
       if (e.pointerType === 'mouse') setHovered(false);
     },
-    onFocus: () => setFocused(true),
+    onFocus: () => {
+      if (typeof window !== 'undefined' && window.innerWidth >= 640) {
+        setFocused(true);
+      }
+    },
     onBlur: () => setFocused(false),
-    className: `h-9 px-2.5 rounded-xl border text-xs font-extrabold inline-flex items-center justify-center cursor-pointer whitespace-nowrap shrink-0 select-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/70 ${toneClass}`
+    className: `h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl border text-xs font-extrabold inline-flex items-center justify-center cursor-pointer whitespace-nowrap shrink-0 select-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/70 ${toneClass} ${className}`
   };
 
   const inner = (

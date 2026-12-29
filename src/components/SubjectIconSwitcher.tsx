@@ -117,7 +117,9 @@ export default function SubjectIconSwitcher({
     <div
       role="tablist"
       aria-label="Switch between SPOM Set A and Set B"
-      className={`relative inline-flex items-center gap-1 p-1 rounded-2xl border select-none shrink-0 ${dockClass}`}
+      className={`relative inline-flex items-center ${
+        variant === 'navbar' ? 'gap-0.5 sm:gap-1 p-0.5 sm:p-1' : 'gap-1 p-1'
+      } rounded-2xl border select-none shrink-0 ${dockClass}`}
     >
       {ITEMS.map((item) => {
         const isActive = value === item.id;
@@ -152,7 +154,11 @@ export default function SubjectIconSwitcher({
             onClick={() => {
               if (value !== item.id) onChange(item.id);
             }}
-            className={`group/subj relative w-10 h-9 sm:w-11 sm:h-9.5 rounded-xl flex items-center justify-center cursor-pointer focus:outline-none transition-colors ${
+            className={`group/subj relative ${
+              variant === 'navbar'
+                ? 'w-9 h-8 sm:w-11 sm:h-9.5'
+                : 'w-10 h-9 sm:w-11 sm:h-9.5'
+            } rounded-xl flex items-center justify-center cursor-pointer focus:outline-none transition-colors ${
               isActive ? activeIconColor : inactiveIconColor
             }`}
           >

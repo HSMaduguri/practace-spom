@@ -345,7 +345,7 @@ export default function HomeView({
       )}
 
       {/* Top BrandMark Showcase + Theme Switcher & Sign In / Dashboard Button (Seamless Single-Canvas Header) */}
-      <div className="relative z-[100] w-full pt-[max(1.25rem,env(safe-area-inset-top,0px))] sm:pt-7 pb-2 sm:pb-3 px-6 sm:px-10 lg:px-14 xl:px-20 flex flex-col items-center justify-center bg-transparent">
+      <div className="relative z-[100] w-full pt-[max(1.25rem,env(safe-area-inset-top,0px))] sm:pt-7 pb-2 sm:pb-3 px-4 sm:px-10 lg:px-14 xl:px-20 flex flex-col items-center justify-center bg-transparent">
         <div className="w-full max-w-7xl mx-auto relative flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
           <div className="flex flex-col items-center justify-center">
             <div
@@ -363,7 +363,7 @@ export default function HomeView({
           </div>
 
           <div
-            className={`sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 flex items-center gap-2.5 transition-all duration-500 ${
+            className={`sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 max-w-full transition-all duration-500 ${
               isRevealPhase
                 ? 'opacity-100 translate-y-0 pointer-events-auto'
                 : 'opacity-0 translate-y-2 pointer-events-none'
@@ -467,7 +467,7 @@ export default function HomeView({
             ===================================================================== */}
 
         {/* TOP SECTION 1: Full-Width Centered Hero Header + Compact Symmetrical Glass Workspace Row */}
-        <section className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 pt-3 sm:pt-5 pb-10 sm:pb-12">
+        <section className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 pt-3 sm:pt-5 pb-10 sm:pb-12">
           <div className="max-w-7xl mx-auto flex flex-col gap-7 sm:gap-8">
             {/* 1A. FULL-WIDTH CENTERED MAIN HERO HEADER (Two-line main heading just like earlier) */}
             <div className="w-full flex flex-col items-center text-center gap-3.5">
@@ -475,13 +475,13 @@ export default function HomeView({
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
                 transition={{ duration: 0.52, delay: 0.04, ease: CLASSIC_EASE }}
-                className="pa-glass-pill px-4 py-1.5 rounded-full border inline-flex flex-wrap items-center justify-center gap-2 text-xs font-semibold tracking-wide"
+                className="pa-glass-pill px-3.5 sm:px-4 py-1.5 rounded-full border inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] sm:text-xs font-semibold tracking-wide max-w-full"
               >
                 <span className="inline-flex items-center gap-1.5 text-[#56e5a9]">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse shrink-0" />
                   <span>Now Open · CA Final SPOM Set A &amp; Set B</span>
                 </span>
-                <span className="text-slate-400 dark:text-slate-500" aria-hidden="true">·</span>
+                <span className="hidden sm:inline text-slate-400 dark:text-slate-500" aria-hidden="true">·</span>
                 <span className="text-[#ffc174]">Chapter Notes · Case MCQs · Mock Tests</span>
               </motion.div>
 
@@ -489,7 +489,7 @@ export default function HomeView({
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                 animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
                 transition={{ duration: 0.6, delay: 0.1, ease: CLASSIC_EASE }}
-                className="w-full max-w-5xl mx-auto text-3xl sm:text-4xl lg:text-[44px] lg:leading-[52px] font-extrabold text-[#F8FAFC] leading-tight tracking-[-0.025em]"
+                className="w-full max-w-5xl mx-auto text-[26px] leading-[34px] min-[390px]:text-3xl sm:text-4xl lg:text-[44px] lg:leading-[52px] font-extrabold text-[#F8FAFC] sm:leading-tight tracking-[-0.025em]"
               >
                 <span className="sm:block">Revise notes, solve case MCQs, and</span>{' '}
                 <span className="sm:block">take timed mocks in one study space.</span>
@@ -570,18 +570,18 @@ export default function HomeView({
                       Try a 25-min mock or quick flashcards.
                     </span>
                   </div>
-                  <div className="flex items-center justify-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center justify-center gap-2 w-full sm:w-auto shrink-0">
                     <button
                       type="button"
                       onClick={() => launchSpom('mock')}
-                      className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs whitespace-nowrap cursor-pointer transition-colors shadow-2xs"
+                      className="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs whitespace-nowrap cursor-pointer transition-colors shadow-2xs"
                     >
                       Take Mock Test
                     </button>
                     <button
                       type="button"
                       onClick={() => launchSpom('revision', undefined, { revisionView: 'flashcards' })}
-                      className="pa-glass-subcard px-3 py-1.5 rounded-lg border font-bold text-xs whitespace-nowrap cursor-pointer transition-colors text-[#F8FAFC]"
+                      className="pa-glass-subcard flex-1 sm:flex-initial px-3 py-1.5 rounded-lg border font-bold text-xs whitespace-nowrap cursor-pointer transition-colors text-[#F8FAFC]"
                     >
                       Open Flashcards
                     </button>
@@ -779,13 +779,13 @@ export default function HomeView({
                     })}
                   </div>
 
-                  <div className="relative z-10 pa-glass-subcard flex items-center justify-between px-3.5 py-2.5 border rounded-xl gap-3">
+                  <div className="relative z-10 pa-glass-subcard flex flex-wrap items-center justify-between px-3.5 py-2.5 border rounded-xl gap-2.5">
                     <BrandMark
                       size="sm"
                       showIcon
                       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                     />
-                    <div className="text-right shrink-0">
+                    <div className="text-left min-[380px]:text-right shrink-0">
                       <span className="text-[11px] text-[#56e5a9] font-bold block leading-tight">
                         SPOM Set A &amp; Set B Ready
                       </span>
@@ -801,7 +801,7 @@ export default function HomeView({
         </section>
 
         {/* TOP SECTION 2: What You Get Inside the Study Space */}
-        <section className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-10 bg-transparent" id="features-grid">
+        <section className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 py-10 bg-transparent" id="features-grid">
           <div className="max-w-7xl mx-auto">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
@@ -823,7 +823,7 @@ export default function HomeView({
                 </p>
               </div>
 
-              <div className="pa-glass-pill grid grid-cols-3 gap-1 p-1 rounded-xl border shrink-0 w-full sm:w-auto">
+              <div className="pa-glass-pill flex flex-wrap sm:inline-flex items-center justify-center gap-1 p-1 rounded-xl border w-full sm:w-auto max-w-full">
                 {[
                   { id: 'all' as const, label: `All (${filterCounts.spomAll})` },
                   { id: 'practice' as const, label: `Practice & Mocks (${filterCounts.spomPractice})` },
@@ -835,7 +835,7 @@ export default function HomeView({
                       key={tab.id}
                       type="button"
                       onClick={() => setSpomFilter(tab.id)}
-                      className={`relative px-4 py-2 text-xs rounded-lg font-bold cursor-pointer whitespace-nowrap text-center transition-colors ${
+                      className={`relative flex-1 sm:flex-initial px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs rounded-lg font-bold cursor-pointer whitespace-nowrap text-center transition-colors ${
                         isActive
                           ? 'text-[#451a03]'
                           : darkMode
@@ -916,7 +916,7 @@ export default function HomeView({
         </section>
 
         {/* TOP SECTION 3: Active SPOM Subject Tracks Strip (Set A, Set B & CBT Mock) */}
-        <section className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-6 bg-transparent">
+        <section className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 py-6 bg-transparent">
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -993,7 +993,7 @@ export default function HomeView({
             ===================================================================== */}
         <section
           id="ca-cma-releasing-soon"
-          className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 pt-10 pb-14"
+          className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 pt-10 pb-14"
         >
           <div className="max-w-7xl mx-auto space-y-12">
             {/* Prominent RELEASING SOON Glass Banner — Centered & Balanced */}
@@ -1115,7 +1115,7 @@ export default function HomeView({
                   </p>
                 </div>
 
-                <div className="pa-glass-pill grid grid-cols-3 gap-1 p-1 rounded-xl border shrink-0 w-full sm:w-auto">
+                <div className="pa-glass-pill flex flex-wrap sm:inline-flex items-center justify-center gap-1 p-1 rounded-xl border w-full sm:w-auto max-w-full">
                   {[
                     { id: 'all' as const, label: `All (${filterCounts.upcomingAll})` },
                     { id: 'core' as const, label: `Planning & Timer (${filterCounts.upcomingCore})` },
@@ -1127,7 +1127,7 @@ export default function HomeView({
                         key={tab.id}
                         type="button"
                         onClick={() => setUpcomingFilter(tab.id)}
-                        className={`relative px-4 py-2 text-xs rounded-lg font-bold cursor-pointer whitespace-nowrap text-center transition-colors ${
+                        className={`relative flex-1 sm:flex-initial px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs rounded-lg font-bold cursor-pointer whitespace-nowrap text-center transition-colors ${
                           isActive
                             ? 'text-[#451a03]'
                             : darkMode
@@ -1313,7 +1313,7 @@ export default function HomeView({
 
         <section
           id="founder-story"
-          className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-10 sm:py-14"
+          className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 py-10 sm:py-14"
         >
           <div className="max-w-7xl mx-auto">
             <motion.div

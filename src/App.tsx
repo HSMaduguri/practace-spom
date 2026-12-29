@@ -4787,7 +4787,7 @@ export default function App() {
 
     return (
       <div
-        className={`min-h-screen pa-landing flex flex-col font-sans select-text antialiased transition-colors duration-200 ${theme === 'dark' ? 'dark' : ''}`}
+        className={`min-h-screen pa-landing flex flex-col font-sans select-text antialiased overflow-x-clip max-w-full transition-colors duration-200 ${theme === 'dark' ? 'dark' : ''}`}
       >
         <main id="top" className="flex-1">
           <HomeView
@@ -4821,7 +4821,7 @@ export default function App() {
             spomMidSections={
               <>
           {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
-          <section id="spom-curriculum" className="relative z-10 py-10 sm:py-14 px-6 sm:px-10 lg:px-14 xl:px-20">
+          <section id="spom-curriculum" className="relative z-10 py-10 sm:py-14 px-4 sm:px-10 lg:px-14 xl:px-20">
             <div className="max-w-7xl mx-auto space-y-8">
               <div className="flex flex-col items-center text-center gap-3.5">
                 <div className="pa-glass-pill px-3.5 py-1 rounded-full border inline-flex flex-wrap items-center justify-center gap-2">
@@ -4944,7 +4944,7 @@ export default function App() {
                   <div className="h-[3px] w-full bg-gradient-to-r from-[#f59e0b] via-[#ffc174] to-[#7bd0ff]" />
 
                   {/* Cohesive Header */}
-                  <div className="pl-6 sm:pl-8 pr-14 pt-6 pb-4 border-b pa-divider flex items-start gap-4 text-left">
+                  <div className="pl-5 sm:pl-8 pr-12 sm:pr-14 pt-5 sm:pt-6 pb-4 border-b pa-divider flex items-start gap-3.5 sm:gap-4 text-left">
                     <div className="w-12 h-12 rounded-2xl pa-tile pa-tile-amber flex items-center justify-center shrink-0">
                       {currentUser && !isPasswordRecovery && !isAuthErrorGate ? (
                         <ShieldCheck size={23} />
@@ -5486,8 +5486,8 @@ export default function App() {
                             </>
                           )}
 
-                          <div className="pt-2 border-t pa-divider flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-[#94a3b8] font-medium">
-                            <span className="material-symbols-outlined text-[14px] text-emerald-600 dark:text-[#56e5a9]">
+                          <div className="pt-2 border-t pa-divider flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-slate-500 dark:text-[#94a3b8] font-medium text-center">
+                            <span className="material-symbols-outlined text-[14px] text-emerald-600 dark:text-[#56e5a9] shrink-0">
                               lock
                             </span>
                             <span>100% free student registration · Cloud progress backup across devices</span>
@@ -5502,7 +5502,7 @@ export default function App() {
           )}
 
           {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) — Centered Glassified Stack */}
-          <section id="landing-faq" className="relative z-10 py-10 sm:py-14 px-6 sm:px-10 lg:px-14 xl:px-20">
+          <section id="landing-faq" className="relative z-10 py-10 sm:py-14 px-4 sm:px-10 lg:px-14 xl:px-20">
             <div className="max-w-5xl mx-auto space-y-7">
               <div className="flex flex-col items-center text-center gap-2.5">
                 <span className="pa-glass-pill inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-xs font-bold text-amber-700 dark:text-[#ffc174]">
@@ -5574,8 +5574,8 @@ export default function App() {
           </section>
 
           {/* SECTION 5: BOTTOM CTA BANNER — Seamless Centered Frosted-Glass Callout on Unified Canvas */}
-          <section className="relative z-10 pt-4 pb-14 sm:pb-16 px-6 sm:px-10 lg:px-14 xl:px-20">
-            <div className="max-w-7xl mx-auto pa-glass-card rounded-3xl border p-7 sm:p-10 flex flex-col items-center text-center gap-5">
+          <section className="relative z-10 pt-4 pb-14 sm:pb-16 px-4 sm:px-10 lg:px-14 xl:px-20">
+            <div className="max-w-7xl mx-auto pa-glass-card rounded-3xl border p-5 sm:p-10 flex flex-col items-center text-center gap-5">
               <span className="pa-glass-pill inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-[11px] font-extrabold uppercase tracking-widest text-amber-700 dark:text-[#ffc174]">
                 <Sparkles size={12} />
                 <span>Free for CA Final Students</span>
@@ -5622,7 +5622,7 @@ export default function App() {
         </main>
 
         {/* Landing Page Footer — Full-Width Midnight Navy Footer */}
-        <footer className="w-full pa-footer text-slate-400 text-xs pt-12 pb-8 px-6 sm:px-10 lg:px-14 xl:px-20 border-t tracking-wide relative">
+        <footer className="w-full pa-footer text-slate-400 text-xs pt-10 sm:pt-12 pb-8 px-4 sm:px-10 lg:px-14 xl:px-20 border-t tracking-wide relative">
           <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#d6a836]/70 to-transparent" />
           <div className="w-full max-w-[1600px] mx-auto space-y-8">
             {/* Top 4-Column Evenly Spread Row */}
@@ -5908,7 +5908,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans select-text antialiased transition-all duration-200 ${theme === 'dark' ? 'dark bg-[#070b19] text-[#e2e8f0]' : ''}`}
+      className={`min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans select-text antialiased overflow-x-clip max-w-full transition-all duration-200 ${theme === 'dark' ? 'dark bg-[#070b19] text-[#e2e8f0]' : ''}`}
     >
       {/* Post-Auth Intro Transition (plays once immediately after Sign In or Sign Up into the dashboard) */}
       {postAuthIntroPhase !== 'idle' && (
@@ -5951,14 +5951,14 @@ export default function App() {
       )}
 
       {/* Premium Corporate Top Navbar - Official practACE Branding with Set A / Set B Switcher */}
-      <header className="sticky top-0 bg-[#021027]/95 backdrop-blur-md border-b border-[#C9A84C]/35 text-white shadow-lg z-30 px-3 sm:px-5 xl:px-6 py-2.5 sm:py-3 transition-colors duration-200 dark:bg-[#021027]/95 dark:border-[#C9A84C]/35 relative">
+      <header className="sticky top-0 bg-[#021027]/95 backdrop-blur-md border-b border-[#C9A84C]/35 text-white shadow-lg z-30 px-2.5 sm:px-5 xl:px-6 py-2 sm:py-3 transition-colors duration-200 dark:bg-[#021027]/95 dark:border-[#C9A84C]/35 relative max-w-full">
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500 opacity-90" />
 
-        <div className="max-w-7xl w-full mx-auto flex flex-col gap-2.5">
+        <div className="max-w-7xl w-full mx-auto flex flex-col gap-2">
           {/* Primary Header Row: Balanced 3-Zone Layout (Brand + Centered Study Tabs + Community & Profile) */}
-          <div className="flex items-center justify-between gap-2 sm:gap-3 w-full">
+          <div className="flex items-center justify-between gap-1.5 sm:gap-3 w-full min-w-0">
             {/* Zone 1 (Left): practACE Logo, Set A/B Icon Switcher & What's New */}
-            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -5972,7 +5972,7 @@ export default function App() {
                 <PractAceLogo
                   mode="dark"
                   showTagline
-                  className="h-8 sm:h-[42px] md:h-[46px] w-auto transition-transform duration-200 group-hover:scale-[1.02]"
+                  className="h-7 min-[380px]:h-8 sm:h-[42px] md:h-[46px] w-auto transition-transform duration-200 group-hover:scale-[1.02]"
                 />
               </button>
 
@@ -5986,12 +5986,13 @@ export default function App() {
                 layoutGroupId="workspace-subject-switcher"
               />
 
-              {/* What's New Trigger Button (Notion-style Motion icon + hover Morph Label) */}
+              {/* What's New Trigger Button (Notion-style Motion icon + desktop hover Morph Label) */}
               <HeaderMorphAction
                 label="What's New"
                 ariaLabel="What's New"
                 title="View What's New — practACE Rebrand & Set A Addition"
                 tone="amber"
+                className="hidden min-[360px]:inline-flex"
                 onClick={() => setShowSetAAnnouncement(true)}
                 renderIcon={(engaged) => <NotionWhatsNewIcon engaged={engaged} />}
               />
@@ -6013,7 +6014,7 @@ export default function App() {
             </div>
 
             {/* Zone 3 (Right): Community Links + Always-Visible Theme & Profile Avatar */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
 
               {/* Desktop Community & Feedback Pills (xl+) */}
               <div className="hidden xl:flex items-center gap-1.5">
@@ -6203,8 +6204,19 @@ export default function App() {
 
           {/* Expandable Mobile Drawer for Community, Feedback & Quick Links */}
           {showMobileMenu && (
-            <div className="lg:hidden pt-2.5 pb-1 border-t border-slate-800 flex flex-wrap items-center justify-end gap-2 animate-fadeIn">
-              <div className="flex items-center gap-2">
+            <div className="lg:hidden pt-2.5 pb-1 border-t border-slate-800 flex flex-wrap items-center justify-center sm:justify-end gap-2 animate-fadeIn">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMobileMenu(false);
+                    setShowSetAAnnouncement(true);
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 rounded-full border border-amber-400/35 text-xs font-bold cursor-pointer"
+                >
+                  <Sparkles size={12} className="text-[#C9A84C]" />
+                  <span>What&apos;s New</span>
+                </button>
                 <a
                   href="https://forms.gle/PzWDLK1F3PsobrFL6"
                   target="_blank"
@@ -6239,12 +6251,12 @@ export default function App() {
       </header>
 
       {/* Main and Notepad Dual Structure */}
-      <div className="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto min-h-0 relative">
-        <main className={`flex-1 flex flex-col p-4 sm:p-6 min-w-0 transition-all ${showGlobalNotepad ? 'lg:pr-3' : ''}`}>
+      <div className="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto min-h-0 relative min-w-0">
+        <main className={`flex-1 flex flex-col p-3 sm:p-6 min-w-0 max-w-full transition-all ${showGlobalNotepad ? 'lg:pr-3' : ''}`}>
 
         {/* PERSISTENT GLOBAL SITEMAP & LIVE URL BREADCRUMB BAR (Visible Across All Internal Tabs) */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2.5 bg-white/90 dark:bg-[#0c1228]/95 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-slate-200/85 dark:border-[#1c243f] shadow-2xs">
-          <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-wide min-w-0">
+        <div className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2 bg-white/90 dark:bg-[#0c1228]/95 backdrop-blur-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-slate-200/85 dark:border-[#1c243f] shadow-2xs min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-wide min-w-0">
             <button
               type="button"
               onClick={() => setActiveTab('dashboard')}
@@ -6322,7 +6334,7 @@ export default function App() {
           <div key={`${activeSubject}-dashboard`} className={`space-y-6 ${tabStageClass}`}>
 
             {/* Main Subject Prep Header - Executive Panel with Gilded Top Accent */}
-            <div className="bg-white text-slate-800 dark:bg-[#0c1228] dark:text-white border border-slate-200/90 dark:border-[#C9A84C]/30 rounded-2xl p-6 shadow-md transition-all duration-200 relative overflow-hidden">
+            <div className="bg-white text-slate-800 dark:bg-[#0c1228] dark:text-white border border-slate-200/90 dark:border-[#C9A84C]/30 rounded-2xl p-4 sm:p-6 shadow-md transition-all duration-200 relative overflow-hidden">
               <div className={`absolute top-0 left-0 right-0 h-1 ${activeSubject === 'setA' ? 'bg-gradient-to-r from-blue-600 via-sky-400 to-[#C9A84C]' : 'bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500'}`} />
               <div className="flex flex-col lg:flex-row justify-between items-center gap-6">
                 
@@ -6792,18 +6804,23 @@ export default function App() {
 
               {/* Chapter-by-Chapter Solved vs Pending Matrix Table */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                     <span>Chapter-Wise Resolution & Pending Tracking</span>
                   </h4>
-                  <span className="text-[11px] text-slate-400 font-medium">
-                    Showing all {currentChapters.length} Chapters with Full Names
-                  </span>
+                  <div className="flex items-center justify-between sm:justify-end gap-2">
+                    <span className="text-[11px] text-slate-400 font-medium">
+                      Showing all {currentChapters.length} Chapters with Full Names
+                    </span>
+                    <span className="sm:hidden text-[10px] text-slate-400 font-semibold">
+                      Swipe &rarr;
+                    </span>
+                  </div>
                 </div>
 
                 <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xs">
                   <div className="overflow-x-auto scrollbar-thin">
-                    <table className="w-full text-left border-collapse text-xs">
+                    <table className="w-full min-w-[680px] text-left border-collapse text-xs">
                       <thead>
                         <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
                           <th className="py-3 px-3.5 min-w-[240px]">Chapter Name (Full ICAI Syllabus)</th>
@@ -6996,11 +7013,11 @@ export default function App() {
                 </div>
 
                 {/* Live Chapter Visual Telemetry Pod */}
-                <div className="flex items-center gap-4 bg-slate-950/85 border border-slate-800/90 px-4 py-2.5 rounded-xl text-xs shrink-0 self-start lg:self-center shadow-inner">
-                  <div className="min-w-[128px]">
-                    <div className="flex items-center justify-between gap-2.5 mb-1">
-                      <span className="text-[9px] uppercase font-extrabold tracking-wider text-slate-400">Chapter Solved</span>
-                      <span className="font-mono font-black text-[11px] text-white">
+                <div className="w-full sm:w-auto flex items-center justify-between gap-3 sm:gap-4 bg-slate-950/85 border border-slate-800/90 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:shrink-0 self-stretch sm:self-start lg:self-center shadow-inner">
+                  <div className="flex-1 sm:flex-initial min-w-0 sm:min-w-[128px]">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-[9px] uppercase font-extrabold tracking-wider text-slate-400 truncate">Chapter Solved</span>
+                      <span className="font-mono font-black text-[11px] text-white shrink-0">
                         {chapArenaSolvedQs}/{chapArenaTotalQs} <span className="text-[#C9A84C]">({chapArenaCompletion}%)</span>
                       </span>
                     </div>
@@ -7011,8 +7028,8 @@ export default function App() {
                       />
                     </div>
                   </div>
-                  <div className="h-7 w-px bg-slate-800" />
-                  <div className="min-w-[84px]">
+                  <div className="h-7 w-px bg-slate-800 shrink-0" />
+                  <div className="w-24 sm:w-auto sm:min-w-[84px] shrink-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-[9px] uppercase font-extrabold tracking-wider text-slate-400">Accuracy</span>
                       <span className={`font-mono font-black text-[11px] ${chapArenaAccuracy >= 50 ? 'text-emerald-400' : chapArenaSolvedQs > 0 ? 'text-amber-400' : 'text-slate-300'}`}>
@@ -7035,7 +7052,7 @@ export default function App() {
                 <div
                   role="tablist"
                   aria-label="Practice Arena Mode"
-                  className="bg-slate-950/90 p-1 rounded-xl border border-slate-800/95 flex flex-wrap items-center gap-1"
+                  className="bg-slate-950/90 p-1 rounded-xl border border-slate-800/95 flex items-center gap-1 w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar"
                 >
                   {([
                     {
@@ -7063,7 +7080,7 @@ export default function App() {
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => setPracticeSubTab(tab.id)}
-                        className={`relative px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                        className={`relative flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                           isActive
                             ? 'text-slate-950'
                             : 'text-slate-300 hover:text-white'
@@ -7216,12 +7233,12 @@ export default function App() {
 
                 {practiceSubTab === 'cases' && (
                   <div className="md:col-span-6 xl:col-span-6 flex flex-col gap-1.5 min-w-0">
-                    <div className="min-h-[20px] flex items-center justify-between gap-2">
+                    <div className="min-h-[20px] flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1">
                         <FileText size={11} className="text-[#C9A84C]" /> Case Scenario ({activeCaseChapIdx >= 0 ? activeCaseChapIdx + 1 : 1} of {activeChapCases.length})
                       </span>
                       {/* Visual Case Progress Stepper Dots */}
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1 max-w-full">
                         {activeChapCases.map((cs, csIdx) => {
                           const csSolved = cs.questions.filter(q => practiceProgress[`${cs.id}-${q.id}`]?.answered).length;
                           const isAllDone = cs.questions.length > 0 && csSolved === cs.questions.length;
@@ -7528,7 +7545,7 @@ export default function App() {
                                 : "Try clearing your search query or switching your source/status filters in the sidebar."}
                             </p>
                           </div>
-                          <div className="flex items-center justify-center gap-3 pt-2">
+                          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
                             <button
                               onClick={() => setPracticeSubTab('cases')}
                               className="px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all cursor-pointer"
@@ -7653,7 +7670,7 @@ export default function App() {
                                 </div>
 
                                 {/* Options 2-column or list */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pl-7">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pl-0 sm:pl-7">
                                   {(Object.keys(item.options) as Array<'A' | 'B' | 'C' | 'D'>).map(opt => {
                                     const isCorrectOpt = opt === item.correctOption;
                                     const isUserSelected = prog?.selectedOption === opt;
@@ -7690,7 +7707,7 @@ export default function App() {
                               </div>
 
                               {/* Toggle Explanation Accordion */}
-                              <div className="pt-1 pl-7">
+                              <div className="pt-1 pl-0 sm:pl-7">
                                 <button
                                   onClick={() => setExpandedBookmarkKey(isExpanded ? null : item.id)}
                                   className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1.5 cursor-pointer"
@@ -7730,7 +7747,7 @@ export default function App() {
                 selectedCase ? (
                 <>
                   {/* Column 1: Case Scenario Narrative & Interactive Chapter Visual Blueprint */}
-                  <div className={`${arenaLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col max-h-[560px] lg:min-h-[460px] lg:max-h-[720px]`}>
+                  <div className={`${arenaLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-3.5 sm:p-5 shadow-sm flex flex-col max-h-[430px] sm:max-h-[560px] lg:min-h-[460px] lg:max-h-[720px] min-w-0`}>
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-3.5 gap-2.5">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -7904,7 +7921,7 @@ export default function App() {
                     )}
               
                     {/* Case Navigation Footer */}
-                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs mt-3 select-none">
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs mt-3 select-none">
                       <button
                         disabled={currentCaseIdx <= 0}
                         onClick={() => {
@@ -7960,7 +7977,7 @@ export default function App() {
                   </div>
 
                   {/* Column 2: Pro MCQ Arena Question Console */}
-                  <div className={`${arenaRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col lg:min-h-[460px] lg:max-h-[720px]`}>
+                  <div className={`${arenaRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-3.5 sm:p-5 shadow-sm flex flex-col lg:min-h-[460px] lg:max-h-[720px] min-w-0`}>
                     {/* Visual Segmented Question Progress Rail */}
                     <div className="flex items-center gap-1.5 mb-3">
                       {selectedCase.questions.map((qItem, idx) => {
@@ -8027,8 +8044,8 @@ export default function App() {
                       </div>
 
                       {/* Question Status Palette Dots + Reset + Bookmark */}
-                      <div className="flex gap-1.5 items-center">
-                        <div className="flex gap-1 items-center">
+                      <div className="flex flex-wrap gap-1.5 items-center max-w-full">
+                        <div className="flex flex-wrap gap-1 items-center">
                           {selectedCase.questions.map((qItem, idx) => {
                             const qProg = practiceProgress[`${selectedCase.id}-${qItem.id}`];
                             const isCurrent = currentQuestionIndex === idx;
@@ -8194,7 +8211,7 @@ export default function App() {
                           ) : (
                             <div className="space-y-3.5 animate-fadeIn">
                               {/* Verdict Banner */}
-                              <div className={`px-3.5 py-2.5 rounded-xl border flex items-center justify-between text-xs font-extrabold ${
+                              <div className={`px-3.5 py-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold ${
                                 selectedOption === currentQuestion.correctOption
                                   ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
                                   : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
@@ -8297,8 +8314,8 @@ export default function App() {
                 </div>
               )) : (
                 <>
-                  {/* General MCQ Split: Concept & Visual Blueprint Reference on the Left, Pro MCQ Console on the Right */}
-                  <div className={`${arenaLeftColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col max-h-[560px] lg:min-h-[460px] lg:max-h-[720px]`}>
+                  {/* General MCQ Split: Concept & Visual Blueprint Reference on the Left (below MCQs on mobile), Pro MCQ Console on the Right (above the fold on mobile) */}
+                  <div className={`${arenaLeftColSpan} order-2 lg:order-1 bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-3.5 sm:p-5 shadow-sm flex flex-col max-h-[420px] sm:max-h-[560px] lg:min-h-[460px] lg:max-h-[720px] min-w-0`}>
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 gap-2.5">
                       <div className="min-w-0">
                         <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
@@ -8308,7 +8325,7 @@ export default function App() {
                           {getPlainChapterName(selectedChapterObj?.name) || "Concept Review"}
                         </h2>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                         <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[10px] font-extrabold">
                           {([
                             { id: 'primary' as const, label: 'Summary', icon: ClipboardList },
@@ -8396,8 +8413,8 @@ export default function App() {
                     )}
                   </div>
 
-                  {/* Right Column: Standalone General MCQ Pro Arena Console */}
-                  <div className={`${arenaRightColSpan} bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-5 shadow-sm flex flex-col lg:min-h-[460px] lg:max-h-[720px]`}>
+                  {/* Right Column: Standalone General MCQ Pro Arena Console (first on mobile so MCQ #1 is right above the fold) */}
+                  <div className={`${arenaRightColSpan} order-1 lg:order-2 bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-3.5 sm:p-5 shadow-sm flex flex-col lg:min-h-[460px] lg:max-h-[720px] min-w-0`}>
                     {/* Interactive Standalone MCQ Numbered Question Strip */}
                     {chapterMCQs.length > 0 && (
                       <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
@@ -8633,7 +8650,7 @@ export default function App() {
                           ) : (
                             <div className="space-y-3.5 font-sans animate-fadeIn">
                               {/* Verdict Banner */}
-                              <div className={`px-3.5 py-2.5 rounded-xl border flex items-center justify-between text-xs font-extrabold ${
+                              <div className={`px-3.5 py-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold ${
                                 selectedGeneralOption === currentMCQ.correctOption
                                   ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
                                   : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
@@ -8731,10 +8748,10 @@ export default function App() {
             </div>
 
             {/* Quick Reference Floating Widget */}
-            <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-3 select-none">
+            <div className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2.5 sm:gap-3 select-none max-w-[calc(100vw-1.5rem)]">
               {showQuickRef && (
                 <div 
-                  className="w-[calc(100vw-2rem)] max-w-sm sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-2xl flex flex-col max-h-[460px] overflow-hidden transition-all duration-300 transform scale-100 origin-bottom-right"
+                  className="w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-2xl flex flex-col max-h-[420px] sm:max-h-[460px] overflow-hidden transition-all duration-300 transform scale-100 origin-bottom-right"
                   style={{ boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)' }}
                 >
                   {/* Widget Header */}
@@ -8866,15 +8883,15 @@ export default function App() {
               {/* Floating Action Button (FAB) */}
               <button
                 onClick={() => setShowQuickRef(prev => !prev)}
-                className={`py-3 px-4 rounded-full shadow-lg flex items-center gap-2 cursor-pointer transition-all duration-300 hover:scale-105 active:scale-95 text-xs font-black select-none border ${
+                className={`py-2.5 px-3.5 sm:py-3 sm:px-4 rounded-full shadow-lg flex items-center gap-1.5 sm:gap-2 cursor-pointer transition-all duration-300 hover:scale-105 active:scale-95 text-[11px] sm:text-xs font-black select-none border ${
                   showQuickRef 
                     ? 'bg-rose-600 border-rose-700 text-white hover:bg-rose-700 shadow-rose-200' 
                     : 'bg-slate-900 border-slate-800 text-white hover:bg-slate-800 hover:shadow-indigo-100'
                 }`}
                 title={showQuickRef ? "Close Formulas Widget" : "Show Quick Reference Formulas"}
               >
-                <Calculator size={15} className={`${showQuickRef ? 'animate-pulse' : ''}`} />
-                <span>{showQuickRef ? "Close Formulas" : "Quick Reference"}</span>
+                <Calculator size={14} className={`${showQuickRef ? 'animate-pulse' : ''}`} />
+                <span>{showQuickRef ? "Close" : "Quick Ref"}</span>
               </button>
             </div>
           </div>
@@ -8885,13 +8902,13 @@ export default function App() {
         {activeTab === 'revision' && (
           <div key={`${activeSubject}-revision`} className={`space-y-5 flex-1 flex flex-col mb-6 ${tabStageClass}`}>
             {/* Header Banner */}
-            <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] text-white rounded-2xl border border-[#C9A84C]/35 p-5 sm:p-6 shadow-md relative overflow-hidden">
+            <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] text-white rounded-2xl border border-[#C9A84C]/35 p-4 sm:p-6 shadow-md relative overflow-hidden">
               <div className="absolute right-0 bottom-0 top-0 opacity-10 flex items-center pr-8 pointer-events-none">
                 <Bookmark size={130} className="text-[#C9A84C]" />
               </div>
-              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
                 <div className="space-y-1.5 max-w-2xl">
-                  <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                  <h2 className="text-lg sm:text-2xl font-black tracking-tight text-white leading-snug">
                     {activeSubject === 'setA' ? 'Statutory Sections, Thresholds & Case Law Companion' : 'Formula, Concept & Strategic Framework Companion'}
                   </h2>
                   <p className="text-xs text-slate-300 leading-relaxed">
@@ -8903,7 +8920,7 @@ export default function App() {
                     const targetChapId = selectedRevisionChapterId > 0 ? selectedRevisionChapterId : (currentChapters[0]?.id || (activeSubject === 'setA' ? 101 : 1));
                     handleOpenPracticeForChapter(targetChapId, 'cases');
                   }}
-                  className="self-start sm:self-center px-4 py-2.5 text-xs font-black rounded-xl bg-[#C9A84C] hover:bg-[#d8b75c] text-slate-950 shadow-md transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0"
+                  className="w-full sm:w-auto justify-center self-start sm:self-center px-4 py-2.5 text-xs font-black rounded-xl bg-[#C9A84C] hover:bg-[#d8b75c] text-slate-950 shadow-md transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0"
                   title="Ready to solve problems? Switch to Practice Cases for this Set"
                 >
                   <span>Practice Chapter Cases</span>
@@ -8968,7 +8985,7 @@ export default function App() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={rTab.onSelect}
-                    className={`relative w-full justify-center px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center gap-2 font-sans whitespace-nowrap cursor-pointer ${
+                    className={`relative w-full justify-center px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center gap-2 font-sans whitespace-normal sm:whitespace-nowrap text-center leading-snug cursor-pointer ${
                       isSelected
                         ? 'text-white'
                         : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
@@ -9035,10 +9052,80 @@ export default function App() {
                 </div>
 
                 {/* Content Area */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-1">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start flex-1 min-w-0">
+                  {/* Mobile & Tablet Compact Topic & Chapter Jump Bar (< lg) — eliminates 18-button vertical scroll wall on phones */}
+                  <div className="lg:hidden bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-3.5 shadow-sm space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="mobile-revision-topic-select"
+                        className="text-[10px] uppercase font-extrabold tracking-widest text-slate-500 dark:text-slate-400"
+                      >
+                        Jump to Chapter or Master Chart
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => exportRevisionToPDF(currentChapters)}
+                        className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all border shadow-2xs inline-flex items-center gap-1 cursor-pointer text-white shrink-0 ${
+                          activeSubject === 'setA'
+                            ? 'border-blue-500 bg-blue-600 hover:bg-blue-700'
+                            : 'border-emerald-500 bg-emerald-600 hover:bg-emerald-700'
+                        }`}
+                      >
+                        <Download size={11} />
+                        <span>Export PDF</span>
+                      </button>
+                    </div>
+
+                    <select
+                      id="mobile-revision-topic-select"
+                      value={selectedRevisionChapterId}
+                      onChange={(e) => setSelectedRevisionChapterId(Number(e.target.value))}
+                      className="w-full text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/60 cursor-pointer"
+                    >
+                      <option value={-1}>📋 View Continuous Revision Deck (All Chapters)</option>
+                      {activeSubject === 'setA' && (
+                        <>
+                          <option value={-101}>⏱️ Set-A Master Statutory Time Limits Chart</option>
+                          <option value={-102}>💰 Set-A Master Monetary &amp; Thresholds Chart</option>
+                        </>
+                      )}
+                      {currentChapters.map((chap, cIdx) => (
+                        <option key={chap.id} value={chap.id}>
+                          {`Ch ${cIdx + 1} — ${getPlainChapterName(chap.name)}`}
+                        </option>
+                      ))}
+                    </select>
+
+                    {activeSubject === 'setA' && (
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedRevisionChapterId(-101)}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border text-center truncate cursor-pointer ${
+                            selectedRevisionChapterId === -101
+                              ? 'bg-blue-600 border-blue-600 text-white'
+                              : 'bg-blue-50/70 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800/60 text-blue-800 dark:text-blue-300'
+                          }`}
+                        >
+                          ⏱️ Time Limits
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedRevisionChapterId(-102)}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border text-center truncate cursor-pointer ${
+                            selectedRevisionChapterId === -102
+                              ? 'bg-amber-600 border-amber-600 text-white'
+                              : 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300'
+                          }`}
+                        >
+                          💰 Monetary Limits
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   
-                  {/* Sidebar: Navigation tabs */}
-                  <div className="lg:col-span-3 space-y-2 bg-white rounded-2xl border border-slate-200 p-3 shadow-sm lg:sticky lg:top-4">
+                  {/* Desktop Sidebar: Navigation tabs (lg+) */}
+                  <div className="hidden lg:block lg:col-span-3 space-y-2 bg-white rounded-2xl border border-slate-200 p-3 shadow-sm lg:sticky lg:top-4">
                     <p className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 pb-1 pt-2">Topics List</p>
                     
                     {/* 'All Chapters' Tab Toggle */}
@@ -9111,7 +9198,7 @@ export default function App() {
                   </div>
 
                   {/* Main Workspace showing matching results or active chapter */}
-                  <div className="lg:col-span-9 space-y-6">
+                  <div className="lg:col-span-9 space-y-5 sm:space-y-6 min-w-0">
                     {activeSubject === 'setA' && (selectedRevisionChapterId === -101 || selectedRevisionChapterId === -1) && (
                       <Suspense fallback={<div className="h-40 rounded-2xl bg-slate-100 dark:bg-slate-900 animate-pulse" />}>
                         <SetATimeLimitsChart searchQuery={revisionSearchQuery} />
@@ -9170,7 +9257,7 @@ export default function App() {
                       }
 
                       return matchData.map(({ chap, notesMatches, formulaMatches }) => (
-                        <div key={chap.id} className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-6 animate-fadeIn">
+                        <div key={chap.id} className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5 sm:space-y-6 animate-fadeIn min-w-0 overflow-hidden">
                           
                           {/* Chapter Title */}
                           <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -9267,8 +9354,8 @@ export default function App() {
                                   return (
                                     <div key={idx} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-all hover:border-emerald-200 flex flex-col justify-between space-y-3 text-left hover:z-30 relative duration-200">
                                       <div className="space-y-1">
-                                        <div className="flex items-center justify-between gap-2">
-                                          <h5 className="font-extrabold text-xs text-slate-800 truncate pr-2" title={f.name}>
+                                        <div className="flex items-start justify-between gap-2">
+                                          <h5 className="font-extrabold text-xs text-slate-800 break-words leading-snug pr-1 min-w-0 flex-1" title={f.name}>
                                             {f.name}
                                           </h5>
                                           
@@ -9280,7 +9367,7 @@ export default function App() {
                                             </span>
                                             
                                             {/* Floating interactive tooltip card */}
-                                            <div className="absolute right-0 bottom-full mb-2 w-72 sm:w-80 max-w-[calc(100vw-3rem)] bg-slate-900 border border-slate-800 text-slate-100 rounded-xl shadow-2xl p-3.5 z-50 pointer-events-none group-hover/tooltip:pointer-events-auto opacity-0 group-hover/tooltip:opacity-100 group-hover/tooltip:-translate-y-1 translate-y-2 transition-all duration-300 scale-95 group-hover/tooltip:scale-100 leading-normal flex flex-col space-y-2.5">
+                                            <div className="absolute right-0 bottom-full mb-2 w-64 sm:w-80 max-w-[calc(100vw-3.5rem)] bg-slate-900 border border-slate-800 text-slate-100 rounded-xl shadow-2xl p-3.5 z-50 pointer-events-none group-hover/tooltip:pointer-events-auto opacity-0 group-hover/tooltip:opacity-100 group-hover/tooltip:-translate-y-1 translate-y-2 transition-all duration-300 scale-95 group-hover/tooltip:scale-100 leading-normal flex flex-col space-y-2.5">
                                               <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
                                                 <span className="text-[10px] font-black uppercase text-emerald-400 tracking-wider flex items-center gap-1">
                                                   <BookOpen size={12} className="text-emerald-400" /> High-Yield Syllabus Focus
@@ -9327,7 +9414,7 @@ export default function App() {
 
                                       {/* Formula Block */}
                                       <div className="p-3 bg-slate-900 rounded-xl relative group overflow-hidden border border-slate-800">
-                                        <code className="text-[11px] text-emerald-300 font-mono block whitespace-pre-wrap leading-relaxed select-all">
+                                        <code className="text-[11px] text-emerald-300 font-mono block whitespace-pre-wrap break-words pr-6 leading-relaxed select-all">
                                           {f.formula}
                                         </code>
 
@@ -9404,7 +9491,7 @@ export default function App() {
                               setFlashcardMode(m.id);
                               if (m.id === 'quiz') handleGenerateQuizQuestion();
                             }}
-                            className={`relative px-3.5 py-2 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                            className={`relative px-2.5 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-normal sm:whitespace-nowrap text-center leading-tight ${
                               isSelected ? 'text-emerald-300' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
@@ -9425,7 +9512,7 @@ export default function App() {
 
                   if (flashcardMode === 'drill') {
                     return (
-                      <div id="flashcard-drill-section" className="bg-white dark:bg-[#0c1228] rounded-3xl border border-slate-200 dark:border-[#1c243f] p-5 sm:p-6 shadow-sm space-y-5">
+                      <div id="flashcard-drill-section" className="bg-white dark:bg-[#0c1228] rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-6 shadow-sm space-y-5">
                         {/* Unified Header: Title + Inline Activity Mode Switcher + Mastery Pod */}
                         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                           <div className="text-left min-w-0">
@@ -9470,7 +9557,7 @@ export default function App() {
                                 if (window.getSelection()?.toString().trim()) return;
                                 setIsCardFlipped(!isCardFlipped);
                               }}
-                              className={`flex-1 min-h-[340px] flex flex-col justify-between rounded-2xl border-2 p-6 sm:p-7 relative transition-all duration-300 cursor-pointer ${
+                              className={`flex-1 min-h-[280px] sm:min-h-[340px] flex flex-col justify-between rounded-2xl border-2 p-4 sm:p-7 relative transition-all duration-300 cursor-pointer ${
                                 isCardFlipped
                                   ? 'bg-slate-900 border-slate-800 text-slate-100 shadow-xl'
                                   : 'bg-slate-50/50 dark:bg-[#101833] border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-sm hover:shadow-md hover:border-indigo-400 dark:hover:border-[#C9A84C]/60'
@@ -9747,7 +9834,7 @@ export default function App() {
                     const validQuizTargetKey = quizTargetKey && currentFormulaDetails[quizTargetKey] ? quizTargetKey : (keys[0] || '');
                     const targetDetails = currentFormulaDetails[validQuizTargetKey] || { context: '', derivation: '', trigger: '' };
                     return (
-                      <div id="flashcard-quiz-section" className="bg-white dark:bg-[#0c1228] rounded-3xl border border-slate-200 dark:border-[#1c243f] p-5 sm:p-6 shadow-sm space-y-5">
+                      <div id="flashcard-quiz-section" className="bg-white dark:bg-[#0c1228] rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-[#1c243f] p-4 sm:p-6 shadow-sm space-y-5">
                         {/* Unified Summary Header + Activity Switcher + Score Pod */}
                         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                           <div className="text-left">
@@ -9923,8 +10010,8 @@ export default function App() {
 
                               {/* Target Details summary */}
                               <div className="space-y-3.5 text-xs">
-                                <div className="flex justify-between items-center bg-white p-3 rounded-xl border border-slate-200">
-                                  <span className="font-mono text-xs font-black text-indigo-700">
+                                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 bg-white p-3 rounded-xl border border-slate-200">
+                                  <span className="font-mono text-xs font-black text-indigo-700 break-words">
                                     {validQuizTargetKey}
                                   </span>
                                   {currentChapters
@@ -9997,19 +10084,23 @@ export default function App() {
               <div id="frameworks-layout-root" className="space-y-6 flex-1 flex flex-col animate-fadeIn">
                 
                 {/* Stats Header Summary block */}
-                <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-5">
+                <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-5">
                   <div className="text-left space-y-1">
-                    <h3 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                      <Award className="text-amber-500 animate-pulse" size={20} />
-                      Core SCM-PE Theoretical Frameworks (High-Yield)
+                    <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
+                      <Award className="text-amber-500 animate-pulse shrink-0" size={20} />
+                      <span>
+                        {activeSubject === 'setA'
+                          ? 'Core Set-A Case Law & Statutory Precedents (High-Yield)'
+                          : 'Core SCM-PE Theoretical Frameworks (High-Yield)'}
+                      </span>
                     </h3>
                     <p className="text-xs text-slate-500 leading-relaxed max-w-xl">
-                      Master the qualitative models that compose up to 40% of the SCM-PE exam. Flip cards to view components, examiner warnings, and rate your confidence to track progress.
+                      Master the qualitative models and precedents tested repeatedly in SPOM exams. Flip cards to view key principles, examiner warnings, and rate your confidence.
                     </p>
                   </div>
                   
                   {/* Confidence metrics */}
-                  <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200 shadow-inner">
+                  <div className="flex items-center justify-around md:justify-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200 shadow-inner w-full md:w-auto">
                     <div className="text-center px-2">
                       <span className="block font-black text-sm text-teal-600">
                         {Object.values(frameworkCardAssessments).filter(v => v === 'Mastered').length}
@@ -10055,7 +10146,7 @@ export default function App() {
                   {currentFlashcards[currentFrameworkCardIndex] && (
                   <div 
                     id={`framework-flashcard-${currentFlashcards[currentFrameworkCardIndex].id}`}
-                    className={`relative flex-1 min-h-[340px] rounded-3xl border transition-all p-6 sm:p-8 flex flex-col justify-between shadow-md cursor-pointer ${
+                    className={`relative flex-1 min-h-[290px] sm:min-h-[340px] rounded-2xl sm:rounded-3xl border transition-all p-5 sm:p-8 flex flex-col justify-between shadow-md cursor-pointer ${
                       isFrameworkCardFlipped 
                         ? 'bg-slate-900 text-white border-indigo-500 shadow-indigo-150/20 shadow-sm' 
                         : 'bg-white dark:bg-[#0c1228] text-slate-900 dark:text-white border-slate-200 dark:border-[#1c243f] hover:border-slate-300'
@@ -10152,13 +10243,13 @@ export default function App() {
 
                   {/* Rating Confidence Console & Slider */}
                   {currentFlashcards[currentFrameworkCardIndex] && (
-                  <div className="space-y-5 bg-slate-50 p-5 rounded-3xl border border-slate-200 shadow-inner">
+                  <div className="space-y-4 sm:space-y-5 bg-slate-50 p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-inner">
                     {/* Mastery Level Rating Panel */}
                     <div className="space-y-2.5">
-                      <p className="text-xs font-black text-slate-500 uppercase tracking-wider text-center font-mono">
-                        How confident are you with this framework?
+                      <p className="text-[11px] sm:text-xs font-black text-slate-500 uppercase tracking-wider text-center font-mono">
+                        How confident are you with this card?
                       </p>
-                      <div className="grid grid-cols-3 gap-3">
+                      <div className="grid grid-cols-3 gap-2 sm:gap-3">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -10174,14 +10265,14 @@ export default function App() {
                               }
                             }, 400);
                           }}
-                          className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                          className={`py-2.5 px-2 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 ${
                             frameworkCardAssessments[currentFlashcards[currentFrameworkCardIndex].framework] === 'Hard'
                               ? 'bg-rose-50 border-rose-205 text-rose-700 ring-2 ring-rose-300 shadow-sm'
                               : 'bg-white border-slate-200 text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-205 font-sans'
                           }`}
                         >
-                          <span className="w-2 h-2 rounded-full bg-rose-500" />
-                          🔴 Review
+                          <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+                          <span>Review</span>
                         </button>
 
                         <button
@@ -10198,14 +10289,14 @@ export default function App() {
                               }
                             }, 400);
                           }}
-                          className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                          className={`py-2.5 px-2 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 ${
                             frameworkCardAssessments[currentFlashcards[currentFrameworkCardIndex].framework] === 'Medium'
                               ? 'bg-yellow-50 border-yellow-205 text-yellow-700 ring-2 ring-yellow-300 shadow-sm'
                               : 'bg-white border-slate-200 text-slate-700 hover:bg-yellow-50 hover:text-yellow-700 hover:border-yellow-255 font-sans'
                           }`}
                         >
-                          <span className="w-2 h-2 rounded-full bg-yellow-500" />
-                          🟡 Medium
+                          <span className="w-2 h-2 rounded-full bg-yellow-500 shrink-0" />
+                          <span>Medium</span>
                         </button>
 
                         <button
@@ -10222,20 +10313,20 @@ export default function App() {
                               }
                             }, 400);
                           }}
-                          className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                          className={`py-2.5 px-2 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 ${
                             frameworkCardAssessments[currentFlashcards[currentFrameworkCardIndex].framework] === 'Mastered'
                               ? 'bg-teal-50 border-teal-200 text-teal-700 ring-2 ring-teal-300 shadow-sm'
                               : 'bg-white border-slate-200 text-slate-700 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 font-sans'
                           }`}
                         >
-                          <span className="w-2 h-2 rounded-full bg-teal-500" />
-                          🟢 Mastered
+                          <span className="w-2 h-2 rounded-full bg-teal-500 shrink-0" />
+                          <span>Mastered</span>
                         </button>
                       </div>
                     </div>
 
                     {/* Left & Right arrow controls */}
-                    <div className="flex items-center justify-between border-t border-slate-200 pt-4 px-1">
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-3.5 sm:pt-4">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -10245,13 +10336,15 @@ export default function App() {
                           }
                         }}
                         disabled={currentFrameworkCardIndex === 0}
-                        className={`p-2 rounded-xl border text-xs font-bold flex items-center gap-1 font-sans ${
+                        className={`p-2 px-2.5 sm:px-3 rounded-xl border text-xs font-bold flex items-center gap-1 font-sans ${
                           currentFrameworkCardIndex === 0
                             ? 'opacity-40 text-slate-400 cursor-not-allowed border-slate-100 bg-slate-50'
                             : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700 active:scale-97'
                         }`}
                       >
-                        <ChevronLeft size={16} /> Previous Model
+                        <ChevronLeft size={16} />
+                        <span className="sm:hidden">Prev</span>
+                        <span className="hidden sm:inline">Previous Model</span>
                       </button>
 
                       <button
@@ -10259,7 +10352,7 @@ export default function App() {
                           e.stopPropagation();
                           setIsFrameworkCardFlipped(!isFrameworkCardFlipped);
                         }}
-                        className="p-2 px-4 bg-slate-900 border border-slate-950 text-emerald-400 hover:bg-slate-800 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all active:scale-97 shadow font-sans"
+                        className="p-2 px-3 sm:px-4 bg-slate-900 border border-slate-950 text-emerald-400 hover:bg-slate-800 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all active:scale-97 shadow font-sans"
                       >
                         <RefreshCw size={13} /> Flip Card
                       </button>
@@ -10273,13 +10366,15 @@ export default function App() {
                           }
                         }}
                         disabled={currentFrameworkCardIndex === currentFlashcards.length - 1}
-                        className={`p-2 rounded-xl border text-xs font-bold flex items-center gap-1 font-sans ${
+                        className={`p-2 px-2.5 sm:px-3 rounded-xl border text-xs font-bold flex items-center gap-1 font-sans ${
                           currentFrameworkCardIndex === currentFlashcards.length - 1
                             ? 'opacity-40 text-slate-400 cursor-not-allowed border-slate-100 bg-slate-50'
                             : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700 active:scale-97'
                         }`}
                       >
-                        Next Model <ChevronRight size={16} />
+                        <span className="sm:hidden">Next</span>
+                        <span className="hidden sm:inline">Next Model</span>
+                        <ChevronRight size={16} />
                       </button>
                     </div>
                   </div>
@@ -10398,14 +10493,14 @@ export default function App() {
             {/* Setting Screen if not started — Full-Width 12-Col Executive Layout */}
             {!examStarted ? (
               <div className="w-full bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] overflow-hidden shadow-lg text-left">
-                <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] px-6 py-6 text-white border-b border-[#C9A84C]/35 relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] px-4 sm:px-6 py-5 sm:py-6 text-white border-b border-[#C9A84C]/35 relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500" />
                   <div className="space-y-1.5 max-w-2xl">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] text-[10px] font-black uppercase tracking-widest">
                       <Timer size={12} />
                       <span>{activeSubject === 'setA' ? 'SPOM Set A • ICAI CBT Exam Simulator' : 'SPOM Set B • ICAI CBT Exam Simulator'}</span>
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                    <h2 className="text-lg sm:text-2xl font-black text-white tracking-tight leading-snug">
                       {activeSubject === 'setA' ? 'Corporate & Economic Laws Timed SPOM Mock' : 'SCM & PM Full-Length SPOM Mock Exam'}
                     </h2>
                     <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
@@ -10414,19 +10509,19 @@ export default function App() {
                   </div>
                   <button
                     onClick={handleStartMockExam}
-                    className="self-start lg:self-center bg-[#C9A84C] hover:bg-[#d8b75c] text-slate-950 font-black px-6 py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm uppercase tracking-wider shrink-0"
+                    className="w-full sm:w-auto self-start lg:self-center bg-[#C9A84C] hover:bg-[#d8b75c] text-slate-950 font-black px-6 py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm uppercase tracking-wider shrink-0"
                   >
                     <Play size={15} className="text-slate-950 fill-current" />
                     <span>Initialize Assessment</span>
                   </button>
                 </div>
 
-                <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
                   {/* Left 7 Cols: Syllabus Scope & Question Pool Tiers */}
-                  <div className="lg:col-span-7 bg-slate-50 dark:bg-slate-900/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-5 text-left">
+                  <div className="lg:col-span-7 bg-slate-50 dark:bg-slate-900/70 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-5 text-left min-w-0">
                     {/* Syllabus Scope Selector */}
                     <div className="space-y-2">
-                      <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                      <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-1">
                         <span className="flex items-center gap-1.5">
                           <ClipboardList size={13} className="text-[#C9A84C]" />
                           <span>1. Select Syllabus Scope</span>
@@ -10464,7 +10559,7 @@ export default function App() {
 
                     {/* Question Pool Selector */}
                     <div className="space-y-2">
-                      <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                      <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-1">
                         <span className="flex items-center gap-1.5">
                           <FileText size={13} className="text-[#C9A84C]" />
                           <span>2. Select Assessment Question Pool</span>
@@ -10585,23 +10680,23 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4 sm:gap-6 items-center w-full lg:w-auto bg-slate-50 dark:bg-slate-900/70 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
-                    <div className="text-center">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Accuracy</span>
-                      <p className={`text-2xl sm:text-3xl font-black font-mono ${mockScoreCard && mockScoreCard.pct >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                  <div className="grid grid-cols-3 gap-2 sm:gap-6 items-center w-full lg:w-auto bg-slate-50 dark:bg-slate-900/70 p-2.5 sm:p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                    <div className="text-center min-w-0">
+                      <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Accuracy</span>
+                      <p className={`text-xl sm:text-3xl font-black font-mono ${mockScoreCard && mockScoreCard.pct >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                         {mockScoreCard?.pct}%
                       </p>
                     </div>
-                    <div className="text-center border-x border-slate-200 dark:border-slate-800 px-4">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Correct MCQs</span>
-                      <p className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white font-mono">
-                        {mockScoreCard?.score} <span className="text-xs font-medium text-slate-400">/ {mockQuestions.length}</span>
+                    <div className="text-center border-x border-slate-200 dark:border-slate-800 px-2 sm:px-4 min-w-0">
+                      <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Correct</span>
+                      <p className="text-xl sm:text-3xl font-black text-slate-800 dark:text-white font-mono">
+                        {mockScoreCard?.score}<span className="text-xs font-medium text-slate-400">/{mockQuestions.length}</span>
                       </p>
                     </div>
-                    <div className="text-center">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Marks Earned</span>
-                      <p className="text-2xl sm:text-3xl font-black text-[#C9A84C] font-mono">
-                        {(mockScoreCard?.score ?? 0) * 2} <span className="text-xs font-medium text-slate-400">/ {mockQuestions.length * 2}</span>
+                    <div className="text-center min-w-0">
+                      <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Marks</span>
+                      <p className="text-xl sm:text-3xl font-black text-[#C9A84C] font-mono">
+                        {(mockScoreCard?.score ?? 0) * 2}<span className="text-xs font-medium text-slate-400">/{mockQuestions.length * 2}</span>
                       </p>
                     </div>
                   </div>
@@ -10974,7 +11069,7 @@ export default function App() {
                               ? `CH ${currentMockQ?.chapterId && currentMockQ.chapterId > 100 ? currentMockQ.chapterId - 100 : currentMockQ?.chapterId || 1}`
                               : `PART ${currentMockQ?.chapterId || 1}`}
                           </span>
-                          <span className="text-xs font-bold text-slate-200 truncate max-w-[260px] sm:max-w-md" title={currentMockQ?.chapterName}>
+                          <span className="text-xs font-bold text-slate-200 truncate max-w-[180px] min-[390px]:max-w-[240px] sm:max-w-md" title={currentMockQ?.chapterName}>
                             {getPlainChapterName(currentMockQ?.chapterName) || 'SPOM Timed Mock Assessment'}
                           </span>
                         </div>
@@ -11325,14 +11420,16 @@ export default function App() {
                     </div>
 
                     {/* CBT Navigation Footer */}
-                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 mt-4">
+                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5 sm:gap-2 mt-4">
                       <button
                         type="button"
                         disabled={currentMockIndex === 0}
                         onClick={() => setCurrentMockIndex(prev => prev - 1)}
-                        className="px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1 transition-all disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                        className="px-2.5 sm:px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1 transition-all disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer shrink-0"
                       >
-                        <ChevronLeft size={14} /> Previous
+                        <ChevronLeft size={14} />
+                        <span className="sm:hidden">Prev</span>
+                        <span className="hidden sm:inline">Previous</span>
                       </button>
 
                       <button
@@ -11343,21 +11440,21 @@ export default function App() {
                             [currentMockIndex]: !prev[currentMockIndex]
                           }));
                         }}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+                        className={`px-2.5 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold border transition-all cursor-pointer truncate ${
                           flaggedQuestions[currentMockIndex]
                             ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700'
                             : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                         }`}
                         title="Keyboard shortcut: F"
                       >
-                        ★ {flaggedQuestions[currentMockIndex] ? 'Flagged for Review' : 'Flag for Review'}
+                        ★ {flaggedQuestions[currentMockIndex] ? 'Flagged' : 'Flag Review'}
                       </button>
 
                       {currentMockIndex < mockQuestions.length - 1 ? (
                         <button
                           type="button"
                           onClick={() => setCurrentMockIndex(prev => prev + 1)}
-                          className="px-5 py-2.5 bg-[#021027] dark:bg-[#C9A84C] hover:bg-slate-800 dark:hover:bg-[#d8b75c] text-white dark:text-slate-950 rounded-xl text-xs font-black flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                          className="px-3.5 sm:px-5 py-2.5 bg-[#021027] dark:bg-[#C9A84C] hover:bg-slate-800 dark:hover:bg-[#d8b75c] text-white dark:text-slate-950 rounded-xl text-[11px] sm:text-xs font-black flex items-center gap-1 transition-all cursor-pointer shadow-xs shrink-0"
                         >
                           <span>Save &amp; Next</span>
                           <ChevronRight size={14} />
@@ -11366,9 +11463,11 @@ export default function App() {
                         <button
                           type="button"
                           onClick={handleFinishMockExam}
-                          className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
+                          className="px-3.5 sm:px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[11px] sm:text-xs font-black shadow-md flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
                         >
-                          <Save size={14} /> Finish &amp; Submit
+                          <Save size={14} />
+                          <span className="sm:hidden">Submit</span>
+                          <span className="hidden sm:inline">Finish &amp; Submit</span>
                         </button>
                       )}
                     </div>
@@ -11440,7 +11539,7 @@ export default function App() {
                           role="tab"
                           aria-selected={isSelected}
                           onClick={() => setSandboxType(simTab.id)}
-                          className={`relative w-full text-center px-3.5 py-2 text-xs font-extrabold rounded-lg transition-colors truncate cursor-pointer ${
+                          className={`relative w-full text-center px-3 py-2 text-xs font-extrabold rounded-lg transition-colors whitespace-normal sm:truncate leading-snug cursor-pointer ${
                             isSelected ? 'text-slate-950' : 'text-slate-300 hover:text-white'
                           }`}
                           title={simTab.label}
@@ -11608,18 +11707,18 @@ export default function App() {
                     </svg>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100 text-center">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100 text-center divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div className="p-2">
                       <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Total Defect Count</span>
                       <p className="text-base font-black text-slate-800 mt-1">{paretoResults.totalCount}</p>
                     </div>
-                    <div className="p-2 border-l border-slate-200">
+                    <div className="p-2">
                       <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Vital categories (≤ 80%)</span>
                       <p className="text-base font-black text-indigo-600 mt-1">
                         {paretoResults.defects.filter(d => d.cumPct <= 80).length} Defect Types
                       </p>
                     </div>
-                    <div className="p-2 border-l border-slate-200">
+                    <div className="p-2">
                       <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Top Defect</span>
                       <p className="text-base font-black text-emerald-600 mt-1 truncate" title={paretoResults.defects[0]?.name}>
                         {paretoResults.defects[0]?.name || "N/A"}
@@ -11739,7 +11838,7 @@ export default function App() {
                   <div className="space-y-4 py-4 flex-1 flex flex-col justify-center">
                     {/* Rate 1: Availability */}
                     <div className="space-y-1.1">
-                      <div className="flex justify-between text-xs font-bold">
+                      <div className="flex flex-wrap justify-between gap-1 text-xs font-bold">
                         <span className="text-slate-600">Availability Rate (NOT / Net Available)</span>
                         <span className="text-indigo-600 font-extrabold">{oeeResults.availabilityPct.toFixed(2)}%</span>
                       </div>
@@ -11753,7 +11852,7 @@ export default function App() {
 
                     {/* Rate 2: Performance */}
                     <div className="space-y-1.1">
-                      <div className="flex justify-between text-xs font-bold">
+                      <div className="flex flex-wrap justify-between gap-1 text-xs font-bold">
                         <span className="text-slate-600">Performance Speed Rate (IOT / NOT)</span>
                         <span className="text-violet-600 font-extrabold">{oeeResults.performancePct.toFixed(2)}%</span>
                       </div>
@@ -11767,7 +11866,7 @@ export default function App() {
 
                     {/* Rate 3: Quality */}
                     <div className="space-y-1.1">
-                      <div className="flex justify-between text-xs font-bold">
+                      <div className="flex flex-wrap justify-between gap-1 text-xs font-bold">
                         <span className="text-slate-600">Quality Reject rate (Good units / Gross parts)</span>
                         <span className="text-emerald-700 font-extrabold">{oeeResults.qualityPct.toFixed(2)}%</span>
                       </div>
@@ -12026,8 +12125,8 @@ export default function App() {
                     </h3>
                   </div>
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs text-left">
+                  <div className="overflow-x-auto scrollbar-thin">
+                    <table className="w-full min-w-[520px] text-xs text-left">
                       <thead>
                         <tr className="border-b border-slate-200 text-slate-400 font-extrabold tracking-wider bg-slate-50/50">
                           <th className="py-2 pl-3">COST HEAD LEDGER</th>
@@ -12109,7 +12208,7 @@ export default function App() {
 
             {/* Sandbox Panel 4: Target Cost gap matrices */}
             {sandboxType === 'target' && (
-              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-6">
+              <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5 sm:space-y-6">
                 <div className="border-b border-slate-100 pb-3">
                   <h3 className="font-extrabold text-base tracking-tight text-slate-900">
                     Surgical Target Costing sandbox and gross waste closing
@@ -12394,7 +12493,7 @@ Your text persists continuously in your browser and stays accessible across all 
       </div>
 
       {/* Full-Width Evenly Distributed Sitemap Footer with practACE Branding, Direct Navigation & Legal Governance */}
-      <footer className="w-full bg-[#021027] text-slate-400 text-xs pt-10 pb-8 px-6 sm:px-10 lg:px-14 xl:px-20 border-t border-[#C9A84C]/35 tracking-wide mt-12 relative">
+      <footer className="w-full bg-[#021027] text-slate-400 text-xs pt-10 pb-8 px-4 sm:px-10 lg:px-14 xl:px-20 border-t border-[#C9A84C]/35 tracking-wide mt-10 sm:mt-12 relative">
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C]/80 via-amber-300/60 to-blue-500/80" />
         <div className="w-full max-w-[1600px] mx-auto space-y-8">
           {/* Top 4-Column Evenly Spread Row */}
@@ -12723,7 +12822,7 @@ Your text persists continuously in your browser and stays accessible across all 
               </div>
 
               {/* 5-Pillar P-R-A-C-T Acronym Strip */}
-              <div className="grid grid-cols-5 gap-1.5 sm:gap-2 mt-4 pt-3.5 border-t border-slate-800/90">
+              <div className="grid grid-cols-5 gap-1 sm:gap-2 mt-4 pt-3.5 border-t border-slate-800/90">
                 {[
                   { letter: 'P', word: 'Plan', desc: 'Chapter Matrix' },
                   { letter: 'R', word: 'Revise', desc: 'Statutory Deck' },
@@ -12733,9 +12832,9 @@ Your text persists continuously in your browser and stays accessible across all 
                 ].map((pillar, idx) => (
                   <div
                     key={idx}
-                    className="bg-slate-900/90 border border-slate-800 hover:border-[#C9A84C]/40 rounded-lg px-2 py-1.5 text-center transition-colors"
+                    className="bg-slate-900/90 border border-slate-800 hover:border-[#C9A84C]/40 rounded-lg px-1 sm:px-2 py-1.5 text-center transition-colors min-w-0"
                   >
-                    <div className="text-[11px] sm:text-xs font-black tracking-wide text-white">
+                    <div className="text-[10px] sm:text-xs font-black tracking-tight sm:tracking-wide text-white truncate">
                       <span className="text-[#C9A84C] font-mono mr-0.5">{pillar.letter}</span>
                       <span>{pillar.word.slice(1)}</span>
                     </div>

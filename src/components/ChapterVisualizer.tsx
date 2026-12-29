@@ -450,19 +450,24 @@ export function SetATimeLimitsChart({ searchQuery = "" }: { searchQuery?: string
   if (filteredRows.length === 0) return null;
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4 text-left" id="set-a-time-limits-chart">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 className="font-black text-base sm:text-lg text-slate-900 flex items-center gap-2">
-          <Clock size={18} className="text-blue-600 shrink-0" />
+    <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-3.5 sm:space-y-4 text-left overflow-hidden" id="set-a-time-limits-chart">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-slate-100 pb-3">
+        <h3 className="font-black text-sm sm:text-lg text-slate-900 flex items-start sm:items-center gap-2 leading-snug">
+          <Clock size={18} className="text-blue-600 shrink-0 mt-0.5 sm:mt-0" />
           <span>Set-A Master Statutory Time Limits Chart (All 14 Chapters)</span>
         </h3>
-        <span className="text-xs font-mono font-bold text-slate-500">
-          {filteredRows.length} Statutory Timelines
-        </span>
+        <div className="flex items-center justify-between sm:justify-end gap-2">
+          <span className="text-xs font-mono font-bold text-slate-500">
+            {filteredRows.length} Statutory Timelines
+          </span>
+          <span className="sm:hidden text-[10px] font-semibold text-slate-400">
+            Swipe table &rarr;
+          </span>
+        </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse text-xs">
+      <div className="overflow-x-auto -mx-1 px-1 scrollbar-thin">
+        <table className="w-full min-w-[680px] text-left border-collapse text-xs">
           <thead>
             <tr className="bg-slate-900 text-white font-mono uppercase text-[10px] tracking-wider">
               <th className="p-3 rounded-tl-xl border-b border-slate-800 w-36">Chapter</th>
@@ -515,19 +520,24 @@ export function SetAMonetaryLimitsChart({ searchQuery = "" }: { searchQuery?: st
   if (filteredRows.length === 0) return null;
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4 text-left" id="set-a-monetary-limits-chart">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 className="font-black text-base sm:text-lg text-slate-900 flex items-center gap-2">
-          <Coins size={18} className="text-amber-600 shrink-0" />
+    <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-3.5 sm:space-y-4 text-left overflow-hidden" id="set-a-monetary-limits-chart">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-slate-100 pb-3">
+        <h3 className="font-black text-sm sm:text-lg text-slate-900 flex items-start sm:items-center gap-2 leading-snug">
+          <Coins size={18} className="text-amber-600 shrink-0 mt-0.5 sm:mt-0" />
           <span>Set-A Master Monetary & Numerical Thresholds Chart (All 14 Chapters)</span>
         </h3>
-        <span className="text-xs font-mono font-bold text-slate-500">
-          {filteredRows.length} Statutory Thresholds
-        </span>
+        <div className="flex items-center justify-between sm:justify-end gap-2">
+          <span className="text-xs font-mono font-bold text-slate-500">
+            {filteredRows.length} Statutory Thresholds
+          </span>
+          <span className="sm:hidden text-[10px] font-semibold text-slate-400">
+            Swipe table &rarr;
+          </span>
+        </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse text-xs">
+      <div className="overflow-x-auto -mx-1 px-1 scrollbar-thin">
+        <table className="w-full min-w-[700px] text-left border-collapse text-xs">
           <thead>
             <tr className="bg-slate-900 text-white font-mono uppercase text-[10px] tracking-wider">
               <th className="p-3 rounded-tl-xl border-b border-slate-800 w-36">Chapter</th>
@@ -567,13 +577,15 @@ export function SetAMonetaryLimitsChart({ searchQuery = "" }: { searchQuery?: st
 export default function ChapterVisualizer({ chapterId, chapterName, searchQuery }: ChapterVisualizerProps) {
   const plainChapterName = getPlainChapterName(chapterName);
   return (
-    <div className="bg-slate-50 rounded-3xl border border-slate-200 p-6 space-y-4 text-left shadow-sm font-sans" id={`concept-visualizer-ch-${chapterId}`}>
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-100 pb-3">
-        <h4 className="text-sm font-black text-slate-800 flex items-center gap-1.5 uppercase font-mono tracking-wider" id="visualizer-header-title">
-          <Layers size={16} className="text-indigo-600" />
-          {chapterId >= 101
-            ? `Statutory Blueprint — ${plainChapterName}`
-            : `Concept Blueprint — ${plainChapterName}`}
+    <div className="bg-slate-50 rounded-2xl sm:rounded-3xl border border-slate-200 p-3.5 sm:p-6 space-y-3.5 sm:space-y-4 text-left shadow-sm font-sans overflow-hidden" id={`concept-visualizer-ch-${chapterId}`}>
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 sm:gap-4 border-b border-slate-100 pb-3">
+        <h4 className="text-xs sm:text-sm font-black text-slate-800 flex items-start sm:items-center gap-1.5 uppercase font-mono tracking-wider leading-snug break-words" id="visualizer-header-title">
+          <Layers size={16} className="text-indigo-600 shrink-0 mt-0.5 sm:mt-0" />
+          <span>
+            {chapterId >= 101
+              ? `Statutory Blueprint — ${plainChapterName}`
+              : `Concept Blueprint — ${plainChapterName}`}
+          </span>
         </h4>
       </div>
 
