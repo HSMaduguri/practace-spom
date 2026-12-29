@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, lazy, Suspense, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import {
   BookOpen,
   Award,
@@ -242,6 +243,156 @@ export default function App() {
       console.error("Failed to sync theme class to document element", e);
     }
   }, [theme]);
+
+  const themeRef = useRef<'light' | 'dark'>(theme);
+  themeRef.current = theme;
+  const themeTransitionSeqRef = useRef(0);
+
+  // Circular theme transition radiating outward from the clicked theme toggle button
+  const handleToggleTheme = (event?: ReactMouseEvent<HTMLElement>) => {
+    const nextTheme: 'light' | 'dark' = themeRef.current === 'light' ? 'dark' : 'light';
+
+    const commitThemeSync = () => {
+      themeRef.current = nextTheme;
+      try {
+        localStorage.setItem('practace_theme', nextTheme);
+        localStorage.setItem('theme', nextTheme);
+      } catch {
+        // Ignore storage write errors
+      }
+      const rootEl = window.document.documentElement;
+      if (nextTheme === 'dark') {
+        rootEl.classList.add('dark');
+      } else {
+        rootEl.classList.remove('dark');
+      }
+      flushSync(() => {
+        setTheme(nextTheme);
+      });
+    };
+
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      setTheme(nextTheme);
+      return;
+    }
+
+    const prefersReducedMotion =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (prefersReducedMotion) {
+      commitThemeSync();
+      return;
+    }
+
+    let originX = window.innerWidth - 48;
+    let originY = 36;
+    const targetEl = event?.currentTarget;
+    if (targetEl && typeof targetEl.getBoundingClientRect === 'function') {
+      const rect = targetEl.getBoundingClientRect();
+      if (rect.width > 0 || rect.height > 0) {
+        originX = rect.left + rect.width / 2;
+        originY = rect.top + rect.height / 2;
+      }
+    } else if (event && (event.clientX !== 0 || event.clientY !== 0)) {
+      originX = event.clientX;
+      originY = event.clientY;
+    }
+
+    const endRadius = Math.hypot(
+      Math.max(originX, window.innerWidth - originX),
+      Math.max(originY, window.innerHeight - originY)
+    );
+
+    const root = document.documentElement;
+    const vtDoc = document as unknown as {
+      startViewTransition?: (cb: () => void) => {
+        ready: Promise<void>;
+        finished: Promise<void>;
+      };
+    };
+
+    if (typeof vtDoc.startViewTransition === 'function') {
+      const seq = ++themeTransitionSeqRef.current;
+      root.classList.add('pa-theme-transitioning');
+
+      let transition: { ready: Promise<void>; finished: Promise<void> };
+      try {
+        transition = vtDoc.startViewTransition(() => {
+          commitThemeSync();
+        });
+      } catch {
+        if (themeTransitionSeqRef.current === seq) {
+          root.classList.remove('pa-theme-transitioning');
+        }
+        commitThemeSync();
+        return;
+      }
+
+      transition.ready
+        .then(() => {
+          root.animate(
+            {
+              clipPath: [
+                `circle(0px at ${originX}px ${originY}px)`,
+                `circle(${endRadius}px at ${originX}px ${originY}px)`
+              ]
+            },
+            {
+              duration: 620,
+              easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+              pseudoElement: '::view-transition-new(root)'
+            }
+          );
+        })
+        .catch(() => {
+          // Transition skipped or superseded by rapid toggle
+        });
+
+      transition.finished
+        .catch(() => {})
+        .finally(() => {
+          if (themeTransitionSeqRef.current === seq) {
+            root.classList.remove('pa-theme-transitioning');
+          }
+        });
+      return;
+    }
+
+    // Fallback circular wave for older browsers without View Transitions API
+    const wave = document.createElement('div');
+    wave.className = 'pa-theme-wave-fallback';
+    wave.style.background =
+      nextTheme === 'dark'
+        ? 'radial-gradient(circle at center, #0b192c 0%, #020617 100%)'
+        : 'radial-gradient(circle at center, #ffffff 0%, #e2ecf8 100%)';
+    wave.style.clipPath = `circle(0px at ${originX}px ${originY}px)`;
+    document.body.appendChild(wave);
+
+    const expandAnim = wave.animate(
+      [
+        { clipPath: `circle(0px at ${originX}px ${originY}px)`, opacity: 0.96 },
+        { clipPath: `circle(${endRadius}px at ${originX}px ${originY}px)`, opacity: 0.96 }
+      ],
+      {
+        duration: 460,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        fill: 'forwards'
+      }
+    );
+
+    expandAnim.onfinish = () => {
+      root.classList.add('pa-theme-transitioning');
+      commitThemeSync();
+      const fadeAnim = wave.animate([{ opacity: 0.96 }, { opacity: 0 }], {
+        duration: 180,
+        easing: 'ease-out',
+        fill: 'forwards'
+      });
+      fadeAnim.onfinish = () => {
+        wave.remove();
+        root.classList.remove('pa-theme-transitioning');
+      };
+    };
+  };
 
   // Navigation State
   const [activeSubject, setActiveSubject] = useState<'setA' | 'setB'>(() => {
@@ -4641,7 +4792,7 @@ export default function App() {
         <main id="top" className="flex-1">
           <HomeView
             darkMode={theme === 'dark'}
-            onToggleDarkMode={() => setTheme(prev => prev === 'light' ? 'dark' : 'light')}
+            onToggleDarkMode={handleToggleTheme}
             userName={currentUser && !isPasswordRecovery && !isAuthErrorGate ? (currentUser.displayName || currentUser.email || 'Student') : null}
             onTriggerSignIn={() => scrollToAuthPortal('signin')}
             onTriggerSignOut={handleSignOut}
@@ -5906,7 +6057,7 @@ export default function App() {
               {/* Theme Switcher Icon (All Viewports) */}
               <button
                 id="global-theme-toggle"
-                onClick={() => setTheme(prev => prev === 'light' ? 'dark' : 'light')}
+                onClick={handleToggleTheme}
                 aria-label={theme === 'light' ? 'Toggle Theme to Dark Mode' : 'Toggle Theme to Light Mode'}
                 className="flex items-center justify-center p-2 bg-slate-800/90 hover:bg-slate-700 text-slate-300 rounded-full transition-all border border-slate-700 text-xs font-bold cursor-pointer shrink-0 select-none"
                 title={theme === 'light' ? 'Switch to Dark Mode for study sessions' : 'Switch to Light Mode'}

@@ -45,7 +45,7 @@ interface HomeViewProps {
   onTriggerSignOut?: () => void;
   isSigningOut?: boolean;
   darkMode?: boolean;
-  onToggleDarkMode?: () => void;
+  onToggleDarkMode?: (event?: React.MouseEvent<HTMLElement>) => void;
 }
 
 export function resetWelcomeIntroForReplay(): void {
@@ -374,7 +374,7 @@ export default function HomeView({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onToggleDarkMode();
+                  onToggleDarkMode(e);
                 }}
                 className="pa-glass-pill h-11 px-3.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 text-[#0f172a] dark:text-[#F8FAFC] hover:scale-[1.02]"
                 title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
