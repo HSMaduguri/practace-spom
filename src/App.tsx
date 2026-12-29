@@ -60,7 +60,11 @@ const SetATimeLimitsChart = lazy(() =>
 const SetAMonetaryLimitsChart = lazy(() =>
   import('./components/ChapterVisualizer').then((m) => ({ default: m.SetAMonetaryLimitsChart }))
 );
-import { HighlightedText, getPlainChapterName } from './components/HighlightedText';
+import {
+  HighlightedText,
+  getPlainChapterName,
+  parseStructuredPointLines
+} from './components/HighlightedText';
 import BrandMark from './components/BrandMark';
 import { PractAceLogo } from './components/PractAceLogo';
 import HomeView, { type AppViewId } from './components/HomeView';
@@ -2451,11 +2455,40 @@ export default function App() {
             doc.setTextColor(71, 85, 105); // Slate-600
             sect.bullets.forEach((bullet) => {
               checkPageBreak(12);
-              const bLines = doc.splitTextToSize(`- ${bullet}`, contentWidth - 8);
-              for (const line of bLines) {
-                checkPageBreak(5);
-                doc.text(line, margin + 4, yPosition);
-                yPosition += 4.5;
+              const colonIdx = bullet.indexOf(':');
+              const hasLabel = colonIdx > 2 && colonIdx <= 85 && !bullet.slice(0, colonIdx).includes('\n');
+              const leadHeading = hasLabel ? bullet.slice(0, colonIdx + 1) : '';
+              const bodyPart = hasLabel ? bullet.slice(colonIdx + 1) : bullet;
+              const structLines = parseStructuredPointLines(bodyPart, { splitSentences: true });
+
+              if (structLines.length <= 1 && !structLines[0]?.marker) {
+                const bLines = doc.splitTextToSize(`- ${bullet}`, contentWidth - 8);
+                for (const line of bLines) {
+                  checkPageBreak(5);
+                  doc.text(line, margin + 4, yPosition);
+                  yPosition += 4.5;
+                }
+              } else {
+                if (leadHeading) {
+                  doc.setFont("Helvetica", "bold");
+                  const hLines = doc.splitTextToSize(`- ${leadHeading}`, contentWidth - 8);
+                  for (const hl of hLines) {
+                    checkPageBreak(5);
+                    doc.text(hl, margin + 4, yPosition);
+                    yPosition += 4.5;
+                  }
+                  doc.setFont("Helvetica", "normal");
+                }
+                for (const sl of structLines) {
+                  const indentOffset = 4 + Math.max(1, sl.indent) * 5;
+                  const prefixStr = sl.marker && sl.marker !== '▸' && sl.marker !== '▪' ? `${sl.marker} ` : '• ';
+                  const subLines = doc.splitTextToSize(`${prefixStr}${sl.content}`, contentWidth - indentOffset - 4);
+                  for (let lIdx = 0; lIdx < subLines.length; lIdx += 1) {
+                    checkPageBreak(5);
+                    doc.text(subLines[lIdx], margin + indentOffset + (lIdx > 0 ? 3 : 0), yPosition);
+                    yPosition += 4.4;
+                  }
+                }
               }
               yPosition += 1.5;
             });
@@ -8181,13 +8214,13 @@ export default function App() {
                                 <span className="w-1.5 h-3 bg-[#C9A84C] rounded-sm inline-block"></span>
                                 {section.title}
                               </h4>
-                              <ul className="space-y-1.5">
-                                {section.bullets.map((b, bIdx) => (
-                                  <li key={bIdx} className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pl-3 border-l border-slate-200 dark:border-slate-700 font-medium font-sans break-words whitespace-normal">
-                                    <HighlightedText text={b} />
-                                  </li>
-                                ))}
-                              </ul>
+                                <ul className="space-y-2">
+                                  {section.bullets.map((b, bIdx) => (
+                                    <li key={bIdx} className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pl-3 border-l border-slate-200 dark:border-slate-700 font-medium font-sans break-words whitespace-normal">
+                                      <HighlightedText text={b} splitSentences />
+                                    </li>
+                                  ))}
+                                </ul>
                             </div>
                           ))
                         ) : (
@@ -9041,13 +9074,13 @@ export default function App() {
                                     <h5 className="font-bold text-xs text-slate-880 flex items-center gap-1.5">
                                       <Lightbulb size={13} className="text-amber-500 flex-shrink-0" /> {note.title}
                                     </h5>
-                                    <ul className="space-y-1.5 pl-4 list-disc text-slate-600 text-xs leading-relaxed">
+                                    <ul className="space-y-2 pl-4 list-disc text-slate-600 text-xs leading-relaxed">
                                       {note.bullets.map((bullet, bIndex) => {
                                         // Highlight if matches query
                                         const isHighlight = queryTerm && bullet.toLowerCase().includes(queryTerm);
                                         return (
                                           <li key={bIndex} className={isHighlight ? "bg-amber-100/70 dark:bg-amber-500/20 p-1 rounded font-medium text-amber-950 dark:text-amber-200" : ""}>
-                                            <HighlightedText text={bullet} searchQuery={revisionSearchQuery} />
+                                            <HighlightedText text={bullet} searchQuery={revisionSearchQuery} splitSentences />
                                           </li>
                                         );
                                       })}
@@ -9111,7 +9144,7 @@ export default function App() {
                                                 <div className="bg-slate-950 p-2 rounded-lg border border-slate-800/80">
                                                   <strong className="text-[10px] text-slate-400 uppercase tracking-wider block mb-0.5 font-bold">Decision Context & Purpose:</strong>
                                                   <span className="text-slate-300 leading-normal block">
-                                                    {details.context}
+                                                    <HighlightedText text={details.context} boldPrefix={false} onDark splitSentences />
                                                   </span>
                                                 </div>
 
@@ -9119,13 +9152,14 @@ export default function App() {
                                                 <div className="bg-slate-950 p-2 rounded-lg border border-slate-800/80">
                                                   <strong className="text-[10px] text-slate-400 uppercase tracking-wider block mb-0.5 font-bold">Mathematical Derivation:</strong>
                                                   <span className="text-slate-300 leading-normal block font-mono text-[10.5px]">
-                                                    {details.derivation}
+                                                    <HighlightedText text={details.derivation} boldPrefix={false} onDark splitSentences />
                                                   </span>
                                                 </div>
 
                                                 {/* Decision Rule / Trigger */}
                                                 <div className="p-2 bg-emerald-950/40 border border-emerald-900/60 rounded-lg text-emerald-300 text-[11px] leading-relaxed">
-                                                  <span className="font-semibold text-emerald-400">💡 Decision Rule:</span> {details.trigger}
+                                                  <span className="font-semibold text-emerald-400">💡 Decision Rule:</span>{' '}
+                                                  <HighlightedText text={details.trigger} boldPrefix={false} onDark splitSentences />
                                                 </div>
                                               </div>
                                               
@@ -9374,9 +9408,9 @@ export default function App() {
                                         <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block font-mono">
                                           {activeSubject === 'setA' ? 'Detailed Statutory Rule & Threshold Breakdown:' : 'Strategic Model Derivation:'}
                                         </span>
-                                        <p className="text-xs leading-relaxed text-slate-200">
-                                          {cardFormula.derivation}
-                                        </p>
+                                        <div className="text-xs leading-relaxed text-slate-200">
+                                          <HighlightedText text={cardFormula.derivation} boldPrefix={false} onDark splitSentences />
+                                        </div>
                                       </div>
                                     )}
 
@@ -9385,7 +9419,7 @@ export default function App() {
                                         <span className="font-extrabold text-indigo-400">
                                           {activeSubject === 'setA' ? '💡 Proviso / Exemption / Examiner Trap:' : '💡 Performance Rule / Hurdle Limit:'}
                                         </span>{' '}
-                                        {cardFormula.trigger}
+                                        <HighlightedText text={cardFormula.trigger} boldPrefix={false} onDark splitSentences />
                                       </div>
                                     )}
                                   </div>
@@ -9932,8 +9966,8 @@ export default function App() {
                                 <span className="w-5 h-5 flex-shrink-0 bg-indigo-500 text-white rounded-full flex items-center justify-center font-bold text-xs font-mono shadow-sm">
                                   {idx + 1}
                                 </span>
-                                <p className="text-slate-200 text-xs sm:text-sm leading-relaxed self-center font-medium font-sans">
-                                  <HighlightedText text={ans} onDark />
+                                <p className="text-slate-200 text-xs sm:text-sm leading-relaxed self-center font-medium font-sans flex-1 min-w-0">
+                                  <HighlightedText text={ans} onDark splitSentences />
                                 </p>
                               </div>
                             ))}

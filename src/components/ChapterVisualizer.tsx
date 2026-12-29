@@ -482,13 +482,13 @@ export function SetATimeLimitsChart({ searchQuery = "" }: { searchQuery?: string
                   <HighlightedText text={row.sectionRef} searchQuery={searchQuery} boldPrefix={false} />
                 </td>
                 <td className="p-3 font-medium text-slate-800 align-top leading-relaxed">
-                  <HighlightedText text={row.provisionEvent} searchQuery={searchQuery} boldPrefix={false} />
+                  <HighlightedText text={row.provisionEvent} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
                 <td className="p-3 font-extrabold text-emerald-700 font-mono align-top leading-relaxed">
-                  <HighlightedText text={row.timeLimit} searchQuery={searchQuery} boldPrefix={false} />
+                  <HighlightedText text={row.timeLimit} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
                 <td className="p-3 text-slate-600 align-top leading-relaxed">
-                  <HighlightedText text={row.condonationException} searchQuery={searchQuery} boldPrefix={false} />
+                  <HighlightedText text={row.condonationException} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
               </tr>
             ))}
@@ -547,13 +547,13 @@ export function SetAMonetaryLimitsChart({ searchQuery = "" }: { searchQuery?: st
                   <HighlightedText text={row.sectionRef} searchQuery={searchQuery} boldPrefix={false} />
                 </td>
                 <td className="p-3 font-bold text-slate-800 align-top leading-relaxed">
-                  <HighlightedText text={row.provisionSubject} searchQuery={searchQuery} boldPrefix={false} />
+                  <HighlightedText text={row.provisionSubject} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
                 <td className="p-3 font-extrabold text-amber-800 font-mono align-top leading-relaxed">
-                  <HighlightedText text={row.monetaryNumericalThreshold} searchQuery={searchQuery} boldPrefix={false} />
+                  <HighlightedText text={row.monetaryNumericalThreshold} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
                 <td className="p-3 text-slate-600 align-top leading-relaxed">
-                  <HighlightedText text={row.legalEffectException} searchQuery={searchQuery} boldPrefix={false} />
+                  <HighlightedText text={row.legalEffectException} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
               </tr>
             ))}
