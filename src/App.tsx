@@ -366,14 +366,14 @@ export default function App() {
       setPostAuthIntroRunId((n) => n + 1);
       setPostAuthIntroPhase('playing');
 
-      // Primary animation sequence: ~9.25s unhurried BrandMark animation + ~2.0s hold to read + 450ms smooth dissolve
+      // Primary animation sequence: 1.2x slower (~11.1s BrandMark choreography + ~2.35s reading hold + 540ms dissolve)
       postAuthFadeTimerRef.current = window.setTimeout(() => {
         setPostAuthIntroPhase((prev) => (prev === 'playing' ? 'fading' : prev));
-      }, 11200);
+      }, 13440);
 
       postAuthDoneTimerRef.current = window.setTimeout(() => {
         finishPostAuthIntro();
-      }, 11650);
+      }, 13980);
     } catch (err) {
       console.error('Post-auth intro fallback triggered:', err);
       finishPostAuthIntro();
@@ -385,7 +385,7 @@ export default function App() {
     if (postAuthIntroPhase === 'idle') return;
     const watchdog = window.setTimeout(() => {
       finishPostAuthIntro();
-    }, 13500);
+    }, 16200);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         finishPostAuthIntro();
