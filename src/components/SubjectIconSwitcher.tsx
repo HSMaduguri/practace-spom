@@ -110,7 +110,7 @@ export default function SubjectIconSwitcher({
 
   const dockClass =
     variant === 'navbar'
-      ? 'bg-slate-950/95 border-slate-700/85 shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]'
+      ? 'bg-[#000511] border-[#1b3a70] shadow-[inset_0_1px_2px_rgba(0,0,0,0.85)]'
       : 'pa-surface border shadow-xs';
 
   return (
@@ -132,7 +132,7 @@ export default function SubjectIconSwitcher({
         const activeIconColor = isSetA ? 'text-white' : 'text-[#451a03]';
         const inactiveIconColor =
           variant === 'navbar'
-            ? 'text-slate-400 hover:text-slate-100'
+            ? 'text-slate-200 hover:text-white'
             : 'text-slate-500 dark:text-[#94a3b8] hover:text-slate-900 dark:hover:text-white';
 
         const badgeClass = isActive
@@ -140,7 +140,7 @@ export default function SubjectIconSwitcher({
             ? 'bg-white/24 text-white border-white/40 shadow-2xs'
             : 'bg-[#451a03]/18 text-[#451a03] border-[#451a03]/30 shadow-2xs'
           : variant === 'navbar'
-            ? 'bg-slate-800/90 text-slate-300 border-slate-700 group-hover/subj:border-slate-500'
+            ? 'bg-[#0b1f44] text-white border-[#2c5292] group-hover/subj:border-sky-300'
             : 'bg-slate-200/80 dark:bg-[#122131] text-slate-700 dark:text-[#cbd5e1] border-slate-300/70 dark:border-white/10';
 
         return (

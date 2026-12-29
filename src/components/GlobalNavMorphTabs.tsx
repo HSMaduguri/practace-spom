@@ -399,8 +399,8 @@ export default function GlobalNavMorphTabs({
         }
         className={
           isMobile
-            ? 'flex items-center justify-between gap-1 bg-slate-950/90 p-1 rounded-2xl border border-slate-800/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] w-full max-w-full min-w-0 overflow-x-auto no-scrollbar'
-            : 'inline-flex items-center gap-1 bg-slate-950/90 p-1 rounded-2xl border border-slate-800/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)]'
+            ? 'flex items-center justify-between gap-1 bg-[#000511] p-1 rounded-2xl border border-[#1b3a70] shadow-[inset_0_1px_2px_rgba(0,0,0,0.85)] w-full max-w-full min-w-0 overflow-x-auto no-scrollbar'
+            : 'inline-flex items-center gap-1 bg-[#000511] p-1 rounded-2xl border border-[#1b3a70] shadow-[inset_0_1px_2px_rgba(0,0,0,0.85)]'
         }
       >
         {GLOBAL_NAV_TABS.map((item) => {
@@ -452,10 +452,10 @@ export default function GlobalNavMorphTabs({
                     : 'px-2.5'
               } rounded-xl text-[11px] sm:text-xs tracking-wide whitespace-nowrap cursor-pointer font-sans select-none shrink-0 inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/70 transition-colors ${
                 isActive
-                  ? 'text-[#fcd34d] font-extrabold'
+                  ? 'text-[#fde68a] font-extrabold'
                   : showLabel
-                    ? 'text-white font-semibold'
-                    : 'text-slate-400 hover:text-slate-100 font-semibold'
+                    ? 'text-white font-bold'
+                    : 'text-slate-200 hover:text-white font-semibold'
               }`}
             >
               {/* Active spring-gliding gold pill */}
@@ -467,9 +467,9 @@ export default function GlobalNavMorphTabs({
                       ? { duration: 0 }
                       : { type: 'spring', stiffness: 450, damping: 32, mass: 0.85 }
                   }
-                  className="absolute inset-0 rounded-xl bg-gradient-to-b from-[#C9A84C]/28 via-[#C9A84C]/16 to-[#C9A84C]/10 border border-[#C9A84C]/60 shadow-[0_4px_16px_-3px_rgba(201,168,76,0.45)]"
+                  className="absolute inset-0 rounded-xl bg-gradient-to-b from-[#fbbf24]/30 via-[#f59e0b]/18 to-[#d97706]/12 border border-[#fbbf24]/80 shadow-[0_4px_16px_-3px_rgba(251,191,36,0.5)]"
                 >
-                  <span className="absolute inset-x-2 top-0 h-px rounded-full bg-gradient-to-r from-transparent via-amber-200/50 to-transparent pointer-events-none" />
+                  <span className="absolute inset-x-2 top-0 h-px rounded-full bg-gradient-to-r from-transparent via-amber-100/70 to-transparent pointer-events-none" />
                   <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-6 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#fde68a] to-transparent pointer-events-none" />
                 </motion.span>
               )}
@@ -481,7 +481,7 @@ export default function GlobalNavMorphTabs({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.14 }}
-                  className="absolute inset-0 rounded-xl bg-slate-800/80 border border-slate-700/80 pointer-events-none"
+                  className="absolute inset-0 rounded-xl bg-[#0a1f47] border border-[#2a4f8f] pointer-events-none"
                 />
               )}
 
@@ -631,8 +631,8 @@ export function HeaderMorphAction({
 
   const toneClass =
     tone === 'amber'
-      ? 'text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border-amber-400/35 hover:border-amber-300/60'
-      : 'text-slate-300 hover:text-amber-200 bg-slate-800/90 hover:bg-[#C9A84C]/18 border-slate-700 hover:border-[#C9A84C]/55';
+      ? 'text-[#fde68a] bg-amber-400/16 hover:bg-amber-400/26 border-[#fbbf24]/65 hover:border-[#fde68a]'
+      : 'text-white hover:text-[#fde68a] bg-[#071633] hover:bg-[#0d2450] border-[#254b8a] hover:border-[#fbbf24]/80';
 
   const sharedProps = {
     'aria-label': ariaLabel,
@@ -656,7 +656,7 @@ export function HeaderMorphAction({
 
   const inner = (
     <>
-      <span className="inline-flex items-center justify-center shrink-0 text-[#C9A84C]">
+      <span className="inline-flex items-center justify-center shrink-0 text-[#fcd34d]">
         {renderIcon(showLabel)}
       </span>
       <AnimatePresence initial={false}>

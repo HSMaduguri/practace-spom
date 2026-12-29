@@ -248,12 +248,39 @@ const CLEAN_STATIC_ROUTES: string[] = [
   ...Array.from({ length: 10 }, (_, i) => `set-b/ch-${i + 1}`),
 ];
 
+const USED_AISTUDIO_ASSETS = new Set([
+  'PractACE_Icon_192.png',
+  'PractACE_Logo_336x112.webp',
+]);
+
+function pruneUnusedDistAssetsPlugin(): Plugin {
+  return {
+    name: 'practace-prune-unused-dist-assets',
+    enforce: 'post',
+    apply: 'build',
+    writeBundle(options) {
+      const outDir = options.dir ? path.resolve(options.dir) : path.resolve(__dirname, 'dist');
+      const aistudioDir = path.join(outDir, 'assets', 'aistudio');
+      if (!fs.existsSync(aistudioDir)) return;
+      for (const entry of fs.readdirSync(aistudioDir)) {
+        if (!USED_AISTUDIO_ASSETS.has(entry)) {
+          fs.rmSync(path.join(aistudioDir, entry), { recursive: true, force: true });
+        }
+      }
+    },
+  };
+}
+
 function staticCleanRoutesPlugin(): Plugin {
   return {
     name: 'practace-static-clean-routes',
     enforce: 'post',
     apply: 'build',
     writeBundle(options) {
+      // Pre-generating 120+ static HTML mirrors is only required for GitHub Pages hosting.
+      if (process.env.GITHUB_ACTIONS !== 'true') {
+        return;
+      }
       const outDir = options.dir ? path.resolve(options.dir) : path.resolve(__dirname, 'dist');
       const rootHtmlPath = path.join(outDir, 'index.html');
       if (!fs.existsSync(rootHtmlPath)) {
@@ -294,7 +321,13 @@ function staticCleanRoutesPlugin(): Plugin {
 export default defineConfig(() => {
   return {
     base: './',
-    plugins: [react(), tailwindcss(), criticalCssPlugin(), staticCleanRoutesPlugin()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      criticalCssPlugin(),
+      pruneUnusedDistAssetsPlugin(),
+      staticCleanRoutesPlugin(),
+    ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
@@ -302,6 +335,7 @@ export default defineConfig(() => {
     },
     build: {
       chunkSizeWarningLimit: 800,
+      reportCompressedSize: false,
       modulePreload: {
         resolveDependencies: (_filename, deps) => {
           return deps.filter((dep) => !dep.includes('vendor-pdf'));

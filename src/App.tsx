@@ -4588,7 +4588,7 @@ export default function App() {
   if (isAuthLoading) {
     return (
       <div
-        className={`min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col items-center justify-center p-6 font-sans select-text antialiased transition-all duration-200 ${theme === 'dark' ? 'dark bg-[#070b19] text-[#e2e8f0]' : ''}`}
+        className={`min-h-screen bg-transparent text-slate-800 flex flex-col items-center justify-center p-6 font-sans select-text antialiased transition-all duration-200 ${theme === 'dark' ? 'dark text-[#e2e8f0]' : ''}`}
       >
         <div className="flex flex-col items-center gap-4 text-center">
           <div className="bg-[#021027] px-4 py-3 rounded-2xl">
@@ -6093,8 +6093,15 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans select-text antialiased overflow-x-clip max-w-full transition-all duration-200 ${theme === 'dark' ? 'dark bg-[#070b19] text-[#e2e8f0]' : ''}`}
+      className={`pa-workspace relative min-h-screen bg-transparent text-slate-800 flex flex-col font-sans select-text antialiased overflow-x-clip max-w-full transition-all duration-200 ${theme === 'dark' ? 'dark text-[#e2e8f0]' : ''}`}
     >
+      {/* Continuous Workspace Ambient Light Halos (refracted through frosted workspace glass cards) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="pa-ambient-glow absolute -top-28 left-[6%] w-[42rem] h-[26rem] rounded-full bg-[#2563eb]/[0.16] dark:bg-[#2563eb]/[0.15] blur-3xl" />
+        <div className="pa-ambient-glow absolute top-4 right-[5%] w-[38rem] h-[24rem] rounded-full bg-[#ca942e]/[0.18] dark:bg-[#d99e38]/[0.11] blur-3xl" />
+        <div className="pa-ambient-glow absolute bottom-6 right-[24%] w-[40rem] h-[24rem] rounded-full bg-[#1e40af]/[0.13] dark:bg-[#4f46e5]/[0.12] blur-3xl" />
+      </div>
+
       {/* Post-Auth Intro Transition (plays once immediately after Sign In or Sign Up into the dashboard) */}
       {postAuthIntroPhase !== 'idle' && (
         <div
@@ -6136,8 +6143,8 @@ export default function App() {
       )}
 
       {/* Premium Corporate Top Navbar - Official practACE Branding with Set A / Set B Switcher */}
-      <header className="sticky top-0 bg-[#021027]/95 backdrop-blur-md border-b border-[#C9A84C]/35 text-white shadow-lg z-30 px-2.5 sm:px-5 xl:px-6 py-2 sm:py-3 transition-colors duration-200 dark:bg-[#021027]/95 dark:border-[#C9A84C]/35 relative max-w-full">
-        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500 opacity-90" />
+      <header className="sticky top-0 bg-[#010817] border-b border-[#C9A84C]/60 text-white shadow-[0_14px_36px_-10px_rgba(1,8,23,0.85)] z-30 px-2.5 sm:px-5 xl:px-6 py-2 sm:py-3 transition-colors duration-200 dark:bg-[#010817] dark:border-[#C9A84C]/60 relative max-w-full">
+        <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#fbbf24] via-[#fde68a] to-[#38bdf8]" />
 
         <div className="max-w-7xl w-full mx-auto flex flex-col gap-2">
           {/* Primary Header Row: Balanced 3-Zone Layout (Brand + Centered Study Tabs + Community & Profile) */}
@@ -6161,7 +6168,7 @@ export default function App() {
                 />
               </button>
 
-              <span className="hidden sm:block h-6 w-px bg-slate-800/90 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:block h-6 w-px bg-[#1e3a6e]/85 shrink-0" aria-hidden="true" />
 
               {/* Compact Persistent Set A / Set B Icon Switcher (All Screen Sizes) */}
               <SubjectIconSwitcher
@@ -6216,24 +6223,24 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Follow practACE on LinkedIn"
-                  className="flex items-center justify-center p-2 bg-slate-800 hover:bg-[#0A66C2]/20 text-slate-300 hover:text-sky-300 rounded-full transition-all border border-slate-700 hover:border-[#0A66C2]/60 text-xs font-bold cursor-pointer shrink-0 select-none"
+                  className="flex items-center justify-center p-2 bg-[#071633] hover:bg-[#0d2450] text-white hover:text-sky-200 rounded-full transition-all border border-[#254b8a] hover:border-sky-400 text-xs font-bold cursor-pointer shrink-0 select-none"
                   title="Follow practACE on LinkedIn"
                 >
-                  <Linkedin size={13} className="text-[#0A66C2] dark:text-sky-400 shrink-0" />
+                  <Linkedin size={13} className="text-[#38bdf8] shrink-0" />
                 </a>
                 <a
                   href="https://discord.gg/dg7wkphDaq"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Join practACE Discord Community"
-                  className="flex items-center justify-center p-2 bg-slate-800 hover:bg-[#5865F2]/25 text-slate-300 hover:text-indigo-300 rounded-full transition-all border border-slate-700 hover:border-[#5865F2]/60 text-xs font-bold cursor-pointer shrink-0 select-none"
+                  className="flex items-center justify-center p-2 bg-[#071633] hover:bg-[#0d2450] text-white hover:text-indigo-200 rounded-full transition-all border border-[#254b8a] hover:border-indigo-300 text-xs font-bold cursor-pointer shrink-0 select-none"
                   title="Join practACE Discord Community"
                 >
                   <svg
                     viewBox="0 0 24 24"
                     fill="currentColor"
                     aria-hidden="true"
-                    className="w-3.5 h-3.5 text-[#5865F2] dark:text-indigo-400 shrink-0"
+                    className="w-3.5 h-3.5 text-[#a5b4fc] shrink-0"
                   >
                     <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
                   </svg>
@@ -6245,10 +6252,10 @@ export default function App() {
                 id="global-theme-toggle"
                 onClick={handleToggleTheme}
                 aria-label={theme === 'light' ? 'Toggle Theme to Dark Mode' : 'Toggle Theme to Light Mode'}
-                className="flex items-center justify-center p-2 bg-slate-800/90 hover:bg-slate-700 text-slate-300 rounded-full transition-all border border-slate-700 text-xs font-bold cursor-pointer shrink-0 select-none"
+                className="flex items-center justify-center p-2 bg-[#071633] hover:bg-[#0d2450] text-white rounded-full transition-all border border-[#254b8a] hover:border-[#fbbf24] text-xs font-bold cursor-pointer shrink-0 select-none"
                 title={theme === 'light' ? 'Switch to Dark Mode for study sessions' : 'Switch to Light Mode'}
               >
-                {theme === 'light' ? <Moon size={14} className="text-sky-400" /> : <Sun size={14} className="text-[#C9A84C]" />}
+                {theme === 'light' ? <Moon size={14} className="text-[#7dd3fc]" /> : <Sun size={14} className="text-[#fcd34d]" />}
               </button>
 
               {/* Always-Visible User Account Icon & Popover OR Guest Sign In Trigger (Mobile + Desktop) */}
@@ -6259,7 +6266,7 @@ export default function App() {
                   aria-label={`User Profile (${currentUser.email || currentUser.displayName || 'Account'})`}
                   aria-expanded={showProfileMenu}
                   title={`${currentUser.displayName || 'Student'} (${currentUser.email || ''}) — ${syncError ? 'Sync Error' : (cloudSyncing || isSavingCloud) ? 'Saving...' : 'Saved'}`}
-                  className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center bg-slate-800/90 hover:bg-slate-700 border border-[#C9A84C]/50 hover:border-[#C9A84C] transition-all cursor-pointer select-none shadow-sm focus:outline-none"
+                  className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center bg-[#071633] hover:bg-[#0d2450] border border-[#fbbf24]/75 hover:border-[#fde68a] transition-all cursor-pointer select-none shadow-sm focus:outline-none"
                 >
                   {currentUser.photoURL ? (
                     <img
@@ -6276,7 +6283,7 @@ export default function App() {
                     </span>
                   )}
                   <span
-                    className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#021027] ${
+                    className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#010817] ${
                       syncError
                         ? 'bg-rose-500'
                         : (cloudSyncing || isSavingCloud)
@@ -6378,7 +6385,7 @@ export default function App() {
                 aria-label={showMobileMenu ? 'Close Menu' : 'Open Menu'}
                 aria-expanded={showMobileMenu}
                 title={showMobileMenu ? 'Close Navigation Menu' : 'Open Navigation Menu'}
-                className="lg:hidden p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors border border-slate-700/60 cursor-pointer"
+                className="lg:hidden p-1.5 text-white hover:text-[#fde68a] bg-[#071633] hover:bg-[#0d2450] rounded-lg transition-colors border border-[#254b8a] cursor-pointer"
               >
                 {showMobileMenu ? <X size={18} /> : <Menu size={18} />}
               </button>
@@ -6386,7 +6393,7 @@ export default function App() {
           </div>
 
           {/* Mobile & Tablet Horizontal Morph-Label Quick-Tab Bar (< lg) */}
-          <div className="lg:hidden pt-1.5 border-t border-slate-800/80 w-full">
+          <div className="lg:hidden pt-1.5 border-t border-[#16305c] w-full">
             <GlobalNavMorphTabs
               variant="mobile"
               activeTab={activeTab as GlobalStudyTabId}
@@ -6402,7 +6409,7 @@ export default function App() {
 
           {/* Expandable Mobile Drawer for Community, Feedback & Quick Links */}
           {showMobileMenu && (
-            <div className="lg:hidden pt-2.5 pb-1 border-t border-slate-800 flex flex-wrap items-center justify-center sm:justify-end gap-2 animate-fadeIn">
+            <div className="lg:hidden pt-2.5 pb-1 border-t border-[#16305c] flex flex-wrap items-center justify-center sm:justify-end gap-2 animate-fadeIn">
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
@@ -6410,9 +6417,9 @@ export default function App() {
                     setShowMobileMenu(false);
                     setShowSetAAnnouncement(true);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 rounded-full border border-amber-400/35 text-xs font-bold cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-400/18 hover:bg-amber-400/28 text-[#fde68a] rounded-full border border-[#fbbf24]/60 text-xs font-extrabold cursor-pointer"
                 >
-                  <Sparkles size={12} className="text-[#C9A84C]" />
+                  <Sparkles size={12} className="text-[#fcd34d]" />
                   <span>What&apos;s New</span>
                 </button>
                 <a
@@ -6420,25 +6427,25 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setShowMobileMenu(false)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-[#C9A84C]/20 text-slate-300 rounded-full border border-slate-700 text-xs font-bold"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#071633] hover:bg-[#0d2450] text-white rounded-full border border-[#254b8a] text-xs font-bold"
                 >
-                  <MessageSquare size={12} className="text-[#C9A84C]" />
+                  <MessageSquare size={12} className="text-[#fcd34d]" />
                   <span>Feedback</span>
                 </a>
                 <a
                   href="https://www.linkedin.com/company/pract-ace/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-800 text-slate-300 rounded-full border border-slate-700 text-xs font-bold"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#071633] hover:bg-[#0d2450] text-white rounded-full border border-[#254b8a] text-xs font-bold"
                 >
-                  <Linkedin size={12} className="text-sky-400" />
+                  <Linkedin size={12} className="text-[#38bdf8]" />
                   <span>LinkedIn</span>
                 </a>
                 <a
                   href="https://discord.gg/dg7wkphDaq"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-800 text-slate-300 rounded-full border border-slate-700 text-xs font-bold"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#071633] hover:bg-[#0d2450] text-white rounded-full border border-[#254b8a] text-xs font-bold"
                 >
                   <span>Discord</span>
                 </a>
@@ -6449,11 +6456,11 @@ export default function App() {
       </header>
 
       {/* Main and Notepad Dual Structure */}
-      <div className="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto min-h-0 relative min-w-0">
+      <div className="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto min-h-0 relative z-10 min-w-0">
         <main className={`flex-1 flex flex-col p-3 sm:p-6 min-w-0 max-w-full transition-all ${showGlobalNotepad ? 'lg:pr-3' : ''}`}>
 
         {/* PERSISTENT GLOBAL SITEMAP & LIVE URL BREADCRUMB BAR (Visible Across All Internal Tabs) */}
-        <div className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2 bg-white/90 dark:bg-[#0c1228]/95 backdrop-blur-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-slate-200/85 dark:border-[#1c243f] shadow-2xs min-w-0">
+        <div className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2 bg-white/70 dark:bg-[#0c1a33]/68 backdrop-blur-xl px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-white/85 dark:border-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_26px_-10px_rgba(15,35,66,0.12)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_12px_28px_-10px_rgba(2,8,22,0.55)] min-w-0">
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-wide min-w-0">
             <button
               type="button"

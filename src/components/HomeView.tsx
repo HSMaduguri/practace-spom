@@ -701,9 +701,10 @@ export default function HomeView({
     >
       {/* Unified Continuous Full-Page Glass Ambient Halos (never clipped between logo & hero) */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="pa-ambient-glow absolute -top-24 left-[12%] w-[34rem] h-[22rem] rounded-full bg-[#38bdf8]/[0.11] dark:bg-[#38bdf8]/[0.08] blur-3xl" />
-        <div className="pa-ambient-glow absolute top-8 right-[10%] w-[30rem] h-[20rem] rounded-full bg-[#f59e0b]/[0.12] dark:bg-[#f59e0b]/[0.08] blur-3xl" />
-        <div className="pa-ambient-glow absolute bottom-12 left-1/3 w-[32rem] h-[20rem] rounded-full bg-[#34d399]/[0.09] dark:bg-[#34d399]/[0.06] blur-3xl" />
+        <div className="pa-ambient-glow absolute -top-28 left-[5%] w-[44rem] h-[28rem] rounded-full bg-[#2563eb]/[0.19] dark:bg-[#2563eb]/[0.18] blur-3xl" />
+        <div className="pa-ambient-glow absolute -top-8 right-[4%] w-[40rem] h-[26rem] rounded-full bg-[#ca942e]/[0.21] dark:bg-[#d99e38]/[0.14] blur-3xl" />
+        <div className="pa-ambient-glow absolute top-[50%] -left-16 w-[36rem] h-[24rem] rounded-full bg-[#ca942e]/[0.13] dark:bg-[#0284c7]/[0.11] blur-3xl" />
+        <div className="pa-ambient-glow absolute bottom-4 right-[10%] w-[42rem] h-[26rem] rounded-full bg-[#1e40af]/[0.16] dark:bg-[#4f46e5]/[0.14] blur-3xl" />
       </div>
 
       {/* Classic Top Reading / Scroll Progress Hairline */}
@@ -746,11 +747,11 @@ export default function HomeView({
                   e.stopPropagation();
                   onToggleDarkMode(e);
                 }}
-                className="pa-glass-pill h-11 px-3.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 text-[#0f172a] dark:text-[#F8FAFC] hover:scale-[1.02]"
+                className="pa-glass-pill h-11 px-3.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 text-[#020617] dark:text-[#F8FAFC] hover:scale-[1.02]"
                 title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               >
-                <span className={`material-symbols-outlined text-[18px] ${darkMode ? 'text-[#f59e0b]' : 'text-amber-600'}`}>
+                <span className={`material-symbols-outlined text-[18px] ${darkMode ? 'text-[#f59e0b]' : 'text-[#78350f]'}`}>
                   {darkMode ? 'light_mode' : 'dark_mode'}
                 </span>
                 <span className="hidden md:inline">{darkMode ? 'Light' : 'Dark'}</span>
@@ -1211,7 +1212,7 @@ export default function HomeView({
             >
               <div
                 aria-hidden="true"
-                className="pa-ambient-glow absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#f59e0b]/[0.1] blur-3xl"
+                className="pa-ambient-glow absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#c9a84c]/[0.08] blur-3xl"
               />
               <div className="relative z-10 flex flex-col items-center gap-5 max-w-6xl mx-auto">
                 <div className="inline-flex flex-wrap items-center justify-center gap-2">
