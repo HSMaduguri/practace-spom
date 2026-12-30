@@ -4,378 +4,467 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, useScroll, useSpring, useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  animate,
+  useMotionValue,
+  useTransform,
+  useScroll,
+  useSpring,
+  useReducedMotion,
+  type MotionValue,
+  type AnimationPlaybackControls
+} from 'motion/react';
 import BrandMark from './BrandMark';
 
 const CLASSIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const VIEWPORT_ONCE = { once: true, amount: 0.14 } as const;
 
-interface CarouselFeatureCardItem {
+interface FlowShowcaseCardItem {
   title: string;
   badge: string;
   description: string;
+  footerLabel?: string;
   icon: string;
   accentText: string;
   accentBg: string;
+  onClick?: () => void;
 }
 
-interface FeatureSnapCarouselProps {
-  items: CarouselFeatureCardItem[];
-  filterKey: string;
-  darkMode: boolean;
+function wrapSignedOffset(value: number, span: number): number {
+  const half = span / 2;
+  return ((((value + half) % span) + span) % span) - half;
+}
+
+interface CoverflowCardProps {
+  item: FlowShowcaseCardItem;
+  index: number;
+  total: number;
+  trackPosition: MotionValue<number>;
+  slotSpan: number;
+  cardWidth: number;
+  isCompact: boolean;
+  isCentered: boolean;
+  statusVariant: 'live' | 'upcoming';
+  onSelectCard: (index: number) => void;
+}
+
+const CoverflowCard: React.FC<CoverflowCardProps> = ({
+  item,
+  index,
+  total,
+  trackPosition,
+  slotSpan,
+  cardWidth,
+  isCompact,
+  isCentered,
+  statusVariant,
+  onSelectCard
+}) => {
+  const loopSpan = total * slotSpan;
+
+  // Continuous signed circular pixel offset from the center focal point
+  const offset = useTransform(trackPosition, (pos: number) =>
+    wrapSignedOffset(index * slotSpan - pos, loopSpan)
+  );
+
+  // Smooth non-linear horizontal fan so flanking cards tuck organically behind center
+  const nearX = isCompact ? cardWidth * 0.64 : cardWidth * 0.72;
+  const farX = isCompact ? cardWidth * 1.05 : cardWidth * 1.24;
+  const edgeX = isCompact ? cardWidth * 1.38 : cardWidth * 1.62;
+
+  const x = useTransform(
+    offset,
+    [-3 * slotSpan, -2 * slotSpan, -slotSpan, 0, slotSpan, 2 * slotSpan, 3 * slotSpan],
+    [-edgeX, -farX, -nearX, 0, nearX, farX, edgeX]
+  );
+
+  // Classic 3D Coverflow inward tilt toward center
+  const rotateY = useTransform(
+    offset,
+    [-2 * slotSpan, -slotSpan, 0, slotSpan, 2 * slotSpan],
+    [32, 22, 0, -22, -32]
+  );
+
+  // Depth recession scale and subtle vertical lift on the centered card
+  const scale = useTransform(
+    offset,
+    [-3 * slotSpan, -2 * slotSpan, -slotSpan, 0, slotSpan, 2 * slotSpan, 3 * slotSpan],
+    [0.62, 0.72, 0.83, 1.0, 0.83, 0.72, 0.62]
+  );
+
+  const y = useTransform(
+    offset,
+    [-2 * slotSpan, -slotSpan, 0, slotSpan, 2 * slotSpan],
+    [24, 14, -4, 14, 24]
+  );
+
+  // Fade outer horizon smoothly so loop wraparound stays completely invisible
+  const opacity = useTransform(
+    offset,
+    [-3.15 * slotSpan, -2 * slotSpan, -slotSpan, 0, slotSpan, 2 * slotSpan, 3.15 * slotSpan],
+    [0, isCompact ? 0.12 : 0.44, isCompact ? 0.52 : 0.78, 1, isCompact ? 0.52 : 0.78, isCompact ? 0.12 : 0.44, 0]
+  );
+
+  // Dynamic stacking order so the card nearest center always sits cleanly on top
+  const zIndex = useTransform(offset, (value: number) =>
+    Math.max(1, Math.round(1000 - Math.abs(value)))
+  );
+
+  // Domain-native rising study tab that glides out above the top rim when centered
+  const tabY = useTransform(offset, [-slotSpan * 0.65, 0, slotSpan * 0.65], [14, -30, 14]);
+  const tabOpacity = useTransform(offset, [-slotSpan * 0.52, 0, slotSpan * 0.52], [0, 1, 0]);
+
+  const cardNumber = String(index + 1).padStart(2, '0');
+  const canLaunch = isCentered && statusVariant === 'live' && typeof item.onClick === 'function';
+
+  return (
+    <motion.div
+      style={{
+        zIndex,
+        x,
+        y,
+        width: cardWidth
+      }}
+      className="absolute top-1/2 left-1/2 -ml-[calc(var(--cf-w)/2)] -mt-[146px] sm:-mt-[154px] will-change-transform"
+    >
+      <motion.div
+        style={{
+          transformPerspective: 920,
+          rotateY,
+          scale,
+          opacity,
+          transformStyle: 'preserve-3d'
+        }}
+        className="relative w-full will-change-transform"
+      >
+        {/* Rising Frosted Study Index Tab (reveals smoothly when this card reaches center) */}
+        <motion.div
+          aria-hidden="true"
+          style={{ y: tabY, opacity: tabOpacity }}
+          className="pa-coverflow-tab pointer-events-none absolute top-0 left-5 right-5 h-9 px-4 rounded-t-xl border border-b-0 flex items-center justify-between text-[11.5px] font-bold tracking-wide"
+        >
+          <span className={`truncate ${item.accentText}`}>{item.badge}</span>
+          <span className="font-mono tabular-nums text-[#94a3b8] shrink-0">
+            {cardNumber} / {String(total).padStart(2, '0')}
+          </span>
+        </motion.div>
+
+        {/* Main 3D Coverflow Study Card */}
+        <button
+          type="button"
+          data-centered={isCentered ? 'true' : 'false'}
+          aria-current={isCentered ? 'true' : undefined}
+          onClick={() => onSelectCard(index)}
+          className={`relative z-10 w-full min-h-[292px] sm:min-h-[308px] pa-flow-card p-6 sm:p-7 rounded-2xl border flex flex-col items-start justify-between text-left group ${
+            isCentered && !canLaunch ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
+          }`}
+        >
+          <div className="flex flex-col items-start w-full">
+            <div className="w-full flex items-center justify-between gap-3 mb-5">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-11 h-11 rounded-xl shrink-0 ${item.accentBg}`}>
+                  <span className="material-symbols-outlined text-[22px]">
+                    {item.icon}
+                  </span>
+                </div>
+                <span className={`text-[14px] font-bold tracking-wide truncate ${item.accentText}`}>
+                  {item.badge}
+                </span>
+              </div>
+              <span className="font-mono tabular-nums text-xs font-bold text-[#cbd5e1] opacity-85 shrink-0">
+                {cardNumber}
+              </span>
+            </div>
+
+            <h3 className="text-[19px] sm:text-[21px] leading-[1.26] font-extrabold text-[#F8FAFC] tracking-[-0.015em] mb-2.5 group-hover:text-[#ffc174] transition-colors">
+              {item.title}
+            </h3>
+
+            <p className="text-[15.5px] sm:text-[16.5px] font-medium leading-[1.62] text-[#dce6f4]">
+              {item.description}
+            </p>
+          </div>
+
+          {statusVariant === 'live' ? (
+            <div className="w-full mt-6 pt-4 border-t border-slate-300/45 dark:border-white/[0.1] flex items-center justify-between text-[14.5px] font-bold text-[#56e5a9]">
+              <span>{item.footerLabel || 'Open in Study Space'}</span>
+              <span className="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:translate-x-1">
+                arrow_forward
+              </span>
+            </div>
+          ) : (
+            <div className="w-full mt-6 pt-4 border-t border-slate-300/45 dark:border-white/[0.1] flex items-center justify-between text-[14.5px] font-bold text-[#ffc174]">
+              <span>In Development · Coming Soon</span>
+              <span className="material-symbols-outlined text-[17px] opacity-85">schedule</span>
+            </div>
+          )}
+        </button>
+      </motion.div>
+    </motion.div>
+  );
+};
+
+interface CoverflowCarouselProps {
+  items: FlowShowcaseCardItem[];
   prefersReducedMotion: boolean;
   ariaLabel: string;
   statusVariant: 'live' | 'upcoming';
-  autoSlideMs?: number;
+  pauseMs?: number;
+  initialIndex?: number;
 }
 
-function FeatureSnapCarousel({
+function CoverflowCarousel({
   items,
-  filterKey,
-  darkMode,
   prefersReducedMotion,
   ariaLabel,
   statusVariant,
-  autoSlideMs = 3800
-}: FeatureSnapCarouselProps) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const rafRef = useRef<number | null>(null);
-  const touchHoldTimerRef = useRef<number | null>(null);
+  pauseMs = 3100,
+  initialIndex = 0
+}: CoverflowCarouselProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const animRef = useRef<AnimationPlaybackControls | null>(null);
+  const dragStateRef = useRef<{
+    active: boolean;
+    startX: number;
+    startPos: number;
+    lastX: number;
+    lastTime: number;
+    velocityX: number;
+    moved: boolean;
+  }>({
+    active: false,
+    startX: 0,
+    startPos: 0,
+    lastX: 0,
+    lastTime: 0,
+    velocityX: 0,
+    moved: false
+  });
 
-  const [activeStop, setActiveStop] = useState(0);
-  const [snapCount, setSnapCount] = useState(1);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isTouching, setIsTouching] = useState(false);
-  const [isFocusedWithin, setIsFocusedWithin] = useState(false);
-  const [isInView, setIsInView] = useState(false);
+  const [stageWidth, setStageWidth] = useState(1120);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const [centeredIndex, setCenteredIndex] = useState(initialIndex % Math.max(1, items.length));
 
-  const metricsRef = useRef({ stepPx: 0, maxScroll: 0, maxStopIdx: 0 });
-  const activeStopRef = useRef(0);
-  activeStopRef.current = activeStop;
+  const isCompact = stageWidth < 640;
+  const isMedium = stageWidth >= 640 && stageWidth < 1024;
+  const cardWidth = isCompact ? Math.min(300, Math.max(255, stageWidth - 48)) : isMedium ? 360 : 400;
+  const slotSpan = isCompact ? 260 : isMedium ? 310 : 350;
+  const slotSpanRef = useRef(slotSpan);
+  const prevSlotSpanRef = useRef(slotSpan);
 
-  const measureTrack = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const cards = track.querySelectorAll<HTMLElement>('[data-carousel-card="true"]');
-    if (cards.length <= 1) {
-      metricsRef.current = { stepPx: track.clientWidth, maxScroll: 0, maxStopIdx: 0 };
-      setSnapCount(1);
-      setActiveStop(0);
-      return;
+  const trackPosition = useMotionValue(initialIndex * slotSpan);
+
+  // Preserve the currently centered slot cleanly across viewport resizes
+  useEffect(() => {
+    const prevSpan = prevSlotSpanRef.current;
+    if (prevSpan !== slotSpan) {
+      const currentSlot = trackPosition.get() / prevSpan;
+      animRef.current?.stop();
+      trackPosition.set(currentSlot * slotSpan);
+      prevSlotSpanRef.current = slotSpan;
     }
+    slotSpanRef.current = slotSpan;
+  }, [slotSpan, trackPosition]);
 
-    const stepPx = Math.max(1, cards[1].offsetLeft - cards[0].offsetLeft);
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const maxStopIdx = maxScroll <= 4 ? 0 : Math.max(1, Math.round(maxScroll / stepPx));
-    metricsRef.current = { stepPx, maxScroll, maxStopIdx };
-    setSnapCount(maxStopIdx + 1);
-
-    const nextStop =
-      maxStopIdx === 0
-        ? 0
-        : track.scrollLeft >= maxScroll - 6
-          ? maxStopIdx
-          : Math.min(maxStopIdx, Math.max(0, Math.round(track.scrollLeft / stepPx)));
-    setActiveStop(nextStop);
+  // Measure container width responsively
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const updateWidth = () => setStageWidth(el.clientWidth || 1120);
+    updateWidth();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateWidth);
+      return () => window.removeEventListener('resize', updateWidth);
+    }
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
-  const scrollToStop = useCallback(
-    (targetIdx: number) => {
-      const track = trackRef.current;
-      if (!track) return;
-      const { stepPx, maxScroll, maxStopIdx } = metricsRef.current;
-      if (maxStopIdx <= 0) return;
-
-      const wrappedIdx =
-        targetIdx < 0 ? maxStopIdx : targetIdx > maxStopIdx ? 0 : targetIdx;
-      const left =
-        wrappedIdx === 0
-          ? 0
-          : wrappedIdx >= maxStopIdx
-            ? maxScroll
-            : Math.min(maxScroll, wrappedIdx * stepPx);
-
-      track.scrollTo({
-        left,
-        behavior: prefersReducedMotion ? 'auto' : 'smooth'
-      });
-      setActiveStop(wrappedIdx);
-    },
-    [prefersReducedMotion]
-  );
-
-  // Reset scroll position cleanly whenever the category filter tab switches
+  // Only auto-advance while visible in the viewport
   useEffect(() => {
-    const track = trackRef.current;
-    if (track) {
-      track.scrollTo({ left: 0, behavior: 'auto' });
-    }
-    setActiveStop(0);
-    const id = window.requestAnimationFrame(measureTrack);
-    return () => window.cancelAnimationFrame(id);
-  }, [filterKey, items.length, measureTrack]);
-
-  // Re-measure on container resize so responsive breakpoints always compute exact snap stops
-  useEffect(() => {
-    measureTrack();
-    const track = trackRef.current;
-    if (!track || typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', measureTrack);
-      return () => window.removeEventListener('resize', measureTrack);
-    }
-    const ro = new ResizeObserver(() => measureTrack());
-    ro.observe(track);
-    return () => ro.disconnect();
-  }, [measureTrack, items.length]);
-
-  // Only run auto-slide while the carousel section is actually visible in the viewport
-  useEffect(() => {
-    const el = wrapperRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setIsInView(true);
-      return;
-    }
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(
-      (entries) => {
-        setIsInView(Boolean(entries[0]?.isIntersecting));
-      },
+      (entries) => setIsInView(Boolean(entries[0]?.isIntersecting)),
       { threshold: 0.2 }
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // Gentle auto-slide that pauses on hover, touch, keyboard focus, hidden tab, or reduced motion
+  // Keep centeredIndex synced with continuous trackPosition
   useEffect(() => {
-    if (
-      prefersReducedMotion ||
-      snapCount <= 1 ||
-      isHovered ||
-      isTouching ||
-      isFocusedWithin ||
-      !isInView
-    ) {
-      return;
-    }
+    const unsubscribe = trackPosition.on('change', (latest) => {
+      const n = items.length;
+      if (n <= 0) return;
+      const rawIdx = Math.round(latest / slotSpanRef.current);
+      const modIdx = ((rawIdx % n) + n) % n;
+      setCenteredIndex((prev) => (prev === modIdx ? prev : modIdx));
+    });
+    return () => unsubscribe();
+  }, [trackPosition, items.length]);
+
+  const animateToSlot = useCallback(
+    (targetSlot: number, duration = 0.78) => {
+      animRef.current?.stop();
+      const targetPos = targetSlot * slotSpanRef.current;
+      if (prefersReducedMotion) {
+        trackPosition.set(targetPos);
+        return;
+      }
+      animRef.current = animate(trackPosition, targetPos, {
+        duration,
+        ease: CLASSIC_EASE
+      });
+    },
+    [prefersReducedMotion, trackPosition]
+  );
+
+  // Smooth infinite auto-cycle with a readable pause on each centered card
+  useEffect(() => {
+    if (prefersReducedMotion || isPaused || !isInView || items.length <= 1) return;
     const timer = window.setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
-      scrollToStop(activeStopRef.current + 1);
-    }, autoSlideMs);
+      if (dragStateRef.current.active) return;
+      const currentSlot = Math.round(trackPosition.get() / slotSpanRef.current);
+      animateToSlot(currentSlot + 1, 0.84);
+    }, pauseMs);
     return () => window.clearInterval(timer);
-  }, [
-    prefersReducedMotion,
-    snapCount,
-    isHovered,
-    isTouching,
-    isFocusedWithin,
-    isInView,
-    autoSlideMs,
-    scrollToStop
-  ]);
+  }, [prefersReducedMotion, isPaused, isInView, items.length, pauseMs, trackPosition, animateToSlot]);
 
   useEffect(() => {
     return () => {
-      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
-      if (touchHoldTimerRef.current !== null) window.clearTimeout(touchHoldTimerRef.current);
+      animRef.current?.stop();
     };
   }, []);
 
-  const handleScroll = () => {
-    if (rafRef.current !== null) return;
-    rafRef.current = window.requestAnimationFrame(() => {
-      rafRef.current = null;
-      measureTrack();
-    });
+  const handleSelectCard = useCallback(
+    (clickedIdx: number) => {
+      if (dragStateRef.current.moved) return;
+      const n = items.length;
+      const currentSlot = Math.round(trackPosition.get() / slotSpanRef.current);
+      const currentMod = ((currentSlot % n) + n) % n;
+
+      if (clickedIdx === currentMod) {
+        const targetItem = items[clickedIdx];
+        if (statusVariant === 'live' && targetItem?.onClick) {
+          targetItem.onClick();
+        }
+        return;
+      }
+
+      // Compute shortest signed slot delta so clicking left or right fans naturally in that direction
+      let delta = clickedIdx - currentMod;
+      if (delta > n / 2) delta -= n;
+      if (delta < -n / 2) delta += n;
+      animateToSlot(currentSlot + delta, 0.68);
+    },
+    [items, statusVariant, trackPosition, animateToSlot]
+  );
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    animRef.current?.stop();
+    setIsPaused(true);
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startPos: trackPosition.get(),
+      lastX: e.clientX,
+      lastTime: performance.now(),
+      velocityX: 0,
+      moved: false
+    };
   };
 
-  const handleTouchStart = () => {
-    if (touchHoldTimerRef.current !== null) {
-      window.clearTimeout(touchHoldTimerRef.current);
-      touchHoldTimerRef.current = null;
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag.active) return;
+    const dx = e.clientX - drag.startX;
+    if (!drag.moved && Math.abs(dx) > 6) {
+      drag.moved = true;
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer capture is unavailable on this input device
+      }
     }
-    setIsTouching(true);
+    const now = performance.now();
+    const dt = Math.max(8, now - drag.lastTime);
+    drag.velocityX = (e.clientX - drag.lastX) / dt;
+    drag.lastX = e.clientX;
+    drag.lastTime = now;
+    trackPosition.set(drag.startPos - dx * 1.15);
   };
 
-  const handleTouchEnd = () => {
-    if (touchHoldTimerRef.current !== null) {
-      window.clearTimeout(touchHoldTimerRef.current);
+  const finishDrag = () => {
+    const drag = dragStateRef.current;
+    if (!drag.active) return;
+    drag.active = false;
+    if (drag.moved) {
+      const projected = trackPosition.get() - drag.velocityX * 160;
+      const targetSlot = Math.round(projected / slotSpanRef.current);
+      animateToSlot(targetSlot, 0.62);
+      // Reset moved flag after click phase so genuine drags do not accidentally launch a card
+      window.setTimeout(() => {
+        dragStateRef.current.moved = false;
+      }, 60);
     }
-    touchHoldTimerRef.current = window.setTimeout(() => {
-      setIsTouching(false);
-    }, 3200);
+    setIsPaused(false);
   };
-
-  const arrowBtnClass = darkMode
-    ? 'bg-[#0d1c2d]/92 hover:bg-[#152a42] text-[#F8FAFC] hover:text-[#ffc174] border-white/15 hover:border-amber-400/55 shadow-[0_10px_28px_-6px_rgba(0,0,0,0.65)]'
-    : 'bg-white/90 hover:bg-white text-slate-800 hover:text-amber-700 border-white hover:border-amber-300 shadow-[0_10px_24px_-6px_rgba(15,35,66,0.16)]';
 
   return (
     <div
-      ref={wrapperRef}
+      ref={stageRef}
       role="region"
       aria-roledescription="carousel"
       aria-label={ariaLabel}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd}
-      onFocusCapture={() => setIsFocusedWithin(true)}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => {
+        finishDrag();
+        setIsPaused(false);
+      }}
+      onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          setIsFocusedWithin(false);
+          setIsPaused(false);
         }
       }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
       onKeyDown={(e) => {
-        if (e.key === 'ArrowLeft') {
+        if (e.key === 'ArrowRight') {
           e.preventDefault();
-          scrollToStop(activeStopRef.current - 1);
-        } else if (e.key === 'ArrowRight') {
+          animateToSlot(Math.round(trackPosition.get() / slotSpanRef.current) + 1, 0.66);
+        } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          scrollToStop(activeStopRef.current + 1);
+          animateToSlot(Math.round(trackPosition.get() / slotSpanRef.current) - 1, 0.66);
         }
       }}
-      className="relative w-full select-text"
+      style={{ '--cf-w': `${cardWidth}px` } as React.CSSProperties}
+      className="pa-coverflow-mask relative w-full h-[388px] sm:h-[408px] pt-8 select-none cursor-grab active:cursor-grabbing"
     >
-      {/* Desktop Floating Side Navigation Arrows (md+) */}
-      {snapCount > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={() => scrollToStop(activeStop - 1)}
-            aria-label="Previous feature card"
-            title="Previous"
-            className={`hidden md:flex absolute -left-4 lg:-left-5 top-[44%] -translate-y-1/2 z-20 w-10 h-10 rounded-full border backdrop-blur-xl items-center justify-center cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 ${arrowBtnClass}`}
-          >
-            <span className="material-symbols-outlined text-[20px]">chevron_left</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToStop(activeStop + 1)}
-            aria-label="Next feature card"
-            title="Next"
-            className={`hidden md:flex absolute -right-4 lg:-right-5 top-[44%] -translate-y-1/2 z-20 w-10 h-10 rounded-full border backdrop-blur-xl items-center justify-center cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 ${arrowBtnClass}`}
-          >
-            <span className="material-symbols-outlined text-[20px]">chevron_right</span>
-          </button>
-        </>
-      )}
-
-      {/* Horizontal Snap Scroll Track (1 card + peek on mobile, 2 on sm, 3 on lg+) */}
-      <div
-        ref={trackRef}
-        onScroll={handleScroll}
-        className="w-full overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory flex items-stretch gap-4 sm:gap-5 py-2.5 px-1"
-      >
-        {items.map((item, idx) => (
-          <motion.div
-            key={`${filterKey}-${item.title}`}
-            data-carousel-card="true"
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              opacity: { duration: 0.28, delay: Math.min(idx, 3) * 0.04, ease: CLASSIC_EASE },
-              y: { duration: 0.28, delay: Math.min(idx, 3) * 0.04, ease: CLASSIC_EASE }
-            }}
-            className="w-[85%] min-[420px]:w-[78%] sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] shrink-0 snap-center sm:snap-start pa-glass-card pa-card-lift p-5 sm:p-6 rounded-2xl border flex flex-col items-center justify-between text-center group"
-          >
-            <div className="flex flex-col items-center w-full">
-              <div className="flex flex-col items-center gap-2 mb-3">
-                <div
-                  className={`w-11 h-11 rounded-xl ${item.accentBg} ${item.accentText} flex items-center justify-center shrink-0`}
-                >
-                  <span className="material-symbols-outlined text-[22px]">{item.icon}</span>
-                </div>
-                <span
-                  className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/40 dark:bg-white/[0.05] border border-white/60 dark:border-white/[0.08] ${item.accentText}`}
-                >
-                  {item.badge}
-                </span>
-              </div>
-
-              <h3 className="text-[15.5px] leading-[22px] font-bold text-[#F8FAFC] mb-1.5">
-                {item.title}
-              </h3>
-
-              <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
-                {item.description}
-              </p>
-            </div>
-
-            {statusVariant === 'live' ? (
-              <div className="w-full mt-5 pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-[#56e5a9]">
-                <span className="material-symbols-outlined text-[15px]">check_circle</span>
-                <span>Included in Dashboard</span>
-              </div>
-            ) : (
-              <div className="w-full mt-5 pt-3 border-t border-slate-300/40 dark:border-white/[0.07] flex items-center justify-center gap-1.5 text-xs font-bold text-[#ffc174]">
-                <span>Coming Soon</span>
-                <span className="material-symbols-outlined text-[16px]">schedule</span>
-              </div>
-            )}
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Bottom Unified Carousel Control Bar: Prev Arrow + Morphing Pill Indicators + Slide Counter + Next Arrow */}
-      {snapCount > 1 && (
-        <div className="mt-3.5 flex items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => scrollToStop(activeStop - 1)}
-            aria-label="Scroll carousel left"
-            className={`w-8 h-8 rounded-full border backdrop-blur-xl flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95 shrink-0 ${arrowBtnClass}`}
-          >
-            <span className="material-symbols-outlined text-[17px]">chevron_left</span>
-          </button>
-
-          <div
-            role="tablist"
-            aria-label={`${ariaLabel} slides`}
-            className="pa-glass-pill px-3 py-1.5 rounded-full border inline-flex items-center gap-1.5"
-          >
-            {Array.from({ length: snapCount }, (_, stopIdx) => {
-              const isCurrent = activeStop === stopIdx;
-              return (
-                <button
-                  key={stopIdx}
-                  type="button"
-                  role="tab"
-                  aria-selected={isCurrent}
-                  aria-label={`Go to slide ${stopIdx + 1} of ${snapCount}`}
-                  onClick={() => scrollToStop(stopIdx)}
-                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                    isCurrent
-                      ? 'w-6 bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] shadow-[0_0_10px_rgba(245,158,11,0.75)]'
-                      : darkMode
-                        ? 'w-2 bg-white/25 hover:bg-white/50'
-                        : 'w-2 bg-slate-400/50 hover:bg-amber-600/70'
-                  }`}
-                />
-              );
-            })}
-            <span
-              className={`ml-1.5 pl-2 border-l text-[10.5px] font-mono font-bold tabular-nums ${
-                darkMode
-                  ? 'border-white/15 text-[#94a3b8]'
-                  : 'border-slate-300/80 text-slate-600'
-              }`}
-            >
-              {activeStop + 1}/{snapCount}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => scrollToStop(activeStop + 1)}
-            aria-label="Scroll carousel right"
-            className={`w-8 h-8 rounded-full border backdrop-blur-xl flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95 shrink-0 ${arrowBtnClass}`}
-          >
-            <span className="material-symbols-outlined text-[17px]">chevron_right</span>
-          </button>
-        </div>
-      )}
+      {items.map((item, idx) => (
+        <CoverflowCard
+          key={item.title}
+          item={item}
+          index={idx}
+          total={items.length}
+          trackPosition={trackPosition}
+          slotSpan={slotSpan}
+          cardWidth={cardWidth}
+          isCompact={isCompact}
+          isCentered={centeredIndex === idx}
+          statusVariant={statusVariant}
+          onSelectCard={handleSelectCard}
+        />
+      ))}
     </div>
   );
 }
@@ -427,26 +516,21 @@ export default function HomeView({
   onLaunchSpom,
   onSelectSpomCurriculum,
   spomMidSections,
-  userName,
-  onTriggerSignIn,
-  onTriggerSignOut,
-  isSigningOut = false,
   darkMode = true,
   onToggleDarkMode
 }: HomeViewProps) {
-  const [spomFilter, setSpomFilter] = useState<'all' | 'revision' | 'practice'>('all');
-  const [upcomingFilter, setUpcomingFilter] = useState<'all' | 'core' | 'syllabus'>('all');
   const [founderImgLoaded, setFounderImgLoaded] = useState(false);
+  const [founderImgFailed, setFounderImgFailed] = useState(false);
   const [activePrepStep, setActivePrepStep] = useState<number>(0);
   const [hoveredPrepStep, setHoveredPrepStep] = useState<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
-  // Sequential one-after-the-other blink across the 4 steps in "How You Prepare Here"
+  // Gentle sequential step highlight across the 4 steps in "How You Prepare Here"
   useEffect(() => {
     if (prefersReducedMotion || hoveredPrepStep !== null) return;
     const timer = window.setInterval(() => {
       setActivePrepStep((prev) => (prev + 1) % 4);
-    }, 1500);
+    }, 2200);
     return () => window.clearInterval(timer);
   }, [prefersReducedMotion, hoveredPrepStep]);
 
@@ -457,13 +541,6 @@ export default function HomeView({
     damping: 28,
     restDelta: 0.001
   });
-
-  const cardSurfaceBg = darkMode ? '#0d1c2d' : 'rgba(255, 255, 255, 0.56)';
-  const cardSurfaceHoverBg = darkMode ? '#122131' : 'rgba(255, 255, 255, 0.84)';
-  const secondaryBtnBg = darkMode ? '#122131' : 'rgba(255, 255, 255, 0.62)';
-  const secondaryBtnHoverBg = darkMode ? '#172a3e' : 'rgba(255, 255, 255, 0.88)';
-  const secondaryBtnText = darkMode ? '#d4e4fa' : '#0f172a';
-  const secondaryBtnHoverText = darkMode ? '#ffc174' : '#b45309';
 
   const launchSpom: SpomLaunchHandler = (tab = 'dashboard', subject, options) => {
     if (onLaunchSpom) {
@@ -481,29 +558,9 @@ export default function HomeView({
     }
   };
 
-  // Filtered arrays eliminate faded/empty placeholder rows when switching category tabs
-  const filterCounts = {
-    spomAll: 8,
-    spomPractice: 4,
-    spomRevision: 4,
-    upcomingAll: 8,
-    upcomingCore: 4,
-    upcomingSyllabus: 4
-  };
-
   const isRevealPhase = true;
 
-  const liveSpomWorkbenches: {
-    title: string;
-    badge: string;
-    description: string;
-    footerLabel: string;
-    icon: string;
-    accentText: string;
-    accentBg: string;
-    category: 'revision' | 'practice';
-    onClick: () => void;
-  }[] = [
+  const liveSpomWorkbenches: FlowShowcaseCardItem[] = [
     {
       title: 'Case Scenarios & Chapter MCQs',
       badge: '80+ Cases · 800+ MCQs',
@@ -511,9 +568,8 @@ export default function HomeView({
         'Solve multi-question case scenarios and chapter MCQs with clear explanations and common exam-mistake notes.',
       footerLabel: 'Practise Questions',
       icon: 'quiz',
-      accentText: darkMode ? 'text-[#f59e0b]' : 'text-amber-700',
+      accentText: darkMode ? 'text-[#f59e0b]' : 'text-[#7c2d08]',
       accentBg: 'pa-tile pa-tile-amber',
-      category: 'practice',
       onClick: () => launchSpom('practice', undefined, { practiceView: 'cases' })
     },
     {
@@ -523,21 +579,19 @@ export default function HomeView({
         'Read short, to-the-point chapter summaries along with statutory time-limit and penalty tables for quick revision.',
       footerLabel: 'Read Notes',
       icon: 'menu_book',
-      accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
+      accentText: darkMode ? 'text-[#ffc174]' : 'text-[#7c2d08]',
       accentBg: 'pa-tile pa-tile-amber',
-      category: 'revision',
       onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
     },
     {
       title: 'Timed Mock Tests',
-      badge: 'CBT Format',
+      badge: 'CBT Exam Format',
       description:
-        'Sit for a timed mock exam with a question palette, review flags, and a chapter-wise score breakdown at the end.',
+        'Sit for a timed mock exam with a live question palette, review flags, and a chapter-wise score breakdown at the end.',
       footerLabel: 'Start Mock Test',
       icon: 'timer',
-      accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
+      accentText: darkMode ? 'text-[#7bd0ff]' : 'text-[#075985]',
       accentBg: 'pa-tile pa-tile-sky',
-      category: 'practice',
       onClick: () => launchSpom('mock')
     },
     {
@@ -547,45 +601,41 @@ export default function HomeView({
         'Flip cards to recall section numbers, limits, and costing formulas, and mark each card as known or needs review.',
       footerLabel: 'Flip Flashcards',
       icon: 'style',
-      accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
+      accentText: darkMode ? 'text-[#56e5a9]' : 'text-[#064e3b]',
       accentBg: 'pa-tile pa-tile-emerald',
-      category: 'revision',
       onClick: () => launchSpom('revision', undefined, { revisionView: 'flashcards' })
     },
     {
       title: 'Formula & Limit Calculators',
       badge: '9 Calculators',
       description:
-        'Change numbers to see how costing formulas behave or check Companies Act, SEBI, and IBC threshold rules.',
+        'Adjust numbers to see how costing formulas behave or verify Companies Act, SEBI, and IBC statutory threshold rules.',
       footerLabel: 'Try Calculators',
       icon: 'calculate',
-      accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
+      accentText: darkMode ? 'text-[#7bd0ff]' : 'text-[#075985]',
       accentBg: 'pa-tile pa-tile-sky',
-      category: 'practice',
       onClick: () => launchSpom('sandbox')
     },
     {
       title: 'Chapter Progress Tracker',
-      badge: 'Progress View',
+      badge: 'Accuracy View',
       description:
-        'See how many questions you have solved, where your accuracy drops, and which chapters are still pending.',
+        'See how many questions you have solved, where your accuracy drops, and which chapters are still pending revision.',
       footerLabel: 'Check Progress',
       icon: 'insights',
-      accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
+      accentText: darkMode ? 'text-[#56e5a9]' : 'text-[#064e3b]',
       accentBg: 'pa-tile pa-tile-emerald',
-      category: 'practice',
       onClick: () => launchSpom('dashboard')
     },
     {
       title: 'Bookmarked Questions & Notepad',
       badge: 'Quick Review',
       description:
-        'Save tough questions to revisit the night before your exam and keep rough notes alongside your reading.',
+        'Save tough questions to revisit the night before your exam and keep rough notes right alongside your reading.',
       footerLabel: 'View Saved Questions',
       icon: 'bookmarks',
-      accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
+      accentText: darkMode ? 'text-[#ffc174]' : 'text-[#7c2d08]',
       accentBg: 'pa-tile pa-tile-amber',
-      category: 'revision',
       onClick: () => launchSpom('practice', undefined, { practiceView: 'saved' })
     },
     {
@@ -595,31 +645,21 @@ export default function HomeView({
         'Download clean A4 PDFs of chapter summaries, formula sheets, and case scenarios whenever you prefer reading offline.',
       footerLabel: 'Download PDFs',
       icon: 'picture_as_pdf',
-      accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
+      accentText: darkMode ? 'text-[#56e5a9]' : 'text-[#064e3b]',
       accentBg: 'pa-tile pa-tile-emerald',
-      category: 'revision',
       onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
     }
   ];
 
-  const upcomingCaCmaModules: {
-    title: string;
-    badge: string;
-    description: string;
-    icon: string;
-    accentText: string;
-    accentBg: string;
-    category: 'core' | 'syllabus';
-  }[] = [
+  const upcomingCaCmaModules: FlowShowcaseCardItem[] = [
     {
       title: 'Study Timer',
       badge: 'Daily Log',
       description:
         'Log actual study hours while watching classes or solving problems without switching tabs.',
       icon: 'timelapse',
-      accentText: darkMode ? 'text-[#f59e0b]' : 'text-amber-700',
-      accentBg: 'pa-tile pa-tile-amber',
-      category: 'core'
+      accentText: darkMode ? 'text-[#f59e0b]' : 'text-[#7c2d08]',
+      accentBg: 'pa-tile pa-tile-amber'
     },
     {
       title: 'Daily Study & 1.5-Day Planner',
@@ -627,9 +667,8 @@ export default function HomeView({
       description:
         'Break your syllabus into realistic daily targets and build a clear 1.5-day plan before each paper.',
       icon: 'calendar_today',
-      accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
-      accentBg: 'pa-tile pa-tile-amber',
-      category: 'core'
+      accentText: darkMode ? 'text-[#ffc174]' : 'text-[#7c2d08]',
+      accentBg: 'pa-tile pa-tile-amber'
     },
     {
       title: 'R1 to R3 Revision Log',
@@ -637,9 +676,8 @@ export default function HomeView({
       description:
         'Mark each chapter from first reading through three full revisions so nothing slips before exams.',
       icon: 'insights',
-      accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
-      accentBg: 'pa-tile pa-tile-emerald',
-      category: 'syllabus'
+      accentText: darkMode ? 'text-[#56e5a9]' : 'text-[#064e3b]',
+      accentBg: 'pa-tile pa-tile-emerald'
     },
     {
       title: 'Summary Notes & Lecture Links',
@@ -647,9 +685,8 @@ export default function HomeView({
       description:
         'Keep short statutory notes and your go-to faculty revision video links together chapter by chapter.',
       icon: 'menu_book',
-      accentText: darkMode ? 'text-[#ffc174]' : 'text-amber-700',
-      accentBg: 'pa-tile pa-tile-amber',
-      category: 'syllabus'
+      accentText: darkMode ? 'text-[#ffc174]' : 'text-[#7c2d08]',
+      accentBg: 'pa-tile pa-tile-amber'
     },
     {
       title: 'Past Papers, RTPs & MTPs',
@@ -657,9 +694,8 @@ export default function HomeView({
       description:
         'Practise past exam questions, RTPs, and MTPs sorted by chapter, and star tough ones for final review.',
       icon: 'library_books',
-      accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
-      accentBg: 'pa-tile pa-tile-sky',
-      category: 'syllabus'
+      accentText: darkMode ? 'text-[#7bd0ff]' : 'text-[#075985]',
+      accentBg: 'pa-tile pa-tile-sky'
     },
     {
       title: 'Timed Writing & MCQ Practice',
@@ -667,9 +703,8 @@ export default function HomeView({
       description:
         'Practise MCQs, case scenarios, and timed descriptive questions to improve your exam speed.',
       icon: 'history_edu',
-      accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
-      accentBg: 'pa-tile pa-tile-sky',
-      category: 'syllabus'
+      accentText: darkMode ? 'text-[#7bd0ff]' : 'text-[#075985]',
+      accentBg: 'pa-tile pa-tile-sky'
     },
     {
       title: 'Quick Section & Standard Lookup',
@@ -677,9 +712,8 @@ export default function HomeView({
       description:
         'Find any Accounting Standard, Auditing Standard, tax section, or chapter in seconds.',
       icon: 'search',
-      accentText: darkMode ? 'text-[#7bd0ff]' : 'text-sky-700',
-      accentBg: 'pa-tile pa-tile-sky',
-      category: 'core'
+      accentText: darkMode ? 'text-[#7bd0ff]' : 'text-[#075985]',
+      accentBg: 'pa-tile pa-tile-sky'
     },
     {
       title: 'Break Timer & Study Group',
@@ -687,24 +721,23 @@ export default function HomeView({
       description:
         'Take timed breaks, track rest during long study months, and stay accountable with peers.',
       icon: 'self_improvement',
-      accentText: darkMode ? 'text-[#56e5a9]' : 'text-emerald-700',
-      accentBg: 'pa-tile pa-tile-emerald',
-      category: 'core'
+      accentText: darkMode ? 'text-[#56e5a9]' : 'text-[#064e3b]',
+      accentBg: 'pa-tile pa-tile-emerald'
     }
   ];
 
   return (
     <div
       className={`relative flex flex-col w-full font-sans antialiased selection:bg-[#f59e0b] selection:text-[#472a00] overflow-x-clip app-min-dvh bg-transparent ${
-        darkMode ? 'text-[#d4e4fa]' : 'text-[#0f172a]'
+        darkMode ? 'text-[#e2e8f0]' : 'text-[#04152b]'
       }`}
     >
-      {/* Unified Continuous Full-Page Glass Ambient Halos (never clipped between logo & hero) */}
+      {/* Unified Continuous Full-Page Glass Ambient Halos — Identical Vibrant Goldish-Orange Blush in Light Mode, Original Multi-Tone in Dark Mode */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="pa-ambient-glow absolute -top-28 left-[5%] w-[44rem] h-[28rem] rounded-full bg-[#2563eb]/[0.19] dark:bg-[#2563eb]/[0.18] blur-3xl" />
-        <div className="pa-ambient-glow absolute -top-8 right-[4%] w-[40rem] h-[26rem] rounded-full bg-[#ca942e]/[0.21] dark:bg-[#d99e38]/[0.14] blur-3xl" />
-        <div className="pa-ambient-glow absolute top-[50%] -left-16 w-[36rem] h-[24rem] rounded-full bg-[#ca942e]/[0.13] dark:bg-[#0284c7]/[0.11] blur-3xl" />
-        <div className="pa-ambient-glow absolute bottom-4 right-[10%] w-[42rem] h-[26rem] rounded-full bg-[#1e40af]/[0.16] dark:bg-[#4f46e5]/[0.14] blur-3xl" />
+        <div className="pa-ambient-glow absolute -top-28 left-[4%] w-[46rem] h-[30rem] rounded-full bg-transparent dark:bg-[#2563eb]/[0.22] blur-3xl" />
+        <div className="pa-ambient-glow absolute -top-16 right-[0%] w-[54rem] h-[38rem] rounded-full bg-[#ff8a14]/[0.34] dark:bg-[#d99e38]/[0.18] blur-3xl" />
+        <div className="pa-ambient-glow absolute top-[48%] -left-16 w-[44rem] h-[30rem] rounded-full bg-[#ffa229]/[0.24] dark:bg-[#0284c7]/[0.15] blur-3xl" />
+        <div className="pa-ambient-glow absolute bottom-4 right-[8%] w-[44rem] h-[28rem] rounded-full bg-transparent dark:bg-[#4f46e5]/[0.18] blur-3xl" />
       </div>
 
       {/* Classic Top Reading / Scroll Progress Hairline */}
@@ -715,7 +748,7 @@ export default function HomeView({
         />
       )}
 
-      {/* Top BrandMark Showcase + Theme Switcher & Sign In / Dashboard Button (Seamless Single-Canvas Header) */}
+      {/* Top BrandMark Showcase + Theme Switcher */}
       <div className="relative z-[100] w-full pt-[max(1.25rem,env(safe-area-inset-top,0px))] sm:pt-7 pb-2 sm:pb-3 px-4 sm:px-10 lg:px-14 xl:px-20 flex flex-col items-center justify-center bg-transparent">
         <div className="w-full max-w-7xl mx-auto relative flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
           <div className="flex flex-col items-center justify-center">
@@ -741,21 +774,33 @@ export default function HomeView({
             }`}
           >
             {onToggleDarkMode && (
-              <button
+              <motion.button
                 type="button"
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 450, damping: 26 }}
                 onClick={(e) => {
                   e.stopPropagation();
                   onToggleDarkMode(e);
                 }}
-                className="pa-glass-pill h-11 px-3.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 text-[#020617] dark:text-[#F8FAFC] hover:scale-[1.02]"
+                className="pa-glass-pill h-11 px-4 rounded-xl border text-[13px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 text-slate-900 dark:text-[#F8FAFC]"
                 title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               >
-                <span className={`material-symbols-outlined text-[18px] ${darkMode ? 'text-[#f59e0b]' : 'text-[#78350f]'}`}>
-                  {darkMode ? 'light_mode' : 'dark_mode'}
-                </span>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={darkMode ? 'light' : 'dark'}
+                    initial={prefersReducedMotion ? false : { rotate: -35, opacity: 0, scale: 0.7 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={prefersReducedMotion ? undefined : { rotate: 35, opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.18, ease: CLASSIC_EASE }}
+                    className="material-symbols-outlined text-[18px] text-[#7c2d08] dark:text-[#f59e0b]"
+                  >
+                    {darkMode ? 'light_mode' : 'dark_mode'}
+                  </motion.span>
+                </AnimatePresence>
                 <span className="hidden md:inline">{darkMode ? 'Light' : 'Dark'}</span>
-              </button>
+              </motion.button>
             )}
           </div>
         </div>
@@ -773,34 +818,33 @@ export default function HomeView({
             MAIN FOCUS ON TOP: PUBLISHED & LIVE CA FINAL SPOM SET A & SET B SUITE
             ===================================================================== */}
 
-        {/* TOP SECTION 1: Full-Width Centered Hero Header + Compact Symmetrical Glass Workspace Row */}
-        <section className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 pt-3 sm:pt-5 pb-10 sm:pb-12">
-          <div className="max-w-7xl mx-auto flex flex-col gap-7 sm:gap-8">
-            {/* 1A. FULL-WIDTH CENTERED MAIN HERO HEADER (Two-line main heading just like earlier) */}
-            <div className="w-full flex flex-col items-center text-center gap-3.5">
-              <motion.div
+        {/* TOP SECTION 1: Commanding Centered Editorial Hero + 2x2 Workflow Block */}
+        <section className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 pt-5 sm:pt-8 pb-12 sm:pb-16">
+          <div className="max-w-6xl mx-auto flex flex-col items-center gap-9 sm:gap-11">
+            {/* 1A. FULL-WIDTH CENTERED HERO HEADER + PRIMARY CTA BELOW TEXT */}
+            <div className="w-full flex flex-col items-center text-center gap-4 sm:gap-5">
+              <motion.p
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
                 transition={{ duration: 0.52, delay: 0.04, ease: CLASSIC_EASE }}
-                className="pa-glass-pill px-3.5 sm:px-4 py-1.5 rounded-full border inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] sm:text-xs font-semibold tracking-wide max-w-full"
+                className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[14px] sm:text-[15px] font-bold tracking-wide max-w-full"
               >
-                <span className="inline-flex items-center gap-1.5 text-[#56e5a9]">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse shrink-0" />
-                  <span>Now Open · CA Final SPOM Set A &amp; Set B</span>
+                <span className="text-[#56e5a9]">
+                  Now Open · CA Final SPOM Set A &amp; Set B
                 </span>
-                <span className="hidden sm:inline text-slate-400 dark:text-slate-500" aria-hidden="true">·</span>
+                <span className="hidden sm:inline text-[#5c3d1e] dark:text-white/35" aria-hidden="true">/</span>
                 <span className="text-[#ffc174]">Chapter Notes · Case MCQs · Mock Tests</span>
-              </motion.div>
+              </motion.p>
 
               <motion.h1
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                 animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
                 transition={{ duration: 0.6, delay: 0.1, ease: CLASSIC_EASE }}
-                className="w-full max-w-5xl mx-auto text-[26px] leading-[34px] min-[390px]:text-3xl sm:text-4xl lg:text-[44px] lg:leading-[52px] font-extrabold text-[#F8FAFC] sm:leading-tight tracking-[-0.025em]"
+                className="w-full max-w-5xl mx-auto text-balance text-[30px] leading-[1.14] min-[390px]:text-[34px] sm:text-[44px] lg:text-[52px] lg:leading-[1.1] font-extrabold tracking-[-0.03em]"
               >
-                <span className="sm:block">Revise notes, solve case MCQs, and</span>{' '}
-                <span className="sm:block">take timed mocks in one study space.</span>
-                <span className="block text-[#f59e0b] mt-1.5">
+                <span className="pa-hero-headline-text sm:block">Revise notes, solve case MCQs, and</span>{' '}
+                <span className="pa-hero-headline-text sm:block">take timed mocks in one study space.</span>
+                <span className="pa-hero-accent-text block mt-2">
                   Built for CA Final SPOM Set A &amp; Set B.
                 </span>
               </motion.h1>
@@ -809,383 +853,322 @@ export default function HomeView({
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
                 animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
                 transition={{ duration: 0.58, delay: 0.16, ease: CLASSIC_EASE }}
-                className="text-[15px] sm:text-[16px] leading-[26px] text-[#d8c3ad] max-w-6xl mx-auto"
+                className="text-[16.5px] sm:text-[18px] font-medium leading-[1.68] text-[#dce6f4] max-w-[1000px] mx-auto text-balance"
               >
-                Read short <strong className="text-[#F8FAFC] font-semibold">chapter summaries</strong>, practise exam-style <strong className="text-[#F8FAFC] font-semibold">case scenarios and MCQs</strong>, check legal limits and costing formulas with <strong className="text-[#F8FAFC] font-semibold">calculators and flashcards</strong>, and test yourself with <strong className="text-[#F8FAFC] font-semibold">timed mock exams</strong>.
+                Read concise <strong className="text-[#F8FAFC] font-bold">chapter summaries</strong>, practise exam-style <strong className="text-[#F8FAFC] font-bold">case scenarios and MCQs</strong>, verify statutory limits{' '}
+                <br className="hidden lg:inline" />
+                and costing formulas with <strong className="text-[#F8FAFC] font-bold">calculators and flashcards</strong>, and sit for <strong className="text-[#F8FAFC] font-bold whitespace-nowrap">timed mock exams.</strong>
               </motion.p>
+
+              {/* Centered Primary CTA directly below the hero text */}
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                transition={{ duration: 0.54, delay: 0.22, ease: CLASSIC_EASE }}
+                className="flex flex-col items-center gap-3.5 pt-2 w-full"
+              >
+                <motion.button
+                  type="button"
+                  onClick={() => launchSpom('dashboard')}
+                  animate={{
+                    backgroundColor: '#E0A33A',
+                    color: '#04152B'
+                  }}
+                  whileHover={{
+                    scale: 1.018,
+                    backgroundColor: '#C98E27',
+                    color: '#04152B'
+                  }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+                  className="pa-amber-btn w-full sm:w-auto sm:min-w-[270px] h-[54px] px-9 rounded-xl text-[16px] sm:text-[16.5px] font-extrabold flex items-center justify-center gap-2.5 group cursor-pointer whitespace-nowrap"
+                >
+                  <span>Enter Study Space</span>
+                  <span className="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">
+                    arrow_forward
+                  </span>
+                </motion.button>
+
+                <p className="text-[15px] sm:text-[16px] font-medium leading-[1.64] text-[#dce6f4] max-w-3xl mx-auto text-balance">
+                  Opens your CA Final SPOM Dashboard — browse Set A &amp; Set B notes, flashcards, and calculators right away, or sign in inside for full MCQ practice &amp; timed mock tests.
+                </p>
+              </motion.div>
             </div>
 
-            {/* 1B. BALANCED 12-COL GLASS DECK: Left Action & Study Highlights + Right Compact Zero-Void "How You Prepare Here" */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-              {/* Left Column (7 cols): Single Primary Entry CTA & 3 Centered Glass Study Highlights */}
-              <div className="lg:col-span-7 pa-glass-card rounded-2xl border p-5 sm:p-6 flex flex-col justify-between gap-4">
-                {/* Single Unified Entry Button → Dashboard */}
-                <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-                  animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                  transition={{ duration: 0.54, delay: 0.22, ease: CLASSIC_EASE }}
-                  className="flex flex-col items-center gap-3 w-full"
-                >
-                  <motion.button
-                    type="button"
-                    onClick={() => launchSpom('dashboard')}
-                    animate={{ backgroundColor: '#f59e0b', color: '#451a03' }}
-                    whileHover={{ scale: 1.015, backgroundColor: '#fbbf24', color: '#451a03' }}
-                    whileTap={{ scale: 0.985 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                    className="w-full h-14 px-6 rounded-xl text-sm sm:text-[15px] font-extrabold flex items-center justify-center gap-2.5 shadow-[0_12px_28px_-6px_rgba(245,158,11,0.52)] group cursor-pointer whitespace-nowrap"
-                  >
-                    <span className="material-symbols-outlined text-[21px]">dashboard</span>
-                    <span>Enter Study Space</span>
-                    <span className="material-symbols-outlined text-[19px] transition-transform group-hover:translate-x-1">
-                      arrow_forward
-                    </span>
-                  </motion.button>
-
-                  <p className={`text-xs text-center leading-relaxed ${darkMode ? 'text-[#d8c3ad]' : 'text-slate-600'}`}>
-                    Opens your CA Final SPOM Dashboard — browse Set A &amp; Set B notes, flashcards, and calculators right away, or sign in inside for practice &amp; mock tests.
-                  </p>
-                </motion.div>
-
-                {/* 3 Core Study Areas — Centered & Symmetrical Glass Overview Tiles */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
-                  {[
-                    {
-                      title: 'Chapter Summary Notes',
-                      sub: 'Key sections, formulas & limits',
-                      icon: 'menu_book',
-                      tile: 'pa-tile pa-tile-amber',
-                      color: 'text-[#F8FAFC]'
-                    },
-                    {
-                      title: 'Case Scenarios & MCQs',
-                      sub: '80+ case studies & 800+ MCQs',
-                      icon: 'quiz',
-                      tile: 'pa-tile pa-tile-emerald',
-                      color: 'text-[#56e5a9]'
-                    },
-                    {
-                      title: 'Timed Mocks & Cards',
-                      sub: '25-min mock · 220+ flashcards',
-                      icon: 'timer',
-                      tile: 'pa-tile pa-tile-sky',
-                      color: 'text-[#7bd0ff]'
-                    }
-                  ].map((pillar, idx) => (
-                    <motion.div
-                      key={pillar.title}
-                      initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-                      animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                      transition={{ duration: 0.48, delay: 0.31 + idx * 0.05, ease: CLASSIC_EASE }}
-                      className="pa-glass-subcard p-3.5 rounded-xl border flex flex-col items-center justify-center text-center gap-1.5"
-                    >
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${pillar.tile}`}>
-                        <span className="material-symbols-outlined text-[17px]">{pillar.icon}</span>
-                      </div>
-                      <span className={`text-[13.5px] font-bold ${pillar.color} leading-snug xl:whitespace-nowrap`}>
-                        {pillar.title}
-                      </span>
-                      <span className="text-[11.5px] text-[#94a3b8] leading-tight xl:whitespace-nowrap">
-                        {pillar.sub}
-                      </span>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right Column (5 cols): Compact Zero-Blank-Space "How You Prepare Here" 2x2 Glass Card with Sequential 1->2->3->4 Blink */}
-              <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.99 }}
-                animate={isRevealPhase ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 18, scale: 0.99 }}
-                transition={{ duration: 0.6, delay: 0.18, ease: CLASSIC_EASE }}
-                className="lg:col-span-5 flex"
+            {/* 1B. HOW YOU PREPARE HERE — CLEAN 2x2 WORKFLOW BLOCK WITH ICONS */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+              transition={{ duration: 0.58, delay: 0.26, ease: CLASSIC_EASE }}
+              className="w-full max-w-5xl mx-auto"
+            >
+              <div
+                onMouseLeave={() => setHoveredPrepStep(null)}
+                className="w-full pa-glass-panel rounded-2xl border p-5 sm:p-7 flex flex-col gap-5"
               >
-                <div
-                  onMouseLeave={() => setHoveredPrepStep(null)}
-                  className="w-full pa-glass-card rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-3 relative overflow-hidden"
-                >
-                  <div className="relative z-10 flex items-center justify-between gap-3 border-b border-slate-300/45 dark:border-white/[0.08] pb-2.5">
-                    <span className="text-xs font-extrabold text-[#F8FAFC] tracking-wide">
+                <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-300/45 dark:border-white/12">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="material-symbols-outlined text-[21px] text-[#ffc174]">
+                      route
+                    </span>
+                    <span className="text-[16.5px] sm:text-[17.5px] font-extrabold text-[#F8FAFC] tracking-[-0.01em]">
                       How You Prepare Here
                     </span>
-                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/30">
-                      <span className="inline-flex items-center gap-1" aria-hidden="true">
-                        {[0, 1, 2, 3].map((dotIdx) => (
-                          <span
-                            key={dotIdx}
-                            className={`h-1.5 rounded-full transition-all duration-300 ${
-                              highlightedPrepStep === dotIdx
-                                ? 'w-3.5 bg-amber-500 dark:bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.85)]'
-                                : 'w-1.5 bg-emerald-500/40 dark:bg-emerald-400/35'
-                            }`}
-                          />
-                        ))}
-                      </span>
-                      <span className="text-[#56e5a9] text-[11px] font-bold">
-                        4 Simple Steps
-                      </span>
-                    </div>
                   </div>
+                  <span className="text-[13.5px] sm:text-[14px] font-bold text-[#56e5a9] shrink-0">
+                    4-Step Workflow
+                  </span>
+                </div>
 
-                  {/* Compact 2x2 Grid with sequential one-after-the-other blink spotlight */}
-                  <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1">
-                    {[
-                      {
-                        title: '1. Read Notes',
-                        sub: 'Chapter summaries & limit charts',
-                        tag: 'Notes',
-                        tagColor: 'text-[#ffc174]',
-                        tile: 'pa-tile pa-tile-amber',
-                        icon: 'menu_book',
-                        activeClass: darkMode
-                          ? 'ring-2 ring-amber-400/90 !border-amber-400/90 !bg-amber-500/[0.16] shadow-[0_0_24px_-4px_rgba(245,158,11,0.55)]'
-                          : 'ring-2 ring-amber-400/95 !border-amber-400 !bg-white/95 shadow-[0_12px_28px_-6px_rgba(245,158,11,0.38)]',
-                        dotClass: 'bg-amber-500 dark:bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]',
-                        onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
-                      },
-                      {
-                        title: '2. Solve MCQs',
-                        sub: 'Cases & MCQs with explanations',
-                        tag: '800+ MCQs',
-                        tagColor: 'text-[#56e5a9]',
-                        tile: 'pa-tile pa-tile-sky',
-                        icon: 'quiz',
-                        activeClass: darkMode
-                          ? 'ring-2 ring-sky-400/90 !border-sky-400/90 !bg-sky-500/[0.16] shadow-[0_0_24px_-4px_rgba(56,189,248,0.55)]'
-                          : 'ring-2 ring-sky-400/95 !border-sky-400 !bg-white/95 shadow-[0_12px_28px_-6px_rgba(14,165,233,0.34)]',
-                        dotClass: 'bg-sky-500 dark:bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]',
-                        onClick: () => launchSpom('practice', undefined, { practiceView: 'cases' })
-                      },
-                      {
-                        title: '3. Take Mocks',
-                        sub: '25-min timed mocks & flashcards',
-                        tag: 'Mock Test',
-                        tagColor: 'text-[#7bd0ff]',
-                        tile: 'pa-tile pa-tile-emerald',
-                        icon: 'timer',
-                        activeClass: darkMode
-                          ? 'ring-2 ring-emerald-400/90 !border-emerald-400/90 !bg-emerald-500/[0.16] shadow-[0_0_24px_-4px_rgba(16,185,129,0.55)]'
-                          : 'ring-2 ring-emerald-400/95 !border-emerald-400 !bg-white/95 shadow-[0_12px_28px_-6px_rgba(16,185,129,0.34)]',
-                        dotClass: 'bg-emerald-500 dark:bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.9)]',
-                        onClick: () => launchSpom('mock')
-                      },
-                      {
-                        title: '4. Track & Export',
-                        sub: 'Pending chapters & A4 PDFs',
-                        tag: 'Cloud Sync',
-                        tagColor: 'text-[#ffc174]',
-                        tile: 'pa-tile pa-tile-amber',
-                        icon: 'insights',
-                        activeClass: darkMode
-                          ? 'ring-2 ring-amber-400/90 !border-amber-400/90 !bg-amber-500/[0.16] shadow-[0_0_24px_-4px_rgba(245,158,11,0.55)]'
-                          : 'ring-2 ring-amber-400/95 !border-amber-400 !bg-white/95 shadow-[0_12px_28px_-6px_rgba(245,158,11,0.38)]',
-                        dotClass: 'bg-amber-500 dark:bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]',
-                        onClick: () => launchSpom('dashboard')
-                      }
-                    ].map((step, idx) => {
-                      const isStepActive = !prefersReducedMotion && highlightedPrepStep === idx;
-                      return (
-                        <motion.div
-                          key={step.title}
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                  {[
+                    {
+                      title: 'Read Notes',
+                      sub: 'Chapter summaries & statutory limit charts',
+                      tag: 'Notes',
+                      icon: 'menu_book',
+                      tileClass: 'pa-tile pa-tile-amber',
+                      tagColor: 'text-[#ffc174]',
+                      onClick: () => launchSpom('revision', undefined, { revisionView: 'study' })
+                    },
+                    {
+                      title: 'Solve MCQs',
+                      sub: 'Case scenarios & chapter MCQs with explanations',
+                      tag: '800+ MCQs',
+                      icon: 'quiz',
+                      tileClass: 'pa-tile pa-tile-emerald',
+                      tagColor: 'text-[#56e5a9]',
+                      onClick: () => launchSpom('practice', undefined, { practiceView: 'cases' })
+                    },
+                    {
+                      title: 'Take Mocks',
+                      sub: '25-min timed CBT mocks & flashcards',
+                      tag: 'Mock Test',
+                      icon: 'timer',
+                      tileClass: 'pa-tile pa-tile-sky',
+                      tagColor: 'text-[#7bd0ff]',
+                      onClick: () => launchSpom('mock')
+                    },
+                    {
+                      title: 'Track & Export',
+                      sub: 'Pending chapter log & printable A4 PDFs',
+                      tag: 'Cloud Sync',
+                      icon: 'picture_as_pdf',
+                      tileClass: 'pa-tile pa-tile-amber',
+                      tagColor: 'text-[#ffc174]',
+                      onClick: () => launchSpom('dashboard')
+                    }
+                  ].map((step, idx) => {
+                    const isStepActive = !prefersReducedMotion && highlightedPrepStep === idx;
+                    return (
+                      <li key={step.title} className="flex">
+                        <motion.button
+                          type="button"
+                          data-active={isStepActive ? 'true' : 'false'}
+                          whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                          whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+                          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                          onClick={step.onClick}
                           onMouseEnter={() => setHoveredPrepStep(idx)}
-                          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                          animate={
-                            prefersReducedMotion
-                              ? { opacity: 1, y: 0, scale: 1 }
-                              : isStepActive
-                                ? { opacity: 1, y: -2, scale: 1.022 }
-                                : { opacity: 0.72, y: 0, scale: 1 }
-                          }
-                          transition={{ duration: 0.36, ease: CLASSIC_EASE }}
-                          className={`pa-glass-subcard p-3 rounded-xl border transition-all duration-300 flex flex-col items-center text-center justify-between gap-1.5 group ${
-                            isStepActive ? step.activeClass : ''
-                          }`}
+                          className="pa-prep-cell relative overflow-hidden w-full p-4.5 sm:p-5 rounded-xl border flex items-start gap-4 text-left transition-colors duration-200 cursor-pointer group"
                         >
-                          <div className="w-full flex items-center justify-between gap-1.5">
-                            <div
-                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-300 ${
-                                step.tile
-                              } ${isStepActive ? 'scale-110' : ''}`}
-                            >
-                              <span className="material-symbols-outlined text-[16px]">{step.icon}</span>
-                            </div>
-                            <span className={`inline-flex items-center gap-1 text-[10.5px] font-bold ${step.tagColor} shrink-0`}>
-                              {isStepActive && (
-                                <span
-                                  aria-hidden="true"
-                                  className={`w-1.5 h-1.5 rounded-full animate-ping ${step.dotClass}`}
-                                />
-                              )}
-                              <span>{step.tag}</span>
+                          {isStepActive && (
+                            <motion.span
+                              layoutId="prep-active-indicator"
+                              transition={
+                                prefersReducedMotion
+                                  ? { duration: 0 }
+                                  : { type: 'spring', stiffness: 380, damping: 32 }
+                              }
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-y-2.5 left-0 w-[3px] rounded-r-full bg-gradient-to-b from-[#E0A33A] via-[#f59e0b] to-[#d97706]"
+                            />
+                          )}
+                          <div className={`w-12 h-12 rounded-xl shrink-0 ${step.tileClass}`}>
+                            <span className="material-symbols-outlined text-[22px]">
+                              {step.icon}
                             </span>
                           </div>
-                          <div className="w-full text-center pt-0.5">
-                            <div className="text-[12.5px] font-bold text-[#F8FAFC] leading-snug xl:whitespace-nowrap">
-                              {step.title}
-                            </div>
-                            <div className="text-[11px] text-[#94a3b8] leading-tight mt-0.5 xl:whitespace-nowrap">
-                              {step.sub}
-                            </div>
-                          </div>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
 
-                  <div className="relative z-10 pa-glass-subcard flex flex-wrap items-center justify-between px-3.5 py-2.5 border rounded-xl gap-2.5">
-                    <BrandMark
-                      size="sm"
-                      showIcon
-                      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                    />
-                    <div className="text-left min-[380px]:text-right shrink-0">
-                      <span className="text-[11px] text-[#56e5a9] font-bold block leading-tight">
-                        SPOM Set A &amp; Set B Ready
-                      </span>
-                      <span className="text-[11px] text-[#d8c3ad] font-medium block leading-tight mt-0.5">
-                        Notes · MCQs · Mock Tests
-                      </span>
-                    </div>
+                          <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[16.5px] font-extrabold text-[#F8FAFC] leading-snug truncate group-hover:text-[#ffc174] transition-colors">
+                                {step.title}
+                              </span>
+                              <span className={`text-[13px] font-bold shrink-0 whitespace-nowrap ${step.tagColor}`}>
+                                {step.tag}
+                              </span>
+                            </div>
+
+                            <p className="text-[15px] sm:text-[15.5px] font-medium text-[#dce6f4] leading-[1.58]">
+                              {step.sub}
+                            </p>
+                          </div>
+                        </motion.button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </motion.div>
+
+            {/* 1C. ALIGNED 3-COLUMN STUDY HIGHLIGHTS STRIP */}
+            <div className="w-full max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 border-t border-slate-300/50 dark:border-white/12 pt-6 gap-6 sm:gap-0 sm:divide-x divide-slate-300/50 dark:divide-white/12">
+              {[
+                {
+                  title: 'Chapter Summary Notes',
+                  sub: 'Key sections, formulas & statutory limits',
+                  icon: 'auto_stories',
+                  iconColor: 'text-[#ffc174]'
+                },
+                {
+                  title: 'Case Scenarios & MCQs',
+                  sub: '80+ case studies & 800+ exam-style MCQs',
+                  icon: 'fact_check',
+                  iconColor: 'text-[#56e5a9]'
+                },
+                {
+                  title: 'Timed Mocks & Cards',
+                  sub: '25-min CBT mock & 220+ revision flashcards',
+                  icon: 'style',
+                  iconColor: 'text-[#7bd0ff]'
+                }
+              ].map((pillar, idx) => (
+                <motion.div
+                  key={pillar.title}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                  animate={isRevealPhase ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+                  transition={{ duration: 0.48, delay: 0.3 + idx * 0.05, ease: CLASSIC_EASE }}
+                  className={`flex items-start gap-3 text-left ${idx === 0 ? 'sm:pr-7' : idx === 1 ? 'sm:px-7' : 'sm:pl-7'}`}
+                >
+                  <span className={`material-symbols-outlined text-[22px] mt-0.5 shrink-0 ${pillar.iconColor}`}>
+                    {pillar.icon}
+                  </span>
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <span className="text-[16px] font-extrabold text-[#F8FAFC] leading-snug">
+                      {pillar.title}
+                    </span>
+                    <span className="text-[15px] font-medium text-[#dce6f4] leading-[1.58]">
+                      {pillar.sub}
+                    </span>
                   </div>
-                </div>
-              </motion.div>
+                </motion.div>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* TOP SECTION 2: What You Get Inside the Study Space */}
-        <section className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 py-10 bg-transparent" id="features-grid">
+        {/* TOP SECTION 2: What You Get Inside the Study Space — Continuous Running-Flow Showcase */}
+        <section className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 py-12 sm:py-16 bg-transparent" id="features-grid">
           <div className="max-w-7xl mx-auto">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={VIEWPORT_ONCE}
               transition={{ duration: 0.58, ease: CLASSIC_EASE }}
-              className="flex flex-col items-center text-center mb-8 gap-4"
+              className="flex flex-col text-left mb-8 sm:mb-10 gap-2.5 max-w-3xl"
             >
-              <div className="flex flex-col items-center">
-                <div className="pa-glass-pill px-3.5 py-1 rounded-full border inline-flex items-center gap-2 text-[#56e5a9] text-xs font-bold tracking-wide mb-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-                  <span>Available Now for SPOM</span>
-                </div>
-                <h2 className="text-2xl sm:text-[30px] leading-tight font-bold text-[#F8FAFC] tracking-[-0.02em]">
-                  What You Get Inside the Study Space
-                </h2>
-                <p className="text-[14px] leading-[22px] text-[#94a3b8] mt-1.5 max-w-4xl">
-                  Practical tools to read chapters quickly, practise case-based questions, and keep track of what you still need to revise.
-                </p>
-              </div>
-
-              <div className="pa-glass-pill flex flex-wrap sm:inline-flex items-center justify-center gap-1 p-1 rounded-xl border w-full sm:w-auto max-w-full">
-                {[
-                  { id: 'all' as const, label: `All (${filterCounts.spomAll})` },
-                  { id: 'practice' as const, label: `Practice & Mocks (${filterCounts.spomPractice})` },
-                  { id: 'revision' as const, label: `Notes & Revision (${filterCounts.spomRevision})` }
-                ].map((tab) => {
-                  const isActive = spomFilter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setSpomFilter(tab.id)}
-                      className={`relative flex-1 sm:flex-initial px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs rounded-lg font-bold cursor-pointer whitespace-nowrap text-center transition-colors ${
-                        isActive
-                          ? 'text-[#451a03]'
-                          : darkMode
-                            ? 'text-[#d4e4fa] hover:text-[#ffc174]'
-                            : 'text-[#0f172a] hover:text-[#b45309]'
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="home-spom-filter-pill"
-                          transition={{ type: 'spring', stiffness: 440, damping: 31 }}
-                          className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] shadow-[0_4px_14px_-2px_rgba(245,158,11,0.45)]"
-                        />
-                      )}
-                      <span className="relative z-10">{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <p className="text-[14px] sm:text-[15px] font-bold tracking-wide text-[#56e5a9]">
+                Available Now for CA Final SPOM
+              </p>
+              <h2 className="text-[28px] sm:text-[36px] lg:text-[40px] leading-[1.14] font-extrabold text-[#F8FAFC] tracking-[-0.025em] text-balance">
+                What You Get Inside the Study Space
+              </h2>
+              <p className="text-[16.5px] sm:text-[18px] font-medium leading-[1.66] text-[#dce6f4]">
+                Every essential tool to revise chapters quickly, practise exam-grade case scenarios, and track exactly what remains before your exam. Hover any card to pause, or click to jump straight in.
+              </p>
             </motion.div>
 
-            <FeatureSnapCarousel
+            <CoverflowCarousel
               ariaLabel="What You Get Inside the Study Space"
-              filterKey={`spom-${spomFilter}`}
-              darkMode={darkMode}
               prefersReducedMotion={Boolean(prefersReducedMotion)}
               statusVariant="live"
-              autoSlideMs={3800}
-              items={
-                spomFilter === 'all'
-                  ? liveSpomWorkbenches
-                  : liveSpomWorkbenches.filter((item) => item.category === spomFilter)
-              }
+              pauseMs={3100}
+              items={liveSpomWorkbenches}
             />
           </div>
         </section>
 
-        {/* TOP SECTION 3: Active SPOM Subject Tracks Strip (Set A, Set B & CBT Mock) */}
-        <section className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 py-6 bg-transparent">
+        {/* TOP SECTION 3: Active SPOM Subject Tracks — Purposeful Clickable Tactile Glass Cards */}
+        <section className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 py-10 sm:py-12 bg-transparent">
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={VIEWPORT_ONCE}
             transition={{ duration: 0.58, ease: CLASSIC_EASE }}
-            className="max-w-7xl mx-auto flex flex-col items-center gap-4"
+            className="max-w-7xl mx-auto space-y-6"
           >
-            <div className="flex flex-wrap items-center justify-center gap-2.5 text-center">
-              <span className="pa-glass-pill px-3.5 py-1 rounded-full border text-xs font-bold text-[#56e5a9] tracking-wide">
-                Subjects Available Right Now
-              </span>
-              <span className="text-xs text-[#94a3b8] font-medium">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <div className="space-y-1">
+                <span className="text-[14px] sm:text-[15px] font-bold tracking-wide text-[#56e5a9] block">
+                  Subjects Available Right Now
+                </span>
+                <h2 className="text-[24px] sm:text-[30px] font-extrabold text-[#F8FAFC] tracking-[-0.02em] leading-tight">
+                  Choose Your Paper or Exam Simulator
+                </h2>
+              </div>
+              <span className="text-[15px] font-semibold text-[#dce6f4]">
                 Free for students · Progress syncs across phone and laptop
               </span>
             </div>
 
-            <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
               {[
                 {
+                  meta: 'Live · 14 Chapters',
+                  metaColor: 'text-[#7bd0ff]',
                   title: 'SPOM Set A · Corporate & Economic Laws',
                   detail:
-                    'All 14 chapters covering Directors, Board Powers, SEBI, FEMA, FCRA, and IBC, plus 4 statutory limit calculators.',
+                    'Directors, Board Powers, SEBI, FEMA, FCRA, and IBC, plus 4 statutory limit calculators.',
+                  cta: 'Explore Set A Syllabus',
                   onClick: () => jumpToSpomSyllabus('setA')
                 },
                 {
+                  meta: 'Live · 10 Modules',
+                  metaColor: 'text-[#ffc174]',
                   title: 'SPOM Set B · Strategic Cost & Performance Mgmt.',
                   detail:
-                    'All 10 modules covering Lean Systems, Cost of Quality, Target Costing, Relevant Costing, Transfer Pricing, and Balanced Scorecard.',
+                    'Lean Systems, Cost of Quality, Target Costing, Relevant Costing, Transfer Pricing, and Balanced Scorecard.',
+                  cta: 'Explore Set B Syllabus',
                   onClick: () => jumpToSpomSyllabus('setB')
                 },
                 {
+                  meta: 'Live · CBT Exam Mode',
+                  metaColor: 'text-[#56e5a9]',
                   title: 'Timed Mock Test & 9 Calculators',
                   detail:
-                    'Take a 25-minute CBT-style mock test with a question palette and review flags, or test numbers in the calculators.',
+                    '25-minute CBT-style mock test with a question palette and review flags, plus interactive calculators.',
+                  cta: 'Launch Mock Arena',
                   onClick: () => launchSpom('mock')
                 }
-              ].map((track, idx) => (
-                <motion.div
+              ].map((track) => (
+                <motion.button
                   key={track.title}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={VIEWPORT_ONCE}
-                  transition={{
-                    opacity: { duration: 0.5, delay: idx * 0.065, ease: CLASSIC_EASE },
-                    y: { duration: 0.5, delay: idx * 0.065, ease: CLASSIC_EASE }
-                  }}
-                  className="pa-glass-card h-full p-5 rounded-2xl border flex flex-col items-center justify-between text-center gap-2"
+                  type="button"
+                  whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                  onClick={track.onClick}
+                  className="pa-glass-panel rounded-2xl border p-6 sm:p-7 flex flex-col items-start justify-between text-left gap-4 cursor-pointer group transition-colors hover:border-amber-500/45 dark:hover:border-amber-400/45"
                 >
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold uppercase tracking-wider text-[#56e5a9] shrink-0">
-                    Live
-                  </span>
-                  <span className="text-sm sm:text-[15px] font-bold text-[#F8FAFC]">
-                    {track.title}
-                  </span>
-                  <span className="text-xs text-[#94a3b8] leading-relaxed w-full">
-                    {track.detail}
-                  </span>
-                </motion.div>
+                  <div className="space-y-2.5">
+                    <span className={`text-[13.5px] font-bold tracking-wide block ${track.metaColor}`}>
+                      {track.meta}
+                    </span>
+                    <span className="text-[18.5px] sm:text-[20px] font-extrabold text-[#F8FAFC] group-hover:text-[#ffc174] transition-colors leading-snug block">
+                      {track.title}
+                    </span>
+                    <span className="text-[15.5px] sm:text-[16px] font-medium text-[#dce6f4] leading-[1.64] block">
+                      {track.detail}
+                    </span>
+                  </div>
+                  <div className="w-full pt-4 border-t border-slate-300/45 dark:border-white/[0.1] flex items-center justify-between text-[14.5px] font-bold text-[#F8FAFC] group-hover:text-[#ffc174] transition-colors">
+                    <span>{track.cta}</span>
+                    <span className="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:translate-x-1">
+                      arrow_forward
+                    </span>
+                  </div>
+                </motion.button>
               ))}
             </div>
           </motion.div>
@@ -1195,337 +1178,258 @@ export default function HomeView({
         {spomMidSections}
 
         {/* =====================================================================
-            RELEASING SOON BANNER & FULL CA (ICAI) / CMA (ICMAI) UPCOMING SUITE
+            RELEASING SOON — COHESIVE ROADMAP & RUNNING-FLOW UPCOMING TOOLS
             ===================================================================== */}
         <section
           id="ca-cma-releasing-soon"
-          className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 pt-10 pb-14"
+          className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 pt-12 pb-16"
         >
-          <div className="max-w-7xl mx-auto space-y-12">
-            {/* Prominent RELEASING SOON Glass Banner — Centered & Balanced */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 22, scale: 0.99 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={VIEWPORT_ONCE}
-              transition={{ duration: 0.65, ease: CLASSIC_EASE }}
-              className="pa-glass-card rounded-2xl border p-6 sm:p-8 lg:p-10 relative overflow-hidden text-center"
-            >
-              <div
-                aria-hidden="true"
-                className="pa-ambient-glow absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#c9a84c]/[0.08] blur-3xl"
-              />
-              <div className="relative z-10 flex flex-col items-center gap-5 max-w-6xl mx-auto">
-                <div className="inline-flex flex-wrap items-center justify-center gap-2">
-                  <span className="px-3 py-1 rounded-full bg-[#f59e0b] text-[#451a03] text-xs font-extrabold uppercase tracking-wider shadow-xs">
-                    Coming Soon
-                  </span>
-                  <span className="text-xs font-bold text-[#ffc174] tracking-wide">
-                    Full CA (ICAI) &amp; CMA (ICMAI) Study Space
-                  </span>
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#F8FAFC] tracking-[-0.02em] leading-tight">
-                  Next Up: Full CA &amp; CMA Course Preparation
-                </h2>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-[#d8c3ad] max-w-5xl">
-                  <strong className="text-[#F8FAFC] font-semibold">CA Final SPOM Set A and Set B</strong> are ready to use above. Next, we are adding daily study schedules, a lecture study timer, R1 to R3 revision logs, past papers, and 1.5-day exam plans for <strong className="text-[#ffc174] font-semibold">CA and CMA Foundation, Intermediate, and Final</strong>.
-                </p>
-
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                  <div className="pa-glass-subcard px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center gap-2 text-[#ffc174]">
-                    <span className="material-symbols-outlined text-[18px]">upcoming</span>
-                    <span>Foundation · Intermediate · Final</span>
-                  </div>
-                  <div className="pa-glass-subcard px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center gap-2 text-[#7bd0ff]">
-                    <span className="material-symbols-outlined text-[18px]">layers</span>
-                    <span>8 Study Tools · R1 to R3 Logs</span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Upcoming Supported Professional Streams (Centered & Symmetrical) */}
+          <div className="max-w-7xl mx-auto space-y-16">
+            {/* Roadmap Intro + Unified 3-Stream Frosted Band */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={VIEWPORT_ONCE}
-              transition={{ duration: 0.58, ease: CLASSIC_EASE }}
-              className="flex flex-col items-center gap-4 text-center"
+              transition={{ duration: 0.6, ease: CLASSIC_EASE }}
+              className="flex flex-col gap-7"
             >
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <span className="pa-glass-pill px-3.5 py-1 rounded-full border text-xs font-bold text-[#ffc174] tracking-wide">
-                  Courses Coming Soon
-                </span>
-                <span className="text-xs text-[#94a3b8] font-medium">
-                  For CA (ICAI) and CMA (ICMAI) students across all three levels
-                </span>
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div className="space-y-2.5 max-w-3xl">
+                  <p className="text-[14px] sm:text-[15px] font-bold tracking-wide text-[#ffc174]">
+                    Coming Soon · Full CA (ICAI) &amp; CMA (ICMAI) Study Space
+                  </p>
+                  <h2 className="text-[28px] sm:text-[36px] lg:text-[40px] font-extrabold text-[#F8FAFC] tracking-[-0.025em] leading-[1.14] text-balance">
+                    Next Up: Full CA &amp; CMA Course Preparation
+                  </h2>
+                  <p className="text-[16.5px] sm:text-[18px] font-medium leading-[1.68] text-[#dce6f4]">
+                    <strong className="text-[#F8FAFC] font-bold">CA Final SPOM Set A and Set B</strong> are ready to use above. Next, we are adding daily study schedules, a lecture study timer, R1 to R3 revision logs, past papers, and 1.5-day exam plans for <strong className="text-[#ffc174] font-bold">CA and CMA Foundation, Intermediate, and Final</strong>.
+                  </p>
+                </div>
+
+                <p className="text-[14.5px] font-bold text-[#cbd5e1] shrink-0">
+                  Foundation · Intermediate · Final · 8 Study Tools
+                </p>
               </div>
 
-              <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
+              {/* Unified Frosted Roadmap Band — 3 Streams inside one calm architectural panel */}
+              <div className="pa-glass-panel rounded-3xl border p-6 sm:p-8 lg:p-9 grid grid-cols-1 sm:grid-cols-3 gap-7 sm:gap-0 sm:divide-x divide-slate-300/45 dark:divide-white/12">
                 {[
                   {
+                    level: 'Level 01 · Coming Soon',
                     title: 'CA / CMA Foundation',
                     detail:
                       'Accounting, business laws, quantitative aptitude, and economics for Foundation students.'
                   },
                   {
+                    level: 'Level 02 · Coming Soon',
                     title: 'CA / CMA Intermediate',
                     detail:
                       'Group I and Group II papers for CA Intermediate and CMA Intermediate.'
                   },
                   {
+                    level: 'Level 03 · Coming Soon',
                     title: 'CA / CMA Final',
                     detail:
                       'Both groups of CA Final and CMA Final papers.'
                   }
                 ].map((stream, idx) => (
-                  <motion.div
+                  <div
                     key={stream.title}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={VIEWPORT_ONCE}
-                    transition={{ duration: 0.52, delay: idx * 0.065, ease: CLASSIC_EASE }}
-                    className="pa-glass-card h-full p-5 rounded-2xl border flex flex-col items-center justify-between text-center pa-card-lift gap-2"
+                    className={`flex flex-col items-start text-left gap-2 ${
+                      idx === 0 ? 'sm:pr-8' : idx === 1 ? 'sm:px-8' : 'sm:pl-8'
+                    }`}
                   >
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-[10px] font-bold uppercase tracking-wider text-[#ffc174] shrink-0">
-                      Coming Soon
+                    <span className="text-[13.5px] font-mono font-bold text-[#ffc174]">
+                      {stream.level}
                     </span>
-                    <span className="text-sm sm:text-[15px] font-bold text-[#F8FAFC]">
+                    <span className="text-[18.5px] sm:text-[20px] font-extrabold text-[#F8FAFC] leading-snug">
                       {stream.title}
                     </span>
-                    <span className="text-xs text-[#94a3b8] leading-relaxed w-full">
+                    <span className="text-[15.5px] sm:text-[16px] font-medium text-[#dce6f4] leading-[1.64]">
                       {stream.detail}
                     </span>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </motion.div>
 
-            {/* Upcoming CA & CMA Core Preparation Modules (4x2 Centered Glass Grid) */}
-            <div className="text-center">
+            {/* Upcoming CA & CMA Core Preparation Modules — Matching Running-Flow Showcase */}
+            <div>
               <motion.div
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={VIEWPORT_ONCE}
                 transition={{ duration: 0.58, ease: CLASSIC_EASE }}
-                className="flex flex-col items-center text-center mb-8 gap-4"
+                className="flex flex-col text-left mb-8 gap-2.5 max-w-3xl"
               >
-                <div className="flex flex-col items-center">
-                  <div className="pa-glass-pill px-3.5 py-1 rounded-full border inline-flex items-center gap-2 text-[#ffc174] text-xs font-bold tracking-wide mb-2">
-                    <span>In Progress · Coming Soon</span>
-                  </div>
-                  <h3 className="text-2xl sm:text-[30px] leading-tight font-bold text-[#F8FAFC] tracking-[-0.02em]">
-                    Tools Being Built for Full CA &amp; CMA Papers
-                  </h3>
-                  <p className="text-[14px] leading-[22px] text-[#94a3b8] mt-1.5 max-w-4xl">
-                    Eight practical tools to replace scattered Excel trackers and keep your daily study organized.
-                  </p>
-                </div>
-
-                <div className="pa-glass-pill flex flex-wrap sm:inline-flex items-center justify-center gap-1 p-1 rounded-xl border w-full sm:w-auto max-w-full">
-                  {[
-                    { id: 'all' as const, label: `All (${filterCounts.upcomingAll})` },
-                    { id: 'core' as const, label: `Planning & Timer (${filterCounts.upcomingCore})` },
-                    { id: 'syllabus' as const, label: `Revision & Papers (${filterCounts.upcomingSyllabus})` }
-                  ].map((tab) => {
-                    const isActive = upcomingFilter === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setUpcomingFilter(tab.id)}
-                        className={`relative flex-1 sm:flex-initial px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs rounded-lg font-bold cursor-pointer whitespace-nowrap text-center transition-colors ${
-                          isActive
-                            ? 'text-[#451a03]'
-                            : darkMode
-                              ? 'text-[#d4e4fa] hover:text-[#ffc174]'
-                              : 'text-[#0f172a] hover:text-[#b45309]'
-                        }`}
-                      >
-                        {isActive && (
-                          <motion.span
-                            layoutId="home-upcoming-filter-pill"
-                            transition={{ type: 'spring', stiffness: 440, damping: 31 }}
-                            className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] shadow-[0_4px_14px_-2px_rgba(245,158,11,0.45)]"
-                          />
-                        )}
-                        <span className="relative z-10">{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <p className="text-[14px] sm:text-[15px] font-bold tracking-wide text-[#ffc174]">
+                  In Progress · Coming Soon
+                </p>
+                <h3 className="text-[28px] sm:text-[36px] leading-[1.15] font-extrabold text-[#F8FAFC] tracking-[-0.025em] text-balance">
+                  Tools Being Built for Full CA &amp; CMA Papers
+                </h3>
+                <p className="text-[16.5px] sm:text-[18px] font-medium leading-[1.66] text-[#dce6f4]">
+                  Eight practical tools designed to replace scattered Excel trackers and keep your daily study organized across every revision round.
+                </p>
               </motion.div>
 
-              <FeatureSnapCarousel
+              <CoverflowCarousel
                 ariaLabel="Tools Being Built for Full CA and CMA Papers"
-                filterKey={`upcoming-${upcomingFilter}`}
-                darkMode={darkMode}
                 prefersReducedMotion={Boolean(prefersReducedMotion)}
                 statusVariant="upcoming"
-                autoSlideMs={4300}
-                items={
-                  upcomingFilter === 'all'
-                    ? upcomingCaCmaModules
-                    : upcomingCaCmaModules.filter((item) => item.category === upcomingFilter)
-                }
+                pauseMs={3400}
+                initialIndex={1}
+                items={upcomingCaCmaModules}
               />
             </div>
 
-            {/* Upcoming 3-Phase CA & CMA Preparation Lifecycle (Centered & Balanced Glass Cards) */}
+            {/* Upcoming 3-Phase CA & CMA Preparation Lifecycle — 3 Grounded Frosted Glass Columns */}
             <motion.div
               id="preparation-phases"
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={VIEWPORT_ONCE}
               transition={{ duration: 0.6, ease: CLASSIC_EASE }}
-              className="text-center"
+              className="text-left"
             >
-              <div className="flex flex-col items-center mb-8 gap-1.5">
-                <div className="pa-glass-pill px-3.5 py-1 rounded-full border text-xs text-[#f59e0b] font-bold tracking-wide mb-1">
+              <div className="space-y-2 mb-8 max-w-3xl">
+                <p className="text-[14px] sm:text-[15px] font-bold tracking-wide text-[#f59e0b]">
                   How Full-Course Prep Will Work · Coming Soon
-                </div>
-                <h3 className="text-2xl sm:text-[30px] leading-tight font-bold text-[#F8FAFC] tracking-[-0.02em]">
+                </p>
+                <h3 className="text-[28px] sm:text-[36px] leading-[1.15] font-extrabold text-[#F8FAFC] tracking-[-0.025em] text-balance">
                   From First Class to the Last 1.5 Days
                 </h3>
-                <p className="text-[14px] leading-[22px] text-[#94a3b8] max-w-4xl">
-                  Built around the three stages every CA and CMA student actually goes through.
+                <p className="text-[16.5px] sm:text-[18px] font-medium leading-[1.66] text-[#dce6f4]">
+                  Built around the three real stages every CA and CMA student navigates before exam day.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-                <div className="pa-glass-card h-full p-6 rounded-2xl border flex flex-col items-center text-center justify-between pa-card-lift">
-                  <div className="flex flex-col items-center space-y-2.5">
-                    <div className="w-11 h-11 rounded-xl pa-tile pa-tile-amber flex items-center justify-center">
-                      <span className="material-symbols-outlined text-[21px]">desktop_windows</span>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                {[
+                  {
+                    num: '01',
+                    phase: 'First Reading',
+                    title: 'Finishing Classes & Notes',
+                    desc: 'Cover lectures and concepts at a steady pace with daily chapter targets and organized notes.',
+                    accent: 'text-[#f59e0b]',
+                    points: [
+                      'Study timer alongside classes',
+                      'Chapter notes & video links in one place'
+                    ]
+                  },
+                  {
+                    num: '02',
+                    phase: 'R1 to R3 Revisions',
+                    title: 'Multiple Revisions & Past Papers',
+                    desc: 'Build confidence across three revision rounds with past papers, RTPs, and bookmarked questions.',
+                    accent: 'text-[#7bd0ff]',
+                    points: [
+                      'Chapter-wise R1, R2, and R3 checklist',
+                      'Starred questions saved for quick review'
+                    ]
+                  },
+                  {
+                    num: '03',
+                    phase: 'Last 1.5 Days',
+                    title: 'Before-Exam Revision Plan',
+                    desc: 'Walk into every paper with an hour-by-hour chapter plan for the 36 hours between exams.',
+                    accent: 'text-[#56e5a9]',
+                    points: [
+                      'Hour-by-hour 1.5-day chapter slots',
+                      'Built-in short break & sleep reminders'
+                    ]
+                  }
+                ].map((stage) => (
+                  <div
+                    key={stage.num}
+                    className="pa-glass-panel rounded-2xl border p-6 sm:p-7 flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-baseline gap-2.5">
+                        <span className={`font-mono tabular-nums text-2xl font-extrabold ${stage.accent}`}>
+                          {stage.num}
+                        </span>
+                        <span className={`text-[14px] font-bold tracking-wide ${stage.accent}`}>
+                          {stage.phase}
+                        </span>
+                      </div>
+                      <h4 className="text-[19px] sm:text-[20px] leading-[1.3] font-extrabold text-[#F8FAFC]">
+                        {stage.title}
+                      </h4>
+                      <p className="text-[15.5px] sm:text-[16px] font-medium leading-[1.64] text-[#dce6f4]">
+                        {stage.desc}
+                      </p>
                     </div>
-                    <span className="text-xs font-bold text-[#f59e0b] tabular-nums">
-                      1. First Reading
-                    </span>
-                    <h4 className="text-[17px] leading-[24px] font-bold text-[#F8FAFC]">
-                      Finishing Classes &amp; Notes
-                    </h4>
-                    <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
-                      Cover lectures and concepts at a steady pace with daily chapter targets and organized notes.
-                    </p>
+                    <ul className="pt-4 border-t border-slate-300/45 dark:border-white/[0.1] space-y-2 text-[15px] font-medium text-[#dce6f4] list-disc pl-5">
+                      {stage.points.map((pt) => (
+                        <li key={pt}>{pt}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="w-full mt-5 pt-4 border-t border-slate-300/40 dark:border-white/[0.07] space-y-2 text-xs text-[#d4e4fa] flex flex-col items-center">
-                    <li className="inline-flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Study timer alongside classes</span>
-                    </li>
-                    <li className="inline-flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Chapter notes &amp; video links in one place</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="pa-glass-card h-full p-6 rounded-2xl border flex flex-col items-center text-center justify-between pa-card-lift">
-                  <div className="flex flex-col items-center space-y-2.5">
-                    <div className="w-11 h-11 rounded-xl pa-tile pa-tile-sky flex items-center justify-center">
-                      <span className="material-symbols-outlined text-[21px]">military_tech</span>
-                    </div>
-                    <span className="text-xs font-bold text-[#7bd0ff] tabular-nums">
-                      2. R1 to R3 Revisions
-                    </span>
-                    <h4 className="text-[17px] leading-[24px] font-bold text-[#F8FAFC]">
-                      Multiple Revisions &amp; Past Papers
-                    </h4>
-                    <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
-                      Build confidence across three revision rounds with past papers, RTPs, and bookmarked questions.
-                    </p>
-                  </div>
-                  <ul className="w-full mt-5 pt-4 border-t border-slate-300/40 dark:border-white/[0.07] space-y-2 text-xs text-[#d4e4fa] flex flex-col items-center">
-                    <li className="inline-flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Chapter-wise R1, R2, and R3 checklist</span>
-                    </li>
-                    <li className="inline-flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Starred questions saved for quick review</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="pa-glass-card h-full p-6 rounded-2xl border flex flex-col items-center text-center justify-between pa-card-lift">
-                  <div className="flex flex-col items-center space-y-2.5">
-                    <div className="w-11 h-11 rounded-xl pa-tile pa-tile-emerald flex items-center justify-center">
-                      <span className="material-symbols-outlined text-[21px]">bolt</span>
-                    </div>
-                    <span className="text-xs font-bold text-[#56e5a9] tabular-nums">
-                      3. Last 1.5 Days
-                    </span>
-                    <h4 className="text-[17px] leading-[24px] font-bold text-[#F8FAFC]">
-                      Before-Exam Revision Plan
-                    </h4>
-                    <p className="text-[13px] leading-[20px] text-[#d8c3ad]">
-                      Walk into every paper with an hour-by-hour chapter plan for the 36 hours between exams.
-                    </p>
-                  </div>
-                  <ul className="w-full mt-5 pt-4 border-t border-slate-300/40 dark:border-white/[0.07] space-y-2 text-xs text-[#d4e4fa] flex flex-col items-center">
-                    <li className="inline-flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Hour-by-hour 1.5-day chapter slots</span>
-                    </li>
-                    <li className="inline-flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[15px] text-[#56e5a9] shrink-0">check_circle</span>
-                      <span>Built-in short break &amp; sleep reminders</span>
-                    </li>
-                  </ul>
-                </div>
+                ))}
               </div>
             </motion.div>
-
-            {/* Founder's Note — Dedicated Standalone Block Reserved Exclusively for Photo & Founder's Word */}
           </div>
         </section>
 
+        {/* Founder's Note — Grounded Editorial Frosted Glass Frame */}
         <section
           id="founder-story"
           className="relative z-10 w-full px-4 sm:px-10 lg:px-14 xl:px-20 py-10 sm:py-14"
         >
           <div className="max-w-7xl mx-auto">
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={VIEWPORT_ONCE}
-              transition={{ duration: 0.68, ease: CLASSIC_EASE }}
-              className="pa-glass-card rounded-2xl border p-6 sm:p-8 lg:p-10 relative overflow-hidden"
+              transition={{ duration: 0.64, ease: CLASSIC_EASE }}
+              className="pa-glass-panel rounded-3xl border p-7 sm:p-10 lg:p-12"
             >
-              <div className="relative z-10 grid grid-cols-1 sm:grid-cols-[12.5rem_minmax(0,1fr)] md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[15.5rem_minmax(0,1fr)] gap-6 sm:gap-8 lg:gap-12 items-center">
-                {/* Dedicated Portrait Frame for the Founder */}
+              <div className="grid grid-cols-1 sm:grid-cols-[12rem_minmax(0,1fr)] md:grid-cols-[13.5rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)] gap-7 sm:gap-10 lg:gap-12 items-center">
+                {/* Portrait Frame */}
                 <div className="flex flex-col items-center sm:items-start">
                   <div
-                    className={`relative w-44 h-56 sm:w-48 sm:h-60 lg:w-56 lg:h-68 rounded-2xl border overflow-hidden flex flex-col items-center justify-center shadow-xl shrink-0 ${
+                    className={`relative w-44 h-56 sm:w-48 sm:h-60 lg:w-56 lg:h-68 rounded-2xl border overflow-hidden flex flex-col items-center justify-center shrink-0 ${
                       darkMode
-                        ? 'bg-gradient-to-b from-[#122131] to-[#071320] border-[#f59e0b]/35'
-                        : 'bg-gradient-to-b from-[#fffbeb] to-[#f4f7fb] border-amber-300/80 shadow-md'
+                        ? 'bg-gradient-to-b from-[#122131]/85 to-[#071320]/90 border-white/18 backdrop-blur-xl'
+                        : 'bg-gradient-to-b from-[#fff8eb]/95 to-[#ffe9c7]/90 border-amber-800/30 backdrop-blur-xl'
                     }`}
                   >
-                    <img
-                      src={(() => {
-                        if (typeof window === 'undefined') return `${import.meta.env.BASE_URL}founder-photo.jpg`;
-                        const routeRoots = new Set(['home', 'set-a', 'set-b', 'sitemap', 'security', 'privacy', 'terms', 'disclaimer', 'cookies']);
-                        const parts = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\.html$/i, '').split('/').filter(Boolean);
-                        const idx = parts.findIndex((p) => routeRoots.has(p.toLowerCase()));
-                        const rootPrefix = idx === -1 ? (parts.length ? `/${parts.join('/')}/` : '/') : (idx > 0 ? `/${parts.slice(0, idx).join('/')}/` : '/');
-                        return `${rootPrefix}founder-photo.jpg`;
-                      })()}
-                      alt="Founder of practACE"
-                      referrerPolicy="no-referrer"
-                      onLoad={() => setFounderImgLoaded(true)}
-                      onError={() => setFounderImgLoaded(false)}
-                      className={`w-full h-full object-cover ${founderImgLoaded ? 'block' : 'hidden'}`}
-                    />
+                    {!founderImgFailed && (
+                      <img
+                        src={(() => {
+                          if (typeof window === 'undefined') return `${import.meta.env.BASE_URL}founder-photo.jpg`;
+                          const routeRoots = new Set(['home', 'set-a', 'set-b', 'sitemap', 'security', 'privacy', 'terms', 'disclaimer', 'cookies']);
+                          const parts = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\.html$/i, '').split('/').filter(Boolean);
+                          const idx = parts.findIndex((p) => routeRoots.has(p.toLowerCase()));
+                          const rootPrefix = idx === -1 ? (parts.length ? `/${parts.join('/')}/` : '/') : (idx > 0 ? `/${parts.slice(0, idx).join('/')}/` : '/');
+                          return `${rootPrefix}founder-photo.jpg`;
+                        })()}
+                        alt="Founder of practACE"
+                        width={224}
+                        height={272}
+                        loading="lazy"
+                        decoding="async"
+                        fetchPriority="low"
+                        referrerPolicy="no-referrer"
+                        onLoad={() => setFounderImgLoaded(true)}
+                        onError={() => {
+                          setFounderImgLoaded(false);
+                          setFounderImgFailed(true);
+                        }}
+                        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+                          founderImgLoaded ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
+                    )}
                     {!founderImgLoaded && (
-                      <div className="p-5 flex flex-col items-center justify-center text-center gap-3">
-                        <div className="w-14 h-14 rounded-2xl pa-tile pa-tile-amber flex items-center justify-center">
-                          <span className="material-symbols-outlined text-[28px]">person</span>
-                        </div>
-                        <div className="space-y-1">
-                          <span className="text-xs font-bold text-[#F8FAFC] block">
+                      <div className="p-5 flex flex-col items-center justify-center text-center gap-2.5">
+                        <span className="material-symbols-outlined text-[34px] text-[#7c2d08] dark:text-[#f59e0b]">person</span>
+                        <div className="space-y-0.5">
+                          <span className="text-sm font-bold text-[#F8FAFC] block">
                             Founder Portrait
                           </span>
-                          <span className="text-[11px] text-[#94a3b8] block">
+                          <span className="text-sm font-medium text-[#dce6f4] block">
                             Creator, practACE
                           </span>
                         </div>
@@ -1536,20 +1440,20 @@ export default function HomeView({
 
                 {/* Founder's Word */}
                 <div className="flex flex-col space-y-4 text-center sm:text-left min-w-0">
-                  <div className="inline-flex items-center justify-center sm:justify-start gap-2 text-xs font-bold text-[#f59e0b] tracking-wide">
-                    <span>About the Founder</span>
-                  </div>
+                  <p className="text-[14px] sm:text-[15px] font-bold text-[#f59e0b] tracking-wide">
+                    About the Founder
+                  </p>
 
-                  <h3 className="text-xl sm:text-2xl lg:text-[28px] lg:leading-[36px] font-bold text-[#F8FAFC] tracking-[-0.02em]">
+                  <h3 className="text-[24px] sm:text-[28px] lg:text-[32px] leading-[1.2] font-extrabold text-[#F8FAFC] tracking-[-0.02em] text-balance">
                     Built from firsthand experience of preparing for professional exams.
                   </h3>
 
-                  <blockquote className="text-[14px] sm:text-[15.5px] leading-[25px] text-[#d8c3ad] max-w-5xl">
-                    &ldquo;During my own exam preparation, I saw how much time and energy gets lost juggling separate spreadsheets, scattered revision videos, and last-minute 1.5-day plans. I built <strong className="text-[#F8FAFC] font-semibold">practACE</strong> so fellow students can focus on understanding concepts, revising on time, and practising questions within one calm study space.&rdquo;
+                  <blockquote className="text-[16.5px] sm:text-[18.5px] font-medium leading-[1.72] text-[#dce6f4] max-w-4xl">
+                    &ldquo;During my own exam preparation, I saw how much time and energy gets lost juggling separate spreadsheets, scattered revision videos, and last-minute 1.5-day plans. I built <strong className="text-[#F8FAFC] font-bold">practACE</strong> so fellow students can focus on understanding concepts, revising on time, and practising questions within one calm study space.&rdquo;
                   </blockquote>
 
-                  <div className="pt-2 border-t border-white/[0.06] flex items-center justify-center sm:justify-start">
-                    <span className="text-xs sm:text-[13px] font-bold text-[#F8FAFC]">
+                  <div className="pt-2 flex items-center justify-center sm:justify-start">
+                    <span className="text-[15px] font-extrabold text-[#F8FAFC]">
                       Founder &amp; Creator, practACE
                     </span>
                   </div>

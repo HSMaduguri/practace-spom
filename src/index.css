@@ -57,14 +57,11 @@ body {
   color: #f8fafc !important;
 }
 
-/* Light mode unified subtle backgrounds */
-.bg-slate-50,
-.bg-slate-100,
-.bg-slate-50\/50,
-.bg-slate-100\/50,
-.bg-gray-50,
-.bg-gray-100 {
-  background-color: #f4f6f9 !important;
+/* Light mode translucent frosted secondary surfaces */
+html:not(.dark) .pa-workspace main :is(.bg-slate-50\/50, .bg-slate-50\/60, .bg-slate-50\/70, .bg-slate-50\/80, .bg-slate-100\/50, .bg-slate-100\/80, .bg-slate-100\/90) {
+  background-color: rgba(241, 246, 255, 0.58) !important;
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
 }
 
 /* Non-standard indigo button helper for both light and dark modes */
@@ -473,18 +470,12 @@ body {
   border-color: #818cf8 !important;
 }
 
-/* Custom shadow optimizations on dark canvas */
-.dark .shadow-sm {
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5) !important;
-}
-
-.dark .shadow {
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.6), 0 1px 2px -1px rgba(0, 0, 0, 0.6) !important;
-}
-
+/* Shadow-free elevation on dark canvas */
+.dark .shadow-sm,
+.dark .shadow,
 .dark .shadow-md,
 .dark .shadow-lg {
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.7), 0 2px 4px -2px rgba(0, 0, 0, 0.7) !important;
+  box-shadow: none !important;
 }
 
 /* Animation utilities */
@@ -548,207 +539,184 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Luminous 2-Tone Executive Light Canvas Grading (Pearl White, Royal Sapphire & Champagne Gold) */
-body {
-  background-color: #e6eef9;
-  background-image:
-    radial-gradient(64% 52% at 8% 0%, rgba(37, 99, 235, 0.24) 0px, transparent 62%),
-    radial-gradient(58% 48% at 92% 2%, rgba(202, 148, 46, 0.23) 0px, transparent 58%),
-    radial-gradient(54% 46% at 14% 78%, rgba(217, 165, 68, 0.14) 0px, transparent 64%),
-    radial-gradient(62% 52% at 88% 88%, rgba(30, 64, 175, 0.17) 0px, transparent 66%),
-    radial-gradient(62% 48% at 50% 34%, rgba(255, 255, 255, 0.8) 0px, transparent 70%),
-    linear-gradient(148deg, #d7e4f8 0%, #f5f8fc 42%, #faf4e6 74%, #dce6f7 100%);
+/* Unified Page Canvas Tokens — Identical Vibrant Golden-Ivory & Sunlit Orange Blush Across Every Page (Light Mode) */
+:root {
+  --pa-canvas-bg: #ffefd6;
+  --pa-canvas-image:
+    radial-gradient(78% 66% at 88% 4%, rgba(255, 138, 20, 0.46) 0px, rgba(255, 174, 58, 0.24) 44%, transparent 76%),
+    radial-gradient(70% 60% at 8% 92%, rgba(255, 152, 32, 0.34) 0px, rgba(255, 190, 88, 0.14) 48%, transparent 74%),
+    radial-gradient(64% 52% at 50% 42%, rgba(255, 214, 140, 0.26) 0px, transparent 72%),
+    linear-gradient(148deg, #fff6e6 0%, #ffebd0 48%, #ffdfb6 100%);
+}
+
+.dark {
+  --pa-canvas-bg: #030916;
+  --pa-canvas-image:
+    radial-gradient(68% 56% at 8% 0%, rgba(37, 99, 235, 0.30) 0px, transparent 64%),
+    radial-gradient(58% 50% at 92% 3%, rgba(217, 158, 56, 0.24) 0px, transparent 58%),
+    radial-gradient(54% 48% at 14% 62%, rgba(14, 165, 233, 0.16) 0px, transparent 66%),
+    radial-gradient(64% 54% at 86% 92%, rgba(79, 70, 229, 0.22) 0px, transparent 68%),
+    radial-gradient(72% 54% at 50% 48%, rgba(15, 42, 84, 0.38) 0px, transparent 72%),
+    linear-gradient(155deg, #030a17 0%, #091933 42%, #071327 74%, #020813 100%);
+}
+
+html:not(.dark) body,
+html:not(.dark) .pa-workspace,
+html:not(.dark) .pa-landing:not(.dark) {
+  background-color: var(--pa-canvas-bg);
+  background-image: var(--pa-canvas-image);
   background-attachment: fixed;
+  color: #0f172a;
 }
 
 .dark body,
 .dark .min-h-screen:not(.pa-landing) {
-  background-color: #040c19 !important;
-  background-image:
-    radial-gradient(66% 54% at 10% 0%, rgba(37, 99, 235, 0.26) 0px, transparent 64%),
-    radial-gradient(56% 48% at 90% 2%, rgba(217, 158, 56, 0.21) 0px, transparent 58%),
-    radial-gradient(54% 48% at 16% 62%, rgba(14, 165, 233, 0.13) 0px, transparent 66%),
-    radial-gradient(64% 52% at 84% 92%, rgba(79, 70, 229, 0.18) 0px, transparent 68%),
-    radial-gradient(70% 52% at 50% 48%, rgba(15, 42, 84, 0.34) 0px, transparent 72%),
-    linear-gradient(155deg, #040b18 0%, #091830 42%, #071326 74%, #030914 100%) !important;
+  background-color: var(--pa-canvas-bg) !important;
+  background-image: var(--pa-canvas-image) !important;
   background-attachment: fixed !important;
 }
 
-/* Workspace Glassified Surfaces (frosted executive glass with maxed-out light-mode contrast) */
-.pa-workspace .rounded-2xl.bg-white,
-.pa-workspace .rounded-xl.bg-white {
-  background: linear-gradient(
-    140deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(250, 252, 255, 0.74) 100%
-  ) !important;
-  backdrop-filter: blur(24px) saturate(175%) brightness(1.02);
-  -webkit-backdrop-filter: blur(24px) saturate(175%) brightness(1.02);
-  border-color: rgba(15, 35, 66, 0.14) !important;
-  box-shadow:
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.98),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.72),
-    0 0 0 1px rgba(30, 64, 175, 0.08),
-    0 16px 36px -12px rgba(15, 35, 66, 0.14),
-    0 4px 12px -4px rgba(37, 99, 235, 0.07);
+/* ============================================================================
+   CLEAN SHADOW-FREE OPTICAL GLASSMORPHISM — LIGHT MODE WORKSPACE SURFACES
+   ============================================================================ */
+html:not(.dark) .pa-workspace .rounded-2xl.bg-white,
+html:not(.dark) .pa-workspace .rounded-xl.bg-white,
+html:not(.dark) .pa-workspace main .bg-white\/70 {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 253, 248, 0.94) 0%,
+      rgba(255, 250, 240, 0.84) 52%,
+      rgba(255, 244, 224, 0.86) 100%
+    ) !important;
+  backdrop-filter: blur(28px) saturate(165%) brightness(1.01);
+  -webkit-backdrop-filter: blur(28px) saturate(165%) brightness(1.01);
+  border-color: rgba(166, 108, 36, 0.30) !important;
+  box-shadow: none !important;
+  transition: border-color 220ms ease, background 220ms ease;
 }
 
-.pa-workspace .rounded-2xl.bg-white:hover,
-.pa-workspace .rounded-xl.bg-white:hover {
-  border-color: rgba(146, 64, 14, 0.45);
+html:not(.dark) .pa-workspace .rounded-2xl.bg-white:hover,
+html:not(.dark) .pa-workspace .rounded-xl.bg-white:hover {
+  border-color: rgba(146, 64, 14, 0.48) !important;
+  box-shadow: none !important;
+}
+
+/* Light Mode Frosted Sidebars & Table Headers */
+html:not(.dark) .pa-workspace aside {
+  background:
+    linear-gradient(
+      160deg,
+      rgba(255, 253, 248, 0.92) 0%,
+      rgba(255, 246, 230, 0.82) 100%
+    ) !important;
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border-color: rgba(166, 108, 36, 0.30) !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .pa-workspace main thead:not(.bg-slate-900):not(.bg-\[\#021027\]),
+html:not(.dark) .pa-workspace main thead:not(.bg-slate-900):not(.bg-\[\#021027\]) tr:not(.bg-slate-900):not(.bg-\[\#021027\]) th {
+  background-color: rgba(255, 240, 214, 0.90);
+  color: #04152b;
+  border-color: rgba(166, 108, 36, 0.32);
 }
 
 /* ============================================================================
-   MAX-CONTRAST LIGHT MODE COLOR MAPPING SYSTEM (ALL WORKSPACE SCREENS)
-   Ensures WCAG AAA/AA+ contrast across Dashboard, Revision Notes, Flashcards,
-   Case Laws/Frameworks, Practice Arena, Mock Tests, Simulators, and Modals
-   while strictly preserving bright ink inside intentionally dark containers.
+   WCAG AA/AAA LIGHT MODE TYPOGRAPHY & ICON CONTRAST OVER VIBRANT GOLDEN CANVAS
    ============================================================================ */
-html:not(.dark) .pa-workspace main .text-slate-900,
-html:not(.dark) .pa-workspace main .text-gray-900,
-html:not(.dark) .pa-workspace aside .text-slate-900,
-html:not(.dark) .pa-workspace .bg-white .text-slate-900,
-html:not(.dark) .pa-auth-card .text-slate-900 {
-  color: #020617 !important;
+html:not(.dark) .pa-workspace main :is(h1, h2, h3, h4, .text-slate-950, .text-slate-900, .text-slate-800, .text-gray-900, .text-gray-800),
+html:not(.dark) .pa-workspace aside :is(h1, h2, h3, h4, .text-slate-950, .text-slate-900, .text-slate-800),
+html:not(.dark) .pa-workspace .bg-white :is(.text-slate-950, .text-slate-900, .text-slate-800),
+html:not(.dark) .pa-auth-card :is(h1, h2, h3, h4, .text-slate-950, .text-slate-900, .text-slate-800) {
+  color: #04152b !important;
 }
 
-html:not(.dark) .pa-workspace main .text-slate-800,
-html:not(.dark) .pa-workspace main .text-gray-800,
-html:not(.dark) .pa-workspace aside .text-slate-800,
-html:not(.dark) .pa-workspace .bg-white .text-slate-800,
-html:not(.dark) .pa-auth-card .text-slate-800 {
-  color: #0f172a !important;
+html:not(.dark) .pa-workspace main :is(.text-slate-700, .text-slate-600, .text-gray-700, .text-gray-600),
+html:not(.dark) .pa-workspace aside :is(.text-slate-700, .text-slate-600),
+html:not(.dark) .pa-workspace .bg-white :is(.text-slate-700, .text-slate-600),
+html:not(.dark) .pa-auth-card :is(.text-slate-700, .text-slate-600) {
+  color: #132238 !important;
 }
 
-html:not(.dark) .pa-workspace main .text-slate-700,
-html:not(.dark) .pa-workspace main .text-slate-600,
-html:not(.dark) .pa-workspace main .text-gray-700,
-html:not(.dark) .pa-workspace main .text-gray-600,
-html:not(.dark) .pa-workspace aside .text-slate-700,
-html:not(.dark) .pa-workspace aside .text-slate-600,
-html:not(.dark) .pa-workspace .bg-white .text-slate-700,
-html:not(.dark) .pa-workspace .bg-white .text-slate-600,
-html:not(.dark) .pa-auth-card .text-slate-700,
-html:not(.dark) .pa-auth-card .text-slate-600 {
-  color: #1e293b !important;
-}
-
-html:not(.dark) .pa-workspace main .text-slate-500,
-html:not(.dark) .pa-workspace main .text-gray-500,
-html:not(.dark) .pa-workspace aside .text-slate-500,
-html:not(.dark) .pa-workspace .bg-white .text-slate-500,
-html:not(.dark) .pa-auth-card .text-slate-500 {
+html:not(.dark) .pa-workspace main :is(.text-slate-500, .text-slate-400, .text-gray-500, .text-gray-400),
+html:not(.dark) .pa-workspace aside :is(.text-slate-500, .text-slate-400),
+html:not(.dark) .pa-workspace .bg-white :is(.text-slate-500, .text-slate-400),
+html:not(.dark) .pa-auth-card :is(.text-slate-500, .text-slate-400) {
   color: #334155 !important;
 }
 
-html:not(.dark) .pa-workspace main .text-slate-400,
-html:not(.dark) .pa-workspace main .text-gray-400,
-html:not(.dark) .pa-workspace aside .text-slate-400,
-html:not(.dark) .pa-workspace .bg-white .text-slate-400,
-html:not(.dark) .pa-auth-card .text-slate-400 {
-  color: #475569 !important;
-}
-
-/* Executive Gold & Amber -> Deep Burnished Bronze (7.0:1+ on light glass) */
-html:not(.dark) .pa-workspace main .text-\[\#C9A84C\],
-html:not(.dark) .pa-workspace main .text-amber-500,
-html:not(.dark) .pa-workspace main .text-amber-600,
-html:not(.dark) .pa-workspace main .text-amber-600\/85,
-html:not(.dark) .pa-workspace main .text-yellow-600,
-html:not(.dark) .pa-workspace aside .text-\[\#C9A84C\],
-html:not(.dark) .pa-workspace aside .text-amber-600,
-html:not(.dark) .pa-workspace .bg-white .text-\[\#C9A84C\],
-html:not(.dark) .pa-workspace .bg-white .text-amber-600,
-html:not(.dark) .pa-auth-card .text-amber-600 {
-  color: #854d0e !important;
-}
-
-html:not(.dark) .pa-workspace main .text-amber-700,
-html:not(.dark) .pa-workspace main .text-yellow-700,
-html:not(.dark) .pa-workspace .bg-white .text-amber-700,
-html:not(.dark) .pa-auth-card .text-amber-700 {
+html:not(.dark) .pa-workspace main :is(.text-\[\#C9A84C\], .text-\[\#E0A33A\], .text-amber-400, .text-amber-500, .text-amber-600, .text-amber-600\/85, .text-amber-700, .text-yellow-600, .text-yellow-700),
+html:not(.dark) .pa-workspace aside :is(.text-\[\#C9A84C\], .text-amber-500, .text-amber-600, .text-amber-700),
+html:not(.dark) .pa-workspace .bg-white :is(.text-\[\#C9A84C\], .text-amber-500, .text-amber-600, .text-amber-700),
+html:not(.dark) .pa-auth-card :is(.text-\[\#C9A84C\], .text-amber-500, .text-amber-600, .text-amber-700) {
   color: #78350f !important;
 }
 
-/* Sapphire & Sky -> Deep Royal Sapphire (6.8:1–8.8:1 on light glass) */
-html:not(.dark) .pa-workspace main .text-blue-500,
-html:not(.dark) .pa-workspace main .text-blue-600,
-html:not(.dark) .pa-workspace .bg-white .text-blue-500,
-html:not(.dark) .pa-workspace .bg-white .text-blue-600 {
-  color: #1d4ed8 !important;
+html:not(.dark) .pa-workspace main :is(.text-blue-500, .text-blue-600, .text-sky-500, .text-sky-600, .text-sky-700, .text-indigo-500, .text-indigo-600),
+html:not(.dark) .pa-workspace .bg-white :is(.text-blue-500, .text-blue-600, .text-sky-600, .text-sky-700, .text-indigo-600),
+html:not(.dark) .pa-auth-card :is(.text-blue-600, .text-sky-600, .text-sky-700) {
+  color: #1e40af !important;
 }
 
-html:not(.dark) .pa-workspace main .text-sky-500,
-html:not(.dark) .pa-workspace main .text-sky-600,
-html:not(.dark) .pa-workspace .bg-white .text-sky-600,
-html:not(.dark) .pa-auth-card .text-sky-600,
-html:not(.dark) .pa-auth-card .text-sky-700 {
-  color: #0c4a6e !important;
-}
-
-/* Emerald & Teal -> Deep Forest Emerald (7.5:1+ on light glass) */
-html:not(.dark) .pa-workspace main .text-emerald-500,
-html:not(.dark) .pa-workspace main .text-emerald-600,
-html:not(.dark) .pa-workspace main .text-teal-500,
-html:not(.dark) .pa-workspace main .text-teal-600,
-html:not(.dark) .pa-workspace .bg-white .text-emerald-600,
-html:not(.dark) .pa-auth-card .text-emerald-600,
-html:not(.dark) .pa-auth-card .text-emerald-700 {
+html:not(.dark) .pa-workspace main :is(.text-emerald-500, .text-emerald-600, .text-emerald-700, .text-teal-500, .text-teal-600, .text-green-600, .text-green-700),
+html:not(.dark) .pa-workspace .bg-white :is(.text-emerald-500, .text-emerald-600, .text-emerald-700),
+html:not(.dark) .pa-auth-card :is(.text-emerald-600, .text-emerald-700) {
   color: #065f46 !important;
 }
 
-/* Indigo & Violet -> Deep Ink Indigo (9.0:1+ on light glass) */
-html:not(.dark) .pa-workspace main .text-indigo-500,
-html:not(.dark) .pa-workspace main .text-indigo-600,
-html:not(.dark) .pa-workspace .bg-white .text-indigo-600 {
-  color: #3730a3 !important;
-}
-
-html:not(.dark) .pa-workspace main .text-violet-500,
-html:not(.dark) .pa-workspace main .text-violet-600 {
-  color: #5b21b6 !important;
-}
-
-/* Rose & Red -> Deep Crimson (8.2:1+ on light glass) */
-html:not(.dark) .pa-workspace main .text-rose-500,
-html:not(.dark) .pa-workspace main .text-rose-600,
-html:not(.dark) .pa-workspace main .text-red-500,
-html:not(.dark) .pa-workspace main .text-red-600 {
+html:not(.dark) .pa-workspace main :is(.text-rose-500, .text-rose-600, .text-rose-700, .text-red-500, .text-red-600, .text-red-700) {
   color: #9f1239 !important;
 }
 
-/* Light-mode crisp hairlines, tables, progress tracks, SVG labels & form inputs */
-html:not(.dark) .pa-workspace main .border-slate-200,
-html:not(.dark) .pa-workspace main .border-slate-200\/90,
-html:not(.dark) .pa-workspace main .border-slate-200\/85,
-html:not(.dark) .pa-workspace main .border-slate-200\/80,
-html:not(.dark) .pa-workspace main .border-slate-200\/70,
-html:not(.dark) .pa-workspace main .border-slate-200\/60,
-html:not(.dark) .pa-workspace main .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
-html:not(.dark) .pa-workspace main .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(15, 35, 66, 0.16) !important;
+/* Frosted Glass Tinted Callout Surfaces in Light Mode */
+html:not(.dark) .pa-workspace main :is(.bg-emerald-50, .bg-emerald-50\/80, .bg-emerald-50\/70, .bg-emerald-50\/50, .bg-emerald-50\/30) {
+  background-color: rgba(236, 253, 245, 0.72) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+html:not(.dark) .pa-workspace main :is(.bg-rose-50, .bg-rose-50\/80, .bg-rose-50\/70, .bg-rose-50\/40, .bg-rose-50\/30) {
+  background-color: rgba(255, 241, 242, 0.72) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+html:not(.dark) .pa-workspace main :is(.bg-amber-50, .bg-amber-50\/30, .bg-amber-50\/40, .bg-amber-50\/50, .bg-amber-50\/60, .bg-amber-50\/70, .bg-yellow-50) {
+  background-color: rgba(255, 251, 235, 0.76) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+html:not(.dark) .pa-workspace main :is(.bg-blue-50, .bg-sky-50, .bg-indigo-50, .bg-indigo-50\/90) {
+  background-color: rgba(238, 244, 255, 0.72) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
 }
 
-html:not(.dark) .pa-workspace main .border-slate-100 {
-  border-color: rgba(15, 35, 66, 0.12) !important;
-}
-
-html:not(.dark) .pa-workspace main .stroke-slate-100 {
-  stroke: #cbd5e1 !important;
-}
-
+/* Frosted Glass Form Inputs in Light Mode */
 html:not(.dark) .pa-workspace main input:not([type="checkbox"]):not([type="radio"]),
 html:not(.dark) .pa-workspace main select,
 html:not(.dark) .pa-workspace main textarea,
 html:not(.dark) .pa-workspace aside textarea {
-  color: #0f172a;
-  border-color: rgba(15, 35, 66, 0.24);
+  background-color: rgba(255, 253, 248, 0.88);
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  color: #04152b;
+  border-color: rgba(166, 108, 36, 0.38);
+  box-shadow: none;
+}
+
+html:not(.dark) .pa-workspace main :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus,
+html:not(.dark) .pa-workspace aside textarea:focus {
+  background-color: rgba(255, 254, 251, 0.98);
+  border-color: #92400e;
+  box-shadow: none;
+  outline: none;
 }
 
 html:not(.dark) .pa-workspace main input::placeholder,
 html:not(.dark) .pa-workspace main textarea::placeholder,
 html:not(.dark) .pa-workspace aside textarea::placeholder {
-  color: #475569;
+  color: #3e4b5e;
   opacity: 1;
 }
 
@@ -767,6 +735,7 @@ html:not(.dark) .pa-workspace :is(
   .bg-slate-950\/75:not(.fixed),
   .bg-slate-900\/90,
   .bg-slate-800\/90,
+  .bg-\[\#04152B\],
   .bg-\[\#021027\],
   .bg-\[\#051424\],
   .bg-\[\#0d1c2d\],
@@ -775,8 +744,12 @@ html:not(.dark) .pa-workspace :is(
   .from-slate-900,
   .from-slate-950,
   .from-\[\#041125\]
-) :is(.text-white, .text-slate-100) {
+) :is(h1, h2, h3, h4, .text-white, .text-slate-100) {
   color: #ffffff !important;
+}
+
+html:not(.dark) .pa-workspace .bg-white :is(h1, h2, h3, h4) {
+  color: #09162b !important;
 }
 
 html:not(.dark) .pa-workspace :is(
@@ -788,6 +761,7 @@ html:not(.dark) .pa-workspace :is(
   .bg-slate-950\/75:not(.fixed),
   .bg-slate-900\/90,
   .bg-slate-800\/90,
+  .bg-\[\#04152B\],
   .bg-\[\#021027\],
   .bg-\[\#051424\],
   .bg-\[\#0d1c2d\],
@@ -809,6 +783,7 @@ html:not(.dark) .pa-workspace :is(
   .bg-slate-950\/75:not(.fixed),
   .bg-slate-900\/90,
   .bg-slate-800\/90,
+  .bg-\[\#04152B\],
   .bg-\[\#021027\],
   .bg-\[\#051424\],
   .bg-\[\#0d1c2d\],
@@ -830,6 +805,7 @@ html:not(.dark) .pa-workspace :is(
   .bg-slate-950\/75:not(.fixed),
   .bg-slate-900\/90,
   .bg-slate-800\/90,
+  .bg-\[\#04152B\],
   .bg-\[\#021027\],
   .bg-\[\#051424\],
   .bg-\[\#0d1c2d\],
@@ -851,6 +827,7 @@ html:not(.dark) .pa-workspace :is(
   .bg-slate-950\/75:not(.fixed),
   .bg-slate-900\/90,
   .bg-slate-800\/90,
+  .bg-\[\#04152B\],
   .bg-\[\#021027\],
   .bg-\[\#051424\],
   .bg-\[\#0d1c2d\],
@@ -863,7 +840,6 @@ html:not(.dark) .pa-workspace :is(
   color: #7dd3fc !important;
 }
 
-/* Also protect self-styled dark buttons across the workspace (including modals and main) */
 html:not(.dark) .pa-workspace .bg-slate-900.text-emerald-400,
 html:not(.dark) .pa-workspace .bg-slate-950.text-emerald-400,
 html:not(.dark) .pa-workspace .bg-\[\#021027\].text-emerald-400 {
@@ -875,52 +851,68 @@ html:not(.dark) .pa-workspace .bg-\[\#021027\].text-\[\#C9A84C\] {
   color: #fcd34d !important;
 }
 
+/* ============================================================================
+   CLEAN SHADOW-FREE OPTICAL GLASSMORPHISM — DARK MODE WORKSPACE SURFACES
+   ============================================================================ */
 .pa-workspace.dark .rounded-2xl.bg-white,
 .pa-workspace.dark .rounded-xl.bg-white,
 .pa-workspace.dark .bg-\[\#0c1228\] {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.08) 0%,
-    rgba(255, 255, 255, 0.015) 45%,
-    rgba(217, 158, 56, 0.025) 100%
-  ),
-  linear-gradient(
-    155deg,
-    rgba(13, 29, 54, 0.72) 0%,
-    rgba(8, 18, 36, 0.58) 100%
-  ) !important;
-  backdrop-filter: blur(22px) saturate(175%);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
-  border-color: rgba(190, 214, 246, 0.14) !important;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
-    0 16px 36px -10px rgba(2, 8, 22, 0.62),
-    0 4px 14px -4px rgba(2, 8, 22, 0.46) !important;
+  background:
+    linear-gradient(
+      138deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.025) 42%,
+      rgba(234, 193, 90, 0.045) 100%
+    ),
+    linear-gradient(
+      155deg,
+      rgba(13, 32, 60, 0.68) 0%,
+      rgba(7, 17, 35, 0.56) 100%
+    ) !important;
+  backdrop-filter: blur(30px) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(30px) saturate(200%) brightness(1.05);
+  border-color: rgba(205, 226, 255, 0.22) !important;
+  box-shadow: none !important;
 }
 
-/* Keep floating dropdowns and modals higher-opacity frosted glass for razor-sharp contrast */
-.pa-workspace .z-50.bg-white,
-.pa-workspace .fixed .bg-white {
-  background: rgba(255, 255, 255, 0.92) !important;
-  backdrop-filter: blur(26px) saturate(185%);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
+.pa-workspace.dark .rounded-2xl.bg-white:hover,
+.pa-workspace.dark .rounded-xl.bg-white:hover {
+  border-color: rgba(234, 193, 90, 0.42) !important;
+  box-shadow: none !important;
+}
+
+/* Frosted Floating Dropdowns & Modals (Shadow-Free) */
+html:not(.dark) .pa-workspace .z-50.bg-white,
+html:not(.dark) .pa-workspace .fixed .bg-white {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 253, 249, 0.96) 0%,
+      rgba(255, 246, 232, 0.92) 100%
+    ) !important;
+  backdrop-filter: blur(32px) saturate(170%);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  border-color: rgba(166, 108, 36, 0.36) !important;
+  box-shadow: none !important;
 }
 
 .pa-workspace.dark .z-50.bg-white,
 .pa-workspace.dark .z-50.dark\:bg-\[\#0c1228\],
 .pa-workspace.dark .fixed .bg-white {
-  background: rgba(10, 22, 42, 0.92) !important;
-  backdrop-filter: blur(26px) saturate(185%);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  background:
+    linear-gradient(
+      145deg,
+      rgba(14, 30, 58, 0.92) 0%,
+      rgba(8, 19, 38, 0.88) 100%
+    ) !important;
+  backdrop-filter: blur(34px) saturate(205%);
+  -webkit-backdrop-filter: blur(34px) saturate(205%);
+  border-color: rgba(205, 226, 255, 0.24) !important;
+  box-shadow: none !important;
 }
 
-/* Crisp inner highlight & layered elevation for remaining dark primary cards */
 .dark .bg-white {
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-    0 12px 28px -6px rgba(2, 8, 20, 0.58),
-    0 4px 12px -4px rgba(2, 8, 20, 0.45) !important;
+  box-shadow: none !important;
 }
 
 /* Refined thin custom scrollbars */
@@ -980,7 +972,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid rgba(201, 168, 76, 0.65);
+  outline: 2px solid rgba(201, 168, 76, 0.72);
   outline-offset: 2px;
 }
 
@@ -1067,9 +1059,9 @@ textarea:focus-visible {
    ============================================================================ */
 
 :root {
-  --brand-gold-1: #d97706;
-  --brand-gold-2: #b45309;
-  --brand-gold-3: #92400e;
+  --brand-gold-1: #b45309;
+  --brand-gold-2: #92400e;
+  --brand-gold-3: #78350f;
 }
 
 .dark {
@@ -1080,43 +1072,31 @@ textarea:focus-visible {
 
 .pa-landing {
   font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-  color: #0f172a;
-  background-color: #e4edf9;
-  background-image:
-    radial-gradient(64% 52% at 8% 0%, rgba(37, 99, 235, 0.28), transparent 62%),
-    radial-gradient(58% 48% at 92% 2%, rgba(202, 148, 46, 0.26), transparent 58%),
-    radial-gradient(54% 46% at 12% 76%, rgba(217, 165, 68, 0.16), transparent 64%),
-    radial-gradient(62% 52% at 88% 88%, rgba(30, 64, 175, 0.2), transparent 66%),
-    radial-gradient(62% 48% at 50% 34%, rgba(255, 255, 255, 0.8), transparent 70%),
-    linear-gradient(148deg, #d4e2f8 0%, #f5f8fc 42%, #faf3e4 74%, #dae5f7 100%);
+  color: #04152b;
+  background-color: var(--pa-canvas-bg);
+  background-image: var(--pa-canvas-image);
   background-attachment: fixed;
 }
 
 .pa-landing.dark {
-  background-color: #040c19 !important;
-  background-image:
-    radial-gradient(66% 54% at 10% 0%, rgba(37, 99, 235, 0.28), transparent 64%),
-    radial-gradient(56% 48% at 90% 3%, rgba(217, 158, 56, 0.23), transparent 58%),
-    radial-gradient(54% 48% at 14% 62%, rgba(14, 165, 233, 0.14), transparent 66%),
-    radial-gradient(64% 52% at 86% 90%, rgba(79, 70, 229, 0.19), transparent 68%),
-    radial-gradient(70% 52% at 50% 48%, rgba(15, 42, 84, 0.36), transparent 72%),
-    linear-gradient(155deg, #040b18 0%, #091830 42%, #071326 74%, #030914 100%) !important;
+  background-color: var(--pa-canvas-bg) !important;
+  background-image: var(--pa-canvas-image) !important;
   background-attachment: fixed !important;
   color: #d4e4fa !important;
 }
 
-/* Max-Contrast Light-mode text & border mapping for HomeView & Landing surfaces (never affects BrandMark or dark footer) */
+/* WCAG AA/AAA Light Mode Landing Typography & Icon Contrast over Vibrant Golden Canvas */
 .pa-landing:not(.dark) main .text-\[\#F8FAFC\],
 .pa-landing:not(.dark) .pa-glass-card .text-\[\#F8FAFC\] {
-  color: #020617 !important;
+  color: #04152b !important;
 }
 .pa-landing:not(.dark) main .text-\[\#d4e4fa\],
 .pa-landing:not(.dark) .pa-glass-card .text-\[\#d4e4fa\] {
-  color: #0f172a !important;
+  color: #132238 !important;
 }
 .pa-landing:not(.dark) main .text-\[\#d8c3ad\],
 .pa-landing:not(.dark) .pa-glass-card .text-\[\#d8c3ad\] {
-  color: #1e293b !important;
+  color: #132238 !important;
 }
 .pa-landing:not(.dark) main .text-\[\#94a3b8\],
 .pa-landing:not(.dark) .pa-glass-card .text-\[\#94a3b8\] {
@@ -1125,44 +1105,120 @@ textarea:focus-visible {
 .pa-landing:not(.dark) main .text-\[\#ffc174\],
 .pa-landing:not(.dark) .pa-glass-card .text-\[\#ffc174\],
 .pa-landing:not(.dark) .pa-glass-pill .text-\[\#ffc174\] {
-  color: #78350f !important;
+  color: #7c2d08 !important;
 }
 .pa-landing:not(.dark) main .text-\[\#f59e0b\],
 .pa-landing:not(.dark) .pa-glass-card .text-\[\#f59e0b\],
 .pa-landing:not(.dark) .pa-glass-pill .text-\[\#f59e0b\] {
-  color: #92400e !important;
+  color: #7c2d08 !important;
 }
 .pa-landing:not(.dark) main .text-\[\#56e5a9\],
 .pa-landing:not(.dark) .pa-glass-card .text-\[\#56e5a9\],
 .pa-landing:not(.dark) .pa-glass-pill .text-\[\#56e5a9\] {
-  color: #065f46 !important;
+  color: #064e3b !important;
 }
 .pa-landing:not(.dark) main .text-\[\#7bd0ff\],
 .pa-landing:not(.dark) .pa-glass-card .text-\[\#7bd0ff\],
 .pa-landing:not(.dark) .pa-glass-pill .text-\[\#7bd0ff\] {
-  color: #0c4a6e !important;
+  color: #075985 !important;
 }
-.pa-landing:not(.dark) main .text-slate-600,
+
+/* Editorial Hero Headline & Deep Burnished Amber Accent Color Grading (Light & Dark) */
+.pa-landing:not(.dark) .pa-hero-headline-text {
+  background: linear-gradient(180deg, #04152b 0%, #0f2544 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: 0.03em;
+}
+.pa-landing.dark .pa-hero-headline-text {
+  background: linear-gradient(180deg, #ffffff 0%, #dce8fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: 0.03em;
+}
+.pa-landing:not(.dark) .pa-hero-accent-text {
+  background: linear-gradient(96deg, #6b2305 0%, #923a06 50%, #632004 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: 0.03em;
+}
+.pa-landing.dark .pa-hero-accent-text {
+  background: linear-gradient(96deg, #fde68a 0%, #f5b041 52%, #e09a2b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: 0.03em;
+}
+
+/* 2x2 Workflow Block Cells (Shadow-free crisp frosted tiles) */
+.pa-landing:not(.dark) .pa-prep-cell {
+  background: linear-gradient(150deg, rgba(255, 253, 249, 0.90) 0%, rgba(255, 246, 230, 0.78) 100%);
+  border-color: rgba(166, 108, 36, 0.28);
+}
+.pa-landing:not(.dark) .pa-prep-cell:hover,
+.pa-landing:not(.dark) .pa-prep-cell[data-active="true"] {
+  background: linear-gradient(145deg, rgba(255, 253, 247, 0.99) 0%, rgba(255, 243, 218, 0.94) 100%);
+  border-color: rgba(146, 64, 14, 0.48);
+}
+.pa-landing.dark .pa-prep-cell {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.045) 0%, rgba(12, 29, 56, 0.46) 100%);
+  border-color: rgba(205, 226, 255, 0.13);
+}
+.pa-landing.dark .pa-prep-cell:hover,
+.pa-landing.dark .pa-prep-cell[data-active="true"] {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.11) 0%, rgba(18, 40, 74, 0.68) 100%);
+  border-color: rgba(245, 180, 65, 0.42);
+}
+.pa-landing:not(.dark) main .text-slate-600 {
+  color: #1e293b !important;
+}
 .pa-landing:not(.dark) main .text-slate-500,
 .pa-landing:not(.dark) main .text-slate-400 {
   color: #334155 !important;
 }
 .pa-landing:not(.dark) main .text-amber-600,
-.pa-landing:not(.dark) main .text-amber-700 {
-  color: #78350f !important;
+.pa-landing:not(.dark) main .text-amber-700,
+.pa-landing:not(.dark) main .text-amber-800 {
+  color: #7c2d08 !important;
 }
 .pa-landing:not(.dark) main .text-emerald-600,
 .pa-landing:not(.dark) main .text-emerald-700 {
-  color: #065f46 !important;
+  color: #064e3b !important;
 }
 .pa-landing:not(.dark) main .text-sky-600,
 .pa-landing:not(.dark) main .text-sky-700 {
-  color: #0c4a6e !important;
+  color: #075985 !important;
 }
 .pa-landing:not(.dark) main .border-white\/\[0\.06\],
 .pa-landing:not(.dark) main .border-white\/\[0\.05\],
-.pa-landing:not(.dark) main .border-white\/\[0\.04\] {
-  border-color: rgba(15, 23, 42, 0.16) !important;
+.pa-landing:not(.dark) main .border-white\/\[0\.04\],
+.pa-landing:not(.dark) main .border-slate-300\/40,
+.pa-landing:not(.dark) main .border-slate-300\/45,
+.pa-landing:not(.dark) main .border-slate-300\/50,
+.pa-landing:not(.dark) main .border-slate-300\/55 {
+  border-color: rgba(160, 102, 34, 0.28) !important;
+}
+.pa-landing:not(.dark) main :is(.divide-slate-300\/45, .divide-slate-300\/50) > :not(:last-child) {
+  border-color: rgba(160, 102, 34, 0.28) !important;
+}
+.pa-landing:not(.dark) main :is(.bg-emerald-500\/15, .bg-emerald-500\/12) {
+  background-color: rgba(6, 95, 70, 0.12) !important;
+  border-color: rgba(6, 95, 70, 0.34) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.pa-landing:not(.dark) main :is(.bg-amber-500\/15, .bg-amber-500\/12, .bg-amber-500\/10) {
+  background-color: rgba(180, 83, 9, 0.13) !important;
+  border-color: rgba(146, 64, 14, 0.34) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 /* Welcome Intro Curtain & Playing State (Verbatim from pract-ace-1.ai.studio) */
@@ -1459,23 +1515,19 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
   background:
     linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(255, 255, 255, 0.025) 38%,
-      rgba(217, 158, 56, 0.04) 100%
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.03) 38%,
+      rgba(234, 193, 90, 0.055) 100%
     ),
     linear-gradient(
       155deg,
-      rgba(15, 35, 64, 0.54) 0%,
-      rgba(7, 19, 38, 0.38) 100%
+      rgba(15, 36, 68, 0.62) 0%,
+      rgba(7, 19, 38, 0.46) 100%
     ) !important;
-  border-color: rgba(202, 224, 252, 0.18) !important;
-  backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
-  -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
-    0 22px 48px -14px rgba(2, 8, 22, 0.65) !important;
+  border-color: rgba(210, 230, 255, 0.24) !important;
+  backdrop-filter: blur(32px) saturate(210%) brightness(1.06);
+  -webkit-backdrop-filter: blur(32px) saturate(210%) brightness(1.06);
+  box-shadow: none !important;
 }
 
 .pa-landing.dark .pa-surface:hover,
@@ -1483,35 +1535,30 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
   background:
     linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      rgba(255, 255, 255, 0.04) 40%,
-      rgba(234, 193, 90, 0.07) 100%
+      rgba(255, 255, 255, 0.19) 0%,
+      rgba(255, 255, 255, 0.05) 38%,
+      rgba(234, 193, 90, 0.09) 100%
     ),
     linear-gradient(
       155deg,
-      rgba(20, 44, 78, 0.64) 0%,
-      rgba(10, 25, 48, 0.48) 100%
+      rgba(21, 46, 84, 0.72) 0%,
+      rgba(10, 26, 50, 0.56) 100%
     ) !important;
-  border-color: rgba(234, 193, 90, 0.44) !important;
+  border-color: rgba(234, 193, 90, 0.55) !important;
+  box-shadow: none !important;
 }
 
 .pa-landing.dark .pa-glass-card {
   transition:
     translate 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.28s ease,
     background 0.28s ease;
-  will-change: translate, box-shadow;
+  will-change: translate;
 }
 
 .pa-landing.dark .pa-glass-card:hover {
-  translate: 0 -5px;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.07),
-    0 30px 62px -14px rgba(2, 8, 22, 0.82),
-    0 12px 32px -8px rgba(217, 158, 56, 0.28) !important;
+  translate: 0 -4px;
+  box-shadow: none !important;
 }
 
 .pa-landing:not(.dark) .pa-surface,
@@ -1519,29 +1566,22 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
   background:
     linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.86) 0%,
-      rgba(255, 255, 255, 0.62) 50%,
-      rgba(246, 250, 255, 0.72) 100%
+      rgba(255, 253, 249, 0.90) 0%,
+      rgba(255, 250, 242, 0.72) 48%,
+      rgba(253, 244, 228, 0.78) 100%
     ) !important;
-  border-color: rgba(15, 35, 66, 0.14) !important;
-  backdrop-filter: blur(28px) saturate(185%) brightness(1.02);
-  -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.02);
-  box-shadow:
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 1),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.84),
-    inset 0 -1px 0 0 rgba(30, 64, 175, 0.06),
-    0 0 0 1px rgba(30, 64, 175, 0.08),
-    0 20px 44px -14px rgba(15, 35, 66, 0.15),
-    0 4px 16px -4px rgba(37, 99, 235, 0.08);
+  border-color: rgba(217, 165, 92, 0.30) !important;
+  backdrop-filter: blur(30px) saturate(165%) brightness(1.02);
+  -webkit-backdrop-filter: blur(30px) saturate(165%) brightness(1.02);
+  box-shadow: none !important;
 }
 
 .pa-landing:not(.dark) .pa-glass-card {
   transition:
     translate 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.28s ease,
     background 0.28s ease;
-  will-change: translate, box-shadow;
+  will-change: translate;
 }
 
 .pa-landing:not(.dark) .pa-surface:hover,
@@ -1549,145 +1589,153 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
   background:
     linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.94) 0%,
-      rgba(255, 255, 255, 0.74) 50%,
-      rgba(254, 250, 242, 0.8) 100%
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.74) 46%,
+      rgba(255, 250, 238, 0.84) 100%
     ) !important;
-  border-color: rgba(146, 64, 14, 0.45) !important;
-  box-shadow:
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 1),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.92),
-    0 0 0 1px rgba(180, 83, 9, 0.2),
-    0 24px 48px -14px rgba(15, 35, 66, 0.18),
-    0 8px 22px -6px rgba(202, 148, 46, 0.22);
+  border-color: rgba(217, 119, 6, 0.45) !important;
+  box-shadow: none !important;
 }
 
 .pa-landing:not(.dark) .pa-glass-card:hover {
-  translate: 0 -5px;
-  box-shadow:
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 1),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.94),
-    0 0 0 1px rgba(180, 83, 9, 0.24),
-    0 30px 60px -14px rgba(15, 35, 66, 0.22),
-    0 12px 28px -6px rgba(202, 148, 46, 0.26);
+  translate: 0 -4px;
 }
 
 .pa-landing.dark .pa-glass-subcard {
   background:
     linear-gradient(
       140deg,
-      rgba(255, 255, 255, 0.09) 0%,
-      rgba(16, 36, 66, 0.44) 100%
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(16, 38, 70, 0.48) 100%
     ) !important;
-  border-color: rgba(202, 224, 252, 0.14) !important;
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
-    0 10px 24px -10px rgba(2, 8, 22, 0.48) !important;
+  border-color: rgba(210, 230, 255, 0.20) !important;
+  backdrop-filter: blur(26px) saturate(200%);
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
+  box-shadow: none !important;
 }
 
 .pa-landing.dark .pa-glass-subcard:hover {
   background:
     linear-gradient(
       140deg,
-      rgba(255, 255, 255, 0.13) 0%,
-      rgba(22, 48, 84, 0.58) 100%
+      rgba(255, 255, 255, 0.17) 0%,
+      rgba(22, 50, 88, 0.62) 100%
     ) !important;
-  border-color: rgba(234, 193, 90, 0.38) !important;
+  border-color: rgba(234, 193, 90, 0.48) !important;
+  box-shadow: none !important;
 }
 
 .pa-landing:not(.dark) .pa-glass-subcard {
-  background: linear-gradient(
-    140deg,
-    rgba(255, 255, 255, 0.84) 0%,
-    rgba(246, 250, 255, 0.64) 100%
-  ) !important;
-  border-color: rgba(15, 35, 66, 0.14) !important;
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  box-shadow:
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 1),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.72),
-    0 10px 22px -8px rgba(15, 35, 66, 0.12);
+  background:
+    linear-gradient(
+      140deg,
+      rgba(255, 253, 249, 0.86) 0%,
+      rgba(253, 245, 232, 0.66) 100%
+    ) !important;
+  border-color: rgba(217, 165, 92, 0.28) !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: none !important;
 }
 
 .pa-landing:not(.dark) .pa-glass-subcard:hover {
-  background: linear-gradient(
-    140deg,
-    rgba(255, 255, 255, 0.94) 0%,
-    rgba(252, 253, 255, 0.78) 100%
-  ) !important;
-  border-color: rgba(146, 64, 14, 0.45) !important;
+  background:
+    linear-gradient(
+      140deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(255, 251, 240, 0.78) 100%
+    ) !important;
+  border-color: rgba(217, 119, 6, 0.46) !important;
+  box-shadow: none !important;
 }
 
 .pa-landing.dark .pa-glass-pill {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(13, 30, 56, 0.56) 100%
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(13, 32, 60, 0.58) 100%
   ) !important;
-  border-color: rgba(202, 224, 252, 0.2) !important;
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-    0 8px 20px -8px rgba(2, 8, 22, 0.48);
+  border-color: rgba(210, 230, 255, 0.25) !important;
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  box-shadow: none !important;
 }
 
 .pa-landing:not(.dark) .pa-glass-pill {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(246, 250, 255, 0.7) 100%
+    rgba(255, 253, 249, 0.88) 0%,
+    rgba(253, 245, 231, 0.72) 100%
   ) !important;
-  border-color: rgba(15, 35, 66, 0.16) !important;
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  box-shadow:
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 1),
-    0 8px 22px -8px rgba(15, 35, 66, 0.14);
+  border-color: rgba(217, 165, 92, 0.32) !important;
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  box-shadow: none !important;
 }
 
 .pa-landing.dark .pa-row {
-  background-color: #122131 !important;
-  border-color: rgba(255, 255, 255, 0.05) !important;
+  background-color: rgba(18, 35, 56, 0.72) !important;
+  border-color: rgba(210, 230, 255, 0.14) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: none !important;
 }
 
 .pa-landing.dark .pa-row:hover {
-  background-color: #172a3e !important;
-  border-color: rgba(245, 158, 11, 0.25) !important;
+  background-color: rgba(23, 45, 72, 0.84) !important;
+  border-color: rgba(245, 158, 11, 0.36) !important;
 }
 
-.pa-landing .pa-row {
-  background-color: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.07);
+.pa-landing:not(.dark) .pa-row {
+  background-color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(148, 163, 184, 0.34);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: none !important;
 }
 
-.pa-landing .pa-row:hover {
-  background-color: #f1f5f9;
-  border-color: rgba(217, 119, 6, 0.35);
+.pa-landing:not(.dark) .pa-row:hover {
+  background-color: rgba(255, 255, 255, 0.90);
+  border-color: rgba(217, 119, 6, 0.45);
 }
 
-.pa-landing .pa-amber-btn {
+.pa-landing:not(.dark) .pa-amber-btn {
+  background-color: #ea9e24;
+  color: #04152b !important;
+  border: 1px solid rgba(120, 53, 15, 0.28);
+  box-shadow: none !important;
+}
+
+.pa-landing:not(.dark) .pa-amber-btn:hover {
+  background-color: #d88b16;
+  box-shadow: none !important;
+}
+
+.pa-landing.dark .pa-amber-btn {
   background-color: #f59e0b;
-  color: #451a03 !important;
-  box-shadow: 0 0 24px -4px rgba(245, 158, 11, 0.42);
+  color: #04152b !important;
+  box-shadow: none !important;
 }
 
-.pa-landing .pa-amber-btn:hover {
+.pa-landing.dark .pa-amber-btn:hover {
   background-color: #fbbf24;
-  box-shadow: 0 0 28px -2px rgba(245, 158, 11, 0.52);
+  box-shadow: none !important;
 }
 
 .pa-landing.dark .pa-amber-banner {
-  background-color: rgba(11, 31, 51, 0.92) !important;
-  border-color: rgba(251, 191, 36, 0.35) !important;
+  background-color: rgba(11, 31, 51, 0.82) !important;
+  border-color: rgba(251, 191, 36, 0.40) !important;
+  backdrop-filter: blur(26px) saturate(195%);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  box-shadow: none !important;
 }
 
-.pa-landing .pa-amber-banner {
-  background-color: rgba(255, 251, 235, 0.95);
-  border-color: rgba(217, 119, 6, 0.35);
+.pa-landing:not(.dark) .pa-amber-banner {
+  background: linear-gradient(135deg, rgba(255, 252, 245, 0.92) 0%, rgba(255, 245, 226, 0.84) 100%);
+  border-color: rgba(166, 108, 36, 0.36);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: none !important;
 }
 
 .pa-landing.dark .pa-body-warm {
@@ -1699,16 +1747,221 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
 }
 
 .pa-landing.dark .pa-divider {
-  border-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
-.pa-landing .pa-divider {
-  border-color: rgba(15, 23, 42, 0.08);
+.pa-landing:not(.dark) .pa-divider {
+  border-color: rgba(160, 102, 34, 0.28);
+}
+
+/* ============================================================================
+   UNIFIED EDITORIAL FROSTED PANELS & TACTILE TEXTURE SYSTEM (SHADOW-FREE)
+   Cohesive single-elevation surfaces with micro-grain glass texture & crisp rims
+   ============================================================================ */
+.pa-glass-panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: none !important;
+}
+
+.pa-glass-panel::before,
+.pa-flow-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+}
+
+.pa-glass-panel > *,
+.pa-flow-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pa-landing.dark .pa-glass-panel {
+  background:
+    radial-gradient(120% 80% at 12% 0%, rgba(255, 255, 255, 0.09) 0%, transparent 52%),
+    radial-gradient(90% 70% at 92% 100%, rgba(234, 193, 90, 0.07) 0%, transparent 55%),
+    linear-gradient(155deg, rgba(13, 30, 58, 0.72) 0%, rgba(7, 17, 35, 0.62) 100%) !important;
+  border-color: rgba(205, 226, 255, 0.22) !important;
+  backdrop-filter: blur(28px) saturate(195%) brightness(1.04);
+  -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.04);
+  box-shadow: none !important;
+}
+
+.pa-landing:not(.dark) .pa-glass-panel {
+  background:
+    radial-gradient(110% 75% at 10% 0%, rgba(255, 254, 251, 0.96) 0%, transparent 56%),
+    radial-gradient(90% 70% at 92% 100%, rgba(255, 224, 172, 0.34) 0%, transparent 58%),
+    linear-gradient(155deg, rgba(255, 253, 248, 0.92) 0%, rgba(255, 246, 232, 0.84) 100%) !important;
+  border-color: rgba(166, 108, 36, 0.32) !important;
+  backdrop-filter: blur(28px) saturate(165%) brightness(1.01);
+  -webkit-backdrop-filter: blur(28px) saturate(165%) brightness(1.01);
+  box-shadow: none !important;
+}
+
+/* ============================================================================
+   3D PERSPECTIVE COVERFLOW CAROUSEL (SHADOW-FREE, CONTINUOUS OFFSET DEPTH)
+   ============================================================================ */
+.pa-coverflow-mask {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 13%,
+    #000 87%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 13%,
+    #000 87%,
+    transparent 100%
+  );
+  touch-action: pan-y;
+}
+
+@media (max-width: 640px) {
+  .pa-coverflow-mask {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 6%,
+      #000 94%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 6%,
+      #000 94%,
+      transparent 100%
+    );
+  }
+}
+
+/* Tactile Coverflow Card Face (Shadow-Free) */
+.pa-flow-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: none !important;
+  transition:
+    border-color 0.28s ease,
+    background 0.28s ease;
+}
+
+.pa-landing.dark .pa-flow-card {
+  background:
+    radial-gradient(125% 95% at 0% 0%, rgba(255, 255, 255, 0.14) 0%, transparent 48%),
+    radial-gradient(100% 85% at 100% 100%, rgba(245, 158, 11, 0.10) 0%, transparent 56%),
+    linear-gradient(155deg, rgba(16, 38, 72, 0.90) 0%, rgba(7, 19, 38, 0.86) 100%);
+  border-color: rgba(210, 230, 255, 0.24);
+  backdrop-filter: blur(26px) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(26px) saturate(200%) brightness(1.05);
+  box-shadow: none !important;
+}
+
+.pa-landing.dark .pa-flow-card[data-centered="true"] {
+  border-color: rgba(251, 191, 36, 0.68);
+  background:
+    radial-gradient(130% 95% at 0% 0%, rgba(255, 255, 255, 0.19) 0%, transparent 48%),
+    radial-gradient(110% 90% at 100% 100%, rgba(245, 158, 11, 0.16) 0%, transparent 56%),
+    linear-gradient(155deg, rgba(21, 48, 90, 0.95) 0%, rgba(9, 24, 48, 0.92) 100%);
+}
+
+.pa-landing:not(.dark) .pa-flow-card {
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.97) 0%, transparent 50%),
+    radial-gradient(100% 85% at 100% 100%, rgba(252, 229, 180, 0.38) 0%, transparent 55%),
+    linear-gradient(152deg, rgba(255, 254, 252, 0.94) 0%, rgba(255, 249, 239, 0.86) 100%);
+  border-color: rgba(190, 158, 114, 0.36);
+  backdrop-filter: blur(26px) saturate(190%) brightness(1.02);
+  -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.02);
+  box-shadow: none !important;
+}
+
+.pa-landing:not(.dark) .pa-flow-card[data-centered="true"] {
+  border-color: rgba(217, 119, 6, 0.66);
+  background:
+    radial-gradient(125% 90% at 0% 0%, rgba(255, 255, 255, 1) 0%, transparent 50%),
+    radial-gradient(110% 90% at 100% 100%, rgba(252, 225, 168, 0.52) 0%, transparent 56%),
+    linear-gradient(152deg, rgba(255, 255, 253, 0.99) 0%, rgba(255, 250, 238, 0.95) 100%);
+}
+
+/* Rising Frosted Index Tab tucked behind the top rim of the centered Coverflow card */
+.pa-landing.dark .pa-coverflow-tab {
+  background: linear-gradient(135deg, rgba(24, 52, 94, 0.92) 0%, rgba(12, 29, 56, 0.90) 100%);
+  border-color: rgba(251, 191, 36, 0.45);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+}
+
+.pa-landing:not(.dark) .pa-coverflow-tab {
+  background: linear-gradient(135deg, rgba(255, 251, 235, 0.96) 0%, rgba(255, 255, 255, 0.92) 100%);
+  border-color: rgba(217, 119, 6, 0.42);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+}
+
+/* Enhanced Light Mode Legibility on New Panel & Flow Card Surfaces (WCAG AA/AAA) */
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#F8FAFC\],
+.pa-landing:not(.dark) .pa-flow-card .text-\[\#F8FAFC\] {
+  color: #04152b !important;
+}
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#e2e8f0\],
+.pa-landing:not(.dark) .pa-flow-card .text-\[\#e2e8f0\],
+.pa-landing:not(.dark) main .text-\[\#e2e8f0\],
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#dce6f4\],
+.pa-landing:not(.dark) .pa-flow-card .text-\[\#dce6f4\],
+.pa-landing:not(.dark) main .text-\[\#dce6f4\],
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#cbd5e1\],
+.pa-landing:not(.dark) .pa-flow-card .text-\[\#cbd5e1\],
+.pa-landing:not(.dark) main .text-\[\#cbd5e1\],
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#b8c7dc\],
+.pa-landing:not(.dark) .pa-flow-card .text-\[\#b8c7dc\],
+.pa-landing:not(.dark) main .text-\[\#b8c7dc\] {
+  color: #132238 !important;
+}
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#d8c3ad\],
+.pa-landing:not(.dark) .pa-flow-card .text-\[\#d8c3ad\] {
+  color: #132238 !important;
+}
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#94a3b8\],
+.pa-landing:not(.dark) .pa-flow-card .text-\[\#94a3b8\],
+.pa-landing:not(.dark) main .text-\[\#8ea3bf\],
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#8ea3bf\] {
+  color: #2d3a4f !important;
+}
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#ffc174\],
+.pa-landing:not(.dark) .pa-flow-card .text-\[\#ffc174\],
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#f59e0b\],
+.pa-landing:not(.dark) .pa-flow-card .text-\[\#f59e0b\] {
+  color: #7c2d08 !important;
+}
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#56e5a9\],
+.pa-landing:not(.dark) .pa-flow-card .text-\[\#56e5a9\] {
+  color: #064e3b !important;
+}
+.pa-landing:not(.dark) .pa-glass-panel .text-\[\#7bd0ff\],
+.pa-landing:not(.dark) .pa-flow-card .text-\[\#7bd0ff\] {
+  color: #075985 !important;
 }
 
 .pa-landing.dark .pa-footer {
-  background-color: #04101d !important;
-  border-top-color: rgba(255, 255, 255, 0.06) !important;
+  background-color: rgba(4, 16, 29, 0.92) !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
 }
 
 .pa-landing .pa-footer {
@@ -1717,13 +1970,13 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
 }
 
 .pa-landing-scroll-top {
-  box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.55), 0 0 16px -4px rgba(245, 158, 11, 0.28);
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, background-color 0.2s ease;
+  box-shadow: none !important;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .pa-landing-scroll-top:hover {
   transform: translateY(-3px);
-  box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.65), 0 0 22px -3px rgba(245, 158, 11, 0.45);
+  box-shadow: none !important;
 }
 
 /* ============================================================================
@@ -1760,23 +2013,17 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
 .pa-card-lift {
   transition:
     transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.26s ease,
     background-color 0.26s ease;
 }
 
 .pa-card-lift:hover {
   transform: translateY(-4px);
-  box-shadow:
-    0 18px 36px -14px rgba(15, 23, 42, 0.22),
-    0 0 22px -8px rgba(245, 158, 11, 0.22);
+  box-shadow: none !important;
 }
 
 .pa-landing.dark .pa-card-lift:hover {
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-    0 20px 40px -14px rgba(0, 0, 0, 0.72),
-    0 0 24px -8px rgba(245, 158, 11, 0.22) !important;
+  box-shadow: none !important;
 }
 
 @keyframes paClassicFadeUp {
@@ -1928,58 +2175,62 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
   }
 }
 
-/* Premium Glassmorphic & Midnight-Navy Student Auth Portal (Landing + Workspace) */
-.pa-landing .pa-auth-card,
-.pa-workspace .pa-auth-card {
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 249, 254, 0.92) 100%);
-  border-color: rgba(15, 35, 66, 0.16);
-  backdrop-filter: blur(24px) saturate(1.7);
-  box-shadow:
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 1),
-    0 24px 60px -15px rgba(15, 35, 66, 0.2),
-    0 8px 24px -8px rgba(202, 148, 46, 0.12);
+/* Enhanced Optical Frosted Student Auth Portal (Shadow-Free) */
+.pa-landing:not(.dark) .pa-auth-card,
+.pa-workspace:not(.dark) .pa-auth-card {
+  background:
+    radial-gradient(115% 75% at 86% 0%, rgba(245, 158, 42, 0.16) 0%, transparent 56%),
+    linear-gradient(145deg, rgba(255, 253, 249, 0.94) 0%, rgba(252, 244, 230, 0.86) 100%);
+  border-color: rgba(217, 165, 92, 0.36);
+  backdrop-filter: blur(32px) saturate(170%);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  box-shadow: none !important;
 }
 
 .pa-landing.dark .pa-auth-card,
 .pa-workspace.dark .pa-auth-card {
   background:
-    radial-gradient(120% 80% at 15% 0%, rgba(245, 158, 11, 0.09) 0%, transparent 55%),
-    radial-gradient(100% 70% at 90% 0%, rgba(123, 208, 255, 0.07) 0%, transparent 50%),
-    #0d1c2d !important;
-  border-color: rgba(255, 255, 255, 0.09) !important;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
-    0 28px 65px -16px rgba(0, 0, 0, 0.68),
-    0 0 36px -12px rgba(245, 158, 11, 0.16) !important;
+    radial-gradient(120% 80% at 15% 0%, rgba(245, 158, 11, 0.13) 0%, transparent 55%),
+    radial-gradient(100% 70% at 90% 0%, rgba(123, 208, 255, 0.11) 0%, transparent 50%),
+    linear-gradient(155deg, rgba(16, 36, 66, 0.86) 0%, rgba(8, 20, 38, 0.80) 100%) !important;
+  border-color: rgba(210, 230, 255, 0.24) !important;
+  backdrop-filter: blur(34px) saturate(210%);
+  -webkit-backdrop-filter: blur(34px) saturate(210%);
+  box-shadow: none !important;
 }
 
-.pa-landing .pa-auth-input,
-.pa-workspace .pa-auth-input {
-  background-color: #ffffff;
-  border-color: rgba(15, 35, 66, 0.28);
-  color: #020617;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+.pa-landing:not(.dark) .pa-auth-input,
+.pa-workspace:not(.dark) .pa-auth-input {
+  background-color: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(148, 163, 184, 0.44);
+  color: #09162b;
+  box-shadow: none !important;
 }
 
-.pa-landing .pa-auth-input::placeholder,
-.pa-workspace .pa-auth-input::placeholder {
-  color: #475569;
+.pa-landing:not(.dark) .pa-auth-input::placeholder,
+.pa-workspace:not(.dark) .pa-auth-input::placeholder {
+  color: #64748b;
   opacity: 1;
 }
 
-.pa-landing .pa-auth-input:focus,
-.pa-workspace .pa-auth-input:focus {
-  background-color: #ffffff;
-  border-color: #92400e;
-  box-shadow: 0 0 0 3.5px rgba(202, 148, 46, 0.2);
+.pa-landing:not(.dark) .pa-auth-input:focus,
+.pa-workspace:not(.dark) .pa-auth-input:focus {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-color: #d97706;
+  box-shadow: none !important;
   outline: none;
 }
 
 .pa-landing.dark .pa-auth-input,
 .pa-workspace.dark .pa-auth-input {
-  background-color: #071322 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: rgba(7, 19, 34, 0.76) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(210, 230, 255, 0.18) !important;
   color: #f8fafc !important;
+  box-shadow: none !important;
 }
 
 .pa-landing.dark .pa-auth-input::placeholder,
@@ -1989,14 +2240,14 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
 
 .pa-landing.dark .pa-auth-input:focus,
 .pa-workspace.dark .pa-auth-input:focus {
-  background-color: #05101d !important;
+  background-color: rgba(5, 16, 29, 0.92) !important;
   border-color: #f59e0b !important;
-  box-shadow: 0 0 0 3.5px rgba(245, 158, 11, 0.18) !important;
+  box-shadow: none !important;
   outline: none !important;
 }
 
 /* ============================================================================
-   PRO ICON TILES: gradient glass tiles, filled glyphs, soft accent glow
+   PRO ICON TILES: shadow-free frosted glass tiles with crisp colored rim
    ============================================================================ */
 .pa-tile {
   --t: 245, 158, 11;
@@ -2006,53 +2257,76 @@ html:not(.dark) .welcome-intro-playing .practca-wordmark-pract {
   align-items: center;
   justify-content: center;
   color: var(--tc) !important;
-  background: linear-gradient(145deg, rgba(var(--t), 0.34) 0%, rgba(var(--t), 0.08) 100%) !important;
-  border: 1px solid rgba(var(--t), 0.42) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -6px 10px -6px rgba(var(--t), 0.28),
-    0 8px 18px -8px rgba(var(--t), 0.6);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  background: linear-gradient(145deg, rgba(var(--t), 0.30) 0%, rgba(var(--t), 0.10) 100%) !important;
+  border: 1px solid rgba(var(--t), 0.45) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: none !important;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
 }
 .pa-tile::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, 0.28), transparent 55%);
+  background: radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, 0.22), transparent 55%);
   pointer-events: none;
 }
 .pa-tile .material-symbols-outlined,
 .pa-tile svg {
   position: relative;
   z-index: 1;
-  filter: drop-shadow(0 2px 5px rgba(var(--t), 0.55));
+  filter: none !important;
 }
 .pa-tile .material-symbols-outlined {
   font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
 }
 .group:hover .pa-tile,
 .pa-tile:hover {
-  transform: translateY(-2px) scale(1.07);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 -6px 10px -6px rgba(var(--t), 0.35),
-    0 12px 24px -8px rgba(var(--t), 0.8);
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: none !important;
 }
 .pa-tile-amber { --t: 245, 158, 11; --tc: #ffc174; }
 .pa-tile-sky { --t: 56, 189, 248; --tc: #7bd0ff; }
 .pa-tile-emerald { --t: 16, 185, 129; --tc: #56e5a9; }
 
 .pa-landing:not(.dark) .pa-tile {
-  background: linear-gradient(145deg, #ffffff 0%, rgba(var(--t), 0.22) 100%) !important;
-  border-color: rgba(var(--t), 0.52) !important;
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 8px 18px -8px rgba(var(--t), 0.5);
+  background: linear-gradient(145deg, rgba(255, 253, 248, 0.96) 0%, rgba(var(--t), 0.16) 100%) !important;
+  border-color: rgba(var(--t), 0.40) !important;
+  box-shadow: none !important;
 }
-.pa-landing:not(.dark) .pa-tile-amber { --tc: #78350f; }
-.pa-landing:not(.dark) .pa-tile-sky { --tc: #0c4a6e; }
-.pa-landing:not(.dark) .pa-tile-emerald { --tc: #065f46; }
+.pa-landing:not(.dark) .pa-tile .material-symbols-outlined,
+.pa-landing:not(.dark) .pa-tile svg {
+  filter: none !important;
+}
+.pa-landing:not(.dark) .pa-tile-amber {
+  --t: 180, 83, 9;
+  --tc: #7c2d08;
+}
+.pa-landing:not(.dark) .pa-tile-sky {
+  --t: 7, 89, 133;
+  --tc: #075985;
+}
+.pa-landing:not(.dark) .pa-tile-emerald {
+  --t: 6, 78, 59;
+  --tc: #064e3b;
+}
+
+/* Global shadow-free guarantee across landing page and study workspace */
+.pa-landing [class*="shadow"],
+.pa-workspace [class*="shadow"] {
+  box-shadow: none !important;
+}
+
+/* Crisp Accessible Keyboard Focus Rings (Light & Dark) */
+html:not(.dark) :is(button, a, [role="tab"], input, select, textarea):focus-visible {
+  outline: 2px solid #04152b;
+  outline-offset: 2px;
+}
+html.dark :is(button, a, [role="tab"], input, select, textarea):focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
 
 .app-min-dvh {
   min-height: 100dvh;

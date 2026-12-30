@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
+import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Scale, CheckCircle2, AlertTriangle, AlertCircle, RefreshCw, Calculator, FileCheck } from 'lucide-react';
 
 export interface SetALegalCalculatorsProps {
@@ -209,48 +209,76 @@ export default function SetALegalCalculators({
   const remRes = calcRemuneration();
   const cirpRes = calcCIRP();
 
+  const prefersReducedMotion = useReducedMotion();
+  const calcTabs = [
+    { id: 'csr' as const, label: '1. CSR Applicability & Spend (Sec 135)' },
+    { id: 'board' as const, label: '2. Board Composition & Quotas (Sec 149)' },
+    { id: 'remuneration' as const, label: '3. Managerial Remuneration (Sec 197)' },
+    { id: 'cirp' as const, label: '4. IBC CIRP Default & Timeline (Sec 4 & 12)' }
+  ];
+
+  const handleCalcKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const curIdx = calcTabs.findIndex((t) => t.id === activeCalc);
+    const nextIdx =
+      e.key === 'ArrowRight'
+        ? (curIdx + 1) % calcTabs.length
+        : (curIdx - 1 + calcTabs.length) % calcTabs.length;
+    setActiveCalc(calcTabs[nextIdx].id);
+  };
+
   return (
     <div className="space-y-6">
       {/* Selector Tabs — Full-Width 4-Column Segmented Grid */}
       <div
         role="tablist"
         aria-label="Set A Statutory Calculators"
-        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-[#0c1228] border border-slate-200 dark:border-[#1c243f] shadow-2xs"
+        onKeyDown={handleCalcKeyDown}
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[#EEF2F6] dark:bg-[#0c1228] border border-[#E2E8F0] dark:border-[#1c243f]"
       >
-        {[
-          { id: 'csr', label: '1. CSR Applicability & Spend (Sec 135)' },
-          { id: 'board', label: '2. Board Composition & Quotas (Sec 149)' },
-          { id: 'remuneration', label: '3. Managerial Remuneration (Sec 197)' },
-          { id: 'cirp', label: '4. IBC CIRP Default & Timeline (Sec 4 & 12)' }
-        ].map(t => {
+        {calcTabs.map((t) => {
           const isSelected = activeCalc === t.id;
           return (
-            <button
+            <motion.button
               key={t.id}
               type="button"
               role="tab"
               aria-selected={isSelected}
-              onClick={() => setActiveCalc(t.id as any)}
-              className={`relative w-full px-3 py-2.5 text-xs font-extrabold rounded-xl transition-colors cursor-pointer text-center whitespace-normal sm:truncate leading-snug ${
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+              onClick={() => setActiveCalc(t.id)}
+              className={`relative w-full px-3.5 py-2.5 text-[12.5px] font-extrabold rounded-xl transition-colors cursor-pointer text-center whitespace-normal sm:truncate leading-snug ${
                 isSelected
                   ? 'text-white'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
+                  : 'text-[#334155] dark:text-slate-300 hover:text-[#04152B] dark:hover:text-white hover:bg-white/75 dark:hover:bg-slate-800/60'
               }`}
               title={t.label}
             >
               {isSelected && (
                 <motion.span
                   layoutId="seta-calc-pill"
-                  transition={{ type: 'spring', stiffness: 450, damping: 31 }}
-                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#2563eb] shadow-[0_4px_14px_-2px_rgba(37,99,235,0.45)]"
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 450, damping: 31 }
+                  }
+                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#2563eb]"
                 />
               )}
               <span className="relative z-10">{t.label}</span>
-            </button>
+            </motion.button>
           );
         })}
       </div>
 
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={activeCalc}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      >
       {/* CALCULATOR 1: CSR */}
       {activeCalc === 'csr' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -677,6 +705,8 @@ export default function SetALegalCalculators({
           </div>
         </div>
       )}
+      </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

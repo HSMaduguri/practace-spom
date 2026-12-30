@@ -467,32 +467,39 @@ export function SetATimeLimitsChart({ searchQuery = "" }: { searchQuery?: string
       </div>
 
       <div className="overflow-x-auto -mx-1 px-1 scrollbar-thin">
-        <table className="w-full min-w-[680px] text-left border-collapse text-xs">
+        <table className="w-full min-w-[680px] text-left border-collapse text-[13px]">
           <thead>
-            <tr className="bg-slate-900 text-white font-mono uppercase text-[10px] tracking-wider">
-              <th className="p-3 rounded-tl-xl border-b border-slate-800 w-36">Chapter</th>
-              <th className="p-3 border-b border-slate-800 w-36">Section / Rule</th>
-              <th className="p-3 border-b border-slate-800">Statutory Event / Compliance Action</th>
-              <th className="p-3 border-b border-slate-800 w-56">Prescribed Time Limit</th>
-              <th className="p-3 rounded-tr-xl border-b border-slate-800">Condonation / Proviso / Exception</th>
+            <tr className="bg-[#04152B] text-white font-mono uppercase text-[11px] tracking-wider">
+              <th className="p-3.5 rounded-tl-xl border-b border-slate-800 w-36">Chapter</th>
+              <th className="p-3.5 border-b border-slate-800 w-36">Section / Rule</th>
+              <th className="p-3.5 border-b border-slate-800">Statutory Event / Compliance Action</th>
+              <th className="p-3.5 border-b border-slate-800 w-56">Prescribed Time Limit</th>
+              <th className="p-3.5 rounded-tr-xl border-b border-slate-800">Condonation / Proviso / Exception</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 text-slate-700">
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
             {filteredRows.map((row, idx) => (
-              <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/70"}>
-                <td className="p-3 font-bold text-slate-900 align-top">
+              <tr
+                key={idx}
+                className={`${
+                  idx % 2 === 0
+                    ? "bg-white dark:bg-[#0b182c]"
+                    : "bg-[#faf7f1]/80 dark:bg-[#0f203a]/70"
+                } hover:bg-amber-50/70 dark:hover:bg-white/[0.04] transition-colors`}
+              >
+                <td className="p-3.5 font-bold text-[#04152B] dark:text-white align-top">
                   {getPlainChapterName(row.moduleChapter)}
                 </td>
-                <td className="p-3 font-mono font-bold text-blue-700 align-top">
+                <td className="p-3.5 font-mono font-bold text-blue-700 dark:text-sky-400 align-top">
                   <HighlightedText text={row.sectionRef} searchQuery={searchQuery} boldPrefix={false} />
                 </td>
-                <td className="p-3 font-medium text-slate-800 align-top leading-relaxed">
+                <td className="p-3.5 font-medium text-slate-800 dark:text-slate-200 align-top leading-relaxed">
                   <HighlightedText text={row.provisionEvent} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
-                <td className="p-3 font-extrabold text-emerald-700 font-mono align-top leading-relaxed">
+                <td className="p-3.5 font-extrabold text-emerald-700 dark:text-emerald-400 font-mono align-top leading-relaxed">
                   <HighlightedText text={row.timeLimit} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
-                <td className="p-3 text-slate-600 align-top leading-relaxed">
+                <td className="p-3.5 text-slate-700 dark:text-slate-300 align-top leading-relaxed">
                   <HighlightedText text={row.condonationException} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
               </tr>
@@ -537,32 +544,39 @@ export function SetAMonetaryLimitsChart({ searchQuery = "" }: { searchQuery?: st
       </div>
 
       <div className="overflow-x-auto -mx-1 px-1 scrollbar-thin">
-        <table className="w-full min-w-[700px] text-left border-collapse text-xs">
+        <table className="w-full min-w-[700px] text-left border-collapse text-[13px]">
           <thead>
-            <tr className="bg-slate-900 text-white font-mono uppercase text-[10px] tracking-wider">
-              <th className="p-3 rounded-tl-xl border-b border-slate-800 w-36">Chapter</th>
-              <th className="p-3 border-b border-slate-800 w-36">Section / Rule</th>
-              <th className="p-3 border-b border-slate-800 w-52">Provision / Applicability Subject</th>
-              <th className="p-3 border-b border-slate-800">Monetary / Percentage / Numerical Limit</th>
-              <th className="p-3 rounded-tr-xl border-b border-slate-800 w-64">Exemptions & Key Legal Nuances</th>
+            <tr className="bg-[#04152B] text-white font-mono uppercase text-[11px] tracking-wider">
+              <th className="p-3.5 rounded-tl-xl border-b border-slate-800 w-36">Chapter</th>
+              <th className="p-3.5 border-b border-slate-800 w-36">Section / Rule</th>
+              <th className="p-3.5 border-b border-slate-800 w-52">Provision / Applicability Subject</th>
+              <th className="p-3.5 border-b border-slate-800">Monetary / Percentage / Numerical Limit</th>
+              <th className="p-3.5 rounded-tr-xl border-b border-slate-800 w-64">Exemptions &amp; Key Legal Nuances</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 text-slate-700">
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
             {filteredRows.map((row, idx) => (
-              <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/70"}>
-                <td className="p-3 font-bold text-slate-900 align-top">
+              <tr
+                key={idx}
+                className={`${
+                  idx % 2 === 0
+                    ? "bg-white dark:bg-[#0b182c]"
+                    : "bg-[#faf7f1]/80 dark:bg-[#0f203a]/70"
+                } hover:bg-amber-50/70 dark:hover:bg-white/[0.04] transition-colors`}
+              >
+                <td className="p-3.5 font-bold text-[#04152B] dark:text-white align-top">
                   {getPlainChapterName(row.moduleChapter)}
                 </td>
-                <td className="p-3 font-mono font-bold text-blue-700 align-top">
+                <td className="p-3.5 font-mono font-bold text-blue-700 dark:text-sky-400 align-top">
                   <HighlightedText text={row.sectionRef} searchQuery={searchQuery} boldPrefix={false} />
                 </td>
-                <td className="p-3 font-bold text-slate-800 align-top leading-relaxed">
+                <td className="p-3.5 font-bold text-slate-800 dark:text-slate-100 align-top leading-relaxed">
                   <HighlightedText text={row.provisionSubject} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
-                <td className="p-3 font-extrabold text-amber-800 font-mono align-top leading-relaxed">
+                <td className="p-3.5 font-extrabold text-[#9A630E] dark:text-[#ffc174] font-mono align-top leading-relaxed">
                   <HighlightedText text={row.monetaryNumericalThreshold} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
-                <td className="p-3 text-slate-600 align-top leading-relaxed">
+                <td className="p-3.5 text-slate-700 dark:text-slate-300 align-top leading-relaxed">
                   <HighlightedText text={row.legalEffectException} searchQuery={searchQuery} boldPrefix={false} splitSentences />
                 </td>
               </tr>

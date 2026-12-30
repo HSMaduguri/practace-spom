@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef, lazy, Suspense, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react';
+import { useState, useEffect, useRef, useMemo, lazy, Suspense, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { useDebouncedValue, useDebouncedEffect } from './hooks/useDebounce';
 import {
   BookOpen,
   Award,
@@ -69,7 +70,7 @@ import {
 import BrandMark from './components/BrandMark';
 import { PractAceLogo } from './components/PractAceLogo';
 import HomeView, { type AppViewId } from './components/HomeView';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import SubjectIconSwitcher from './components/SubjectIconSwitcher';
 import GlobalNavMorphTabs, {
   HeaderMorphAction,
@@ -823,6 +824,7 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<'dashboard' | 'practice' | 'mock' | 'sandbox' | 'revision'>('dashboard');
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 200, { immediateEmpty: true });
   const [showMobileMenu, setShowMobileMenu] = useState<boolean>(false);
   const [mcqProgressAnimate, setMcqProgressAnimate] = useState<number>(0);
 
@@ -875,6 +877,7 @@ export default function App() {
     getDefaultChapterIdForSubject(activeSubject)
   );
   const [revisionSearchQuery, setRevisionSearchQuery] = useState<string>("");
+  const debouncedRevisionSearchQuery = useDebouncedValue(revisionSearchQuery, 220, { immediateEmpty: true });
   const [copiedFormulaName, setCopiedFormulaName] = useState<string | null>(null);
 
   // Formula Flashcard States
@@ -1081,6 +1084,7 @@ export default function App() {
   const [savedFilterType, setSavedFilterType] = useState<'all' | 'case' | 'general'>('all');
   const [savedFilterStatus, setSavedFilterStatus] = useState<'all' | 'solved' | 'pending'>('all');
   const [savedSearchQuery, setSavedSearchQuery] = useState<string>("");
+  const debouncedSavedSearchQuery = useDebouncedValue(savedSearchQuery, 200, { immediateEmpty: true });
   const [expandedBookmarkKey, setExpandedBookmarkKey] = useState<string | null>(null);
   
   // Sticky Notes / Study Annotations State
@@ -1093,15 +1097,18 @@ export default function App() {
     }
   });
 
-  // Automatically save notes to localStorage only for authenticated user
-  useEffect(() => {
-    if (!currentUser) return;
+  // Automatically save notes to localStorage (debounced with unload flush) only for authenticated user
+  useDebouncedEffect(() => {
     try {
       localStorage.setItem('caseNotes', JSON.stringify(caseNotes));
     } catch (e) {
       console.error("Failed to save case annotations to localStorage", e);
     }
-  }, [caseNotes, currentUser]);
+  }, [caseNotes, currentUser], 350, {
+    enabled: Boolean(currentUser),
+    flushOnUnload: true,
+    skipInitial: true
+  });
 
   // Toggle state to collapse or expand sticky note pane in high-contrast practice view
   const [showNotesPane, setShowNotesPane] = useState<boolean>(true);
@@ -1119,10 +1126,17 @@ export default function App() {
     localStorage.setItem('show_global_notepad', String(showGlobalNotepad));
   }, [showGlobalNotepad]);
 
-  useEffect(() => {
-    if (!currentUser) return;
-    localStorage.setItem('global_notepad_text', globalNotepadText);
-  }, [globalNotepadText, currentUser]);
+  useDebouncedEffect(() => {
+    try {
+      localStorage.setItem('global_notepad_text', globalNotepadText);
+    } catch (e) {
+      console.error("Failed to save global notepad to localStorage", e);
+    }
+  }, [globalNotepadText, currentUser], 350, {
+    enabled: Boolean(currentUser),
+    flushOnUnload: true,
+    skipInitial: true
+  });
 
   const handleInsertTemplate = (template: string) => {
     setGlobalNotepadText(prev => prev ? prev + "\n" + template : template);
@@ -1131,6 +1145,7 @@ export default function App() {
   // Quick Reference Floating Widget State
   const [showQuickRef, setShowQuickRef] = useState<boolean>(false);
   const [quickRefSearch, setQuickRefSearch] = useState<string>("");
+  const debouncedQuickRefSearch = useDebouncedValue(quickRefSearch, 180, { immediateEmpty: true });
   const [quickRefCopiedName, setQuickRefCopiedName] = useState<string | null>(null);
 
   const [practiceProgress, setPracticeProgress] = useState<Record<string, { answered: boolean; correct: boolean; score: number; selectedOption?: 'A' | 'B' | 'C' | 'D' }>>(() => {
@@ -1759,15 +1774,18 @@ export default function App() {
     }
   }, [currentUser]);
 
-  // Sync state changes back up to Supabase (using 800ms debounces + hash check to prevent echo loops)
+  // Sync state changes back up to Supabase (using 800ms debounces + deferred JSON hash check to prevent echo loops)
   // Practice Progress & Saved Bookmarks synchronization
   useEffect(() => {
     if (supabase && currentUser && !cloudSyncing && hydratedUidRef.current === currentUser.id) {
-      const payload = { practiceProgress, savedBookmarks };
-      const nextJson = JSON.stringify(payload);
-      if (nextJson === lastSyncedJsonRef.current.practice) return;
       hasPendingCloudWriteRef.current.practice = true;
-      const upload = async () => {
+      const timer = window.setTimeout(async () => {
+        const payload = { practiceProgress, savedBookmarks };
+        const nextJson = JSON.stringify(payload);
+        if (nextJson === lastSyncedJsonRef.current.practice) {
+          hasPendingCloudWriteRef.current.practice = false;
+          return;
+        }
         setIsSavingCloud(true);
         try {
           lastSyncedJsonRef.current.practice = nextJson;
@@ -1780,20 +1798,22 @@ export default function App() {
         } finally {
           setIsSavingCloud(false);
         }
-      };
-      const timer = setTimeout(upload, 800);
-      return () => clearTimeout(timer);
+      }, 800);
+      return () => window.clearTimeout(timer);
     }
   }, [practiceProgress, savedBookmarks, currentUser, cloudSyncing]);
 
   // Flashcards progress synchronization
   useEffect(() => {
     if (supabase && currentUser && !cloudSyncing && hydratedUidRef.current === currentUser.id) {
-      const payload = { flashcardPerformance, frameworkCardAssessments };
-      const nextJson = JSON.stringify(payload);
-      if (nextJson === lastSyncedJsonRef.current.flashcards) return;
       hasPendingCloudWriteRef.current.flashcards = true;
-      const upload = async () => {
+      const timer = window.setTimeout(async () => {
+        const payload = { flashcardPerformance, frameworkCardAssessments };
+        const nextJson = JSON.stringify(payload);
+        if (nextJson === lastSyncedJsonRef.current.flashcards) {
+          hasPendingCloudWriteRef.current.flashcards = false;
+          return;
+        }
         setIsSavingCloud(true);
         try {
           lastSyncedJsonRef.current.flashcards = nextJson;
@@ -1806,20 +1826,22 @@ export default function App() {
         } finally {
           setIsSavingCloud(false);
         }
-      };
-      const timer = setTimeout(upload, 800);
-      return () => clearTimeout(timer);
+      }, 800);
+      return () => window.clearTimeout(timer);
     }
   }, [flashcardPerformance, frameworkCardAssessments, currentUser, cloudSyncing]);
 
   // User Notes & Notebook synchronization
   useEffect(() => {
     if (supabase && currentUser && !cloudSyncing && hydratedUidRef.current === currentUser.id) {
-      const payload = { caseNotes, globalNotepadText };
-      const nextJson = JSON.stringify(payload);
-      if (nextJson === lastSyncedJsonRef.current.notes) return;
       hasPendingCloudWriteRef.current.notes = true;
-      const upload = async () => {
+      const timer = window.setTimeout(async () => {
+        const payload = { caseNotes, globalNotepadText };
+        const nextJson = JSON.stringify(payload);
+        if (nextJson === lastSyncedJsonRef.current.notes) {
+          hasPendingCloudWriteRef.current.notes = false;
+          return;
+        }
         setIsSavingCloud(true);
         try {
           lastSyncedJsonRef.current.notes = nextJson;
@@ -1832,9 +1854,8 @@ export default function App() {
         } finally {
           setIsSavingCloud(false);
         }
-      };
-      const timer = setTimeout(upload, 800);
-      return () => clearTimeout(timer);
+      }, 800);
+      return () => window.clearTimeout(timer);
     }
   }, [caseNotes, globalNotepadText, currentUser, cloudSyncing]);
 
@@ -2387,8 +2408,28 @@ export default function App() {
     ) || currentGeneralMCQs.filter(q => q.chapterId === chap.id).some(q => practiceProgress[`general-${q.id}`]?.answered);
   }).length;
 
-  const activeSubjectBookmarks: BookmarkedQuestion[] = (Object.values(savedBookmarks) as BookmarkedQuestion[]).filter(b => b.subject === activeSubject);
+  const activeSubjectBookmarks: BookmarkedQuestion[] = useMemo(
+    () => (Object.values(savedBookmarks) as BookmarkedQuestion[]).filter(b => b.subject === activeSubject),
+    [savedBookmarks, activeSubject]
+  );
   const activeSubjectBookmarksCount = activeSubjectBookmarks.length;
+  const filteredSavedBookmarks = useMemo(() => {
+    const q = debouncedSavedSearchQuery.trim().toLowerCase();
+    return activeSubjectBookmarks.filter(item => {
+      if (savedFilterType !== 'all' && item.type !== savedFilterType) return false;
+      const isAns = !!practiceProgress[item.id]?.answered;
+      if (savedFilterStatus === 'solved' && !isAns) return false;
+      if (savedFilterStatus === 'pending' && isAns) return false;
+      if (q) {
+        const matchText = (item.questionText || '').toLowerCase().includes(q);
+        const matchExp = (item.explanation || '').toLowerCase().includes(q);
+        const matchChap = (item.chapterName || '').toLowerCase().includes(q);
+        const matchCase = (item.caseTitle || '').toLowerCase().includes(q);
+        if (!matchText && !matchExp && !matchChap && !matchCase) return false;
+      }
+      return true;
+    });
+  }, [activeSubjectBookmarks, savedFilterType, savedFilterStatus, practiceProgress, debouncedSavedSearchQuery]);
 
   useEffect(() => {
     if (activeTab === 'dashboard') {
@@ -3509,6 +3550,16 @@ export default function App() {
     currentCaseScenarios[0];
   const selectedChapterObj =
     currentChapters.find(chap => chap.id === effectiveChapterId) || currentChapters[0];
+  const filteredQuickRefFormulas = useMemo(() => {
+    const formulas = selectedChapterObj?.formulas || [];
+    const query = debouncedQuickRefSearch.toLowerCase().trim();
+    if (!query) return formulas;
+    return formulas.filter(f =>
+      f.name.toLowerCase().includes(query) ||
+      f.formula.toLowerCase().includes(query) ||
+      f.description.toLowerCase().includes(query)
+    );
+  }, [selectedChapterObj, debouncedQuickRefSearch]);
   const currentQuestion = selectedCase?.questions[currentQuestionIndex];
   const currentCaseIdx = selectedCase ? currentCaseScenarios.findIndex(cs => cs.id === selectedCase.id) : 0;
 
@@ -3941,39 +3992,75 @@ export default function App() {
 
   const paretoResults = calcParetoData();
 
-  // Get filtered chapters and cases based on search keyword
-  const filteredChapters = currentChapters.map(chap => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) {
+  // Get filtered chapters and cases based on debounced search keyword
+  const filteredChapters = useMemo(() => {
+    const query = debouncedSearchQuery.trim().toLowerCase();
+    return currentChapters.map(chap => {
+      if (!query) {
+        return {
+          chap,
+          matchesChap: true,
+          matchedCases: currentCaseScenarios.filter(cs => cs.chapterId === chap.id),
+          hasMatch: true
+        };
+      }
+
+      const matchesChap = chap.name.toLowerCase().includes(query) ||
+                          chap.description.toLowerCase().includes(query);
+
+      const matchedCases = currentCaseScenarios.filter(cs => {
+        if (cs.chapterId !== chap.id) return false;
+        return cs.title.toLowerCase().includes(query) ||
+               cs.scenarioText.toLowerCase().includes(query) ||
+               cs.questions.some(q =>
+                 q.questionText.toLowerCase().includes(query) ||
+                 q.explanation.toLowerCase().includes(query) ||
+                 Object.values(q.options).some(optText => optText.toLowerCase().includes(query))
+               );
+      });
+
       return {
         chap,
-        matchesChap: true,
-        matchedCases: currentCaseScenarios.filter(cs => cs.chapterId === chap.id),
-        hasMatch: true
+        matchesChap,
+        matchedCases,
+        hasMatch: matchesChap || matchedCases.length > 0
       };
-    }
+    }).filter(item => item.hasMatch);
+  }, [currentChapters, currentCaseScenarios, debouncedSearchQuery]);
 
-    const matchesChap = chap.name.toLowerCase().includes(query) ||
-                        chap.description.toLowerCase().includes(query);
-    
-    const matchedCases = currentCaseScenarios.filter(cs => {
-      if (cs.chapterId !== chap.id) return false;
-      return cs.title.toLowerCase().includes(query) ||
-             cs.scenarioText.toLowerCase().includes(query) ||
-             cs.questions.some(q => 
-               q.questionText.toLowerCase().includes(query) || 
-               q.explanation.toLowerCase().includes(query) ||
-               Object.values(q.options).some(optText => optText.toLowerCase().includes(query))
-             );
-    });
+  // Memoized revision search results driven by debouncedRevisionSearchQuery
+  const revisionMatchData = useMemo(() => {
+    const queryTerm = debouncedRevisionSearchQuery.toLowerCase().trim();
+    return currentChapters.map((chap) => {
+      const notesMatches = queryTerm
+        ? (chap.summaryNotes || []).filter(note =>
+            note.title.toLowerCase().includes(queryTerm) ||
+            note.bullets.some(b => b.toLowerCase().includes(queryTerm))
+          )
+        : (chap.summaryNotes || []);
 
-    return {
-      chap,
-      matchesChap,
-      matchedCases,
-      hasMatch: matchesChap || matchedCases.length > 0
-    };
-  }).filter(item => item.hasMatch);
+      const formulaMatches = queryTerm
+        ? (chap.formulas || []).filter(f =>
+            f.name.toLowerCase().includes(queryTerm) ||
+            f.formula.toLowerCase().includes(queryTerm) ||
+            f.description.toLowerCase().includes(queryTerm)
+          )
+        : (chap.formulas || []);
+
+      const isChapterActive = selectedRevisionChapterId === -1 || selectedRevisionChapterId === chap.id;
+      const hasMatches = queryTerm
+        ? (notesMatches.length > 0 || formulaMatches.length > 0 || chap.name.toLowerCase().includes(queryTerm))
+        : true;
+
+      return {
+        chap,
+        notesMatches,
+        formulaMatches,
+        isChapterActive,
+        hasMatches
+      };
+    }).filter(c => c.isChapterActive && c.hasMatches);
+  }, [currentChapters, debouncedRevisionSearchQuery, selectedRevisionChapterId]);
 
   const legalDocTabs: Array<{
     id: 'sitemap' | 'security' | 'privacy' | 'terms' | 'disclaimer' | 'cookies';
@@ -5016,17 +5103,20 @@ export default function App() {
                             </div>
                           ) : (
                             <>
-                              {/* Sleek Amber Segmented Mode Switcher with Spring-Gliding Pill */}
-                              <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-200/65 dark:bg-[#071322] border border-slate-300/50 dark:border-white/[0.07]">
+                              {/* Sleek Segmented Mode Switcher with Spring-Gliding Pill */}
+                              <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#EEF2F6] dark:bg-[#071322] border border-[#E2E8F0] dark:border-white/[0.07]">
                                 {([
                                   { id: 'signin' as const, label: 'Sign In', icon: 'login' },
                                   { id: 'signup' as const, label: 'Create Account', icon: 'person_add' }
                                 ]).map((tab) => {
                                   const isSelected = authMode === tab.id;
                                   return (
-                                    <button
+                                    <motion.button
                                       key={tab.id}
                                       type="button"
+                                      role="tab"
+                                      aria-selected={isSelected}
+                                      whileTap={{ scale: 0.97 }}
                                       onClick={() => {
                                         setAuthMode(tab.id);
                                         setAuthError(null);
@@ -5034,20 +5124,20 @@ export default function App() {
                                       }}
                                       className={`relative h-10 rounded-xl text-xs sm:text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                                         isSelected
-                                          ? 'text-[#451a03]'
-                                          : 'text-slate-600 dark:text-[#94a3b8] hover:text-slate-900 dark:hover:text-white'
+                                          ? 'text-[#04152B]'
+                                          : 'text-slate-600 dark:text-[#94a3b8] hover:text-[#04152B] dark:hover:text-white'
                                       }`}
                                     >
                                       {isSelected && (
                                         <motion.span
                                           layoutId="landing-auth-tab-pill"
                                           transition={{ type: 'spring', stiffness: 440, damping: 31 }}
-                                          className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] shadow-[0_4px_14px_-2px_rgba(245,158,11,0.48)]"
+                                          className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#f6c866] via-[#E0A33A] to-[#d99526]"
                                         />
                                       )}
                                       <span className="relative z-10 material-symbols-outlined text-[16px]">{tab.icon}</span>
                                       <span className="relative z-10">{tab.label}</span>
-                                    </button>
+                                    </motion.button>
                                   );
                                 })}
                               </div>
@@ -5633,40 +5723,38 @@ export default function App() {
             }}
             spomMidSections={
               <>
-          {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM (SET A & SET B) */}
+          {/* SECTION 1: INTERACTIVE DUAL-SUBJECT SPOM CURRICULUM — Unified Frosted Editorial Sheet */}
           <section id="spom-curriculum" className="relative z-10 py-10 sm:py-14 px-4 sm:px-10 lg:px-14 xl:px-20">
-            <div className="max-w-7xl mx-auto space-y-8">
-              <div className="flex flex-col items-center text-center gap-3.5">
-                <div className="pa-glass-pill px-3.5 py-1 rounded-full border inline-flex flex-wrap items-center justify-center gap-2">
-                  <span className="text-xs font-bold text-amber-700 dark:text-[#ffc174]">
-                    Full SPOM Syllabus
-                  </span>
-                  <span className="text-slate-400 dark:text-slate-500">·</span>
-                  <span
-                    key={landingCurriculumTab}
-                    className={`pa-subject-pill-morph inline-flex items-center gap-1.5 text-xs font-bold ${
-                      landingCurriculumTab === 'setA'
-                        ? 'text-sky-700 dark:text-[#7bd0ff]'
-                        : 'text-amber-800 dark:text-[#ffc174]'
-                    }`}
-                  >
-                    <span>
+            <div className="max-w-7xl mx-auto pa-glass-panel rounded-3xl border p-6 sm:p-9 lg:p-11 space-y-8">
+              <div className="flex flex-col md:flex-row md:items-end justify-between text-left gap-5">
+                <div className="space-y-2 max-w-2xl">
+                  <p className="flex flex-wrap items-center gap-2 text-[14px] sm:text-[15px] font-bold tracking-wide">
+                    <span className="text-[#7c2d08] dark:text-[#ffc174]">Full SPOM Syllabus</span>
+                    <span className="text-[#5c3d1e] dark:text-white/35" aria-hidden="true">/</span>
+                    <span
+                      key={landingCurriculumTab}
+                      className={`pa-subject-pill-morph ${
+                        landingCurriculumTab === 'setA'
+                          ? 'text-[#075985] dark:text-[#7bd0ff]'
+                          : 'text-[#7c2d08] dark:text-[#ffc174]'
+                      }`}
+                    >
                       {landingCurriculumTab === 'setA'
                         ? 'Set A · Corporate & Economic Laws'
                         : 'Set B · Strategic Cost & Performance Mgmt.'}
                     </span>
-                  </span>
+                  </p>
+
+                  <h2 className="text-[26px] sm:text-[34px] font-extrabold tracking-[-0.025em] leading-[1.15] text-slate-900 dark:text-[#F8FAFC] text-balance">
+                    Chapter-Wise Set A &amp; Set B Syllabus
+                  </h2>
+                  <p className="text-[16px] sm:text-[17.5px] font-medium leading-[1.64] text-slate-800 dark:text-[#dce6f4]">
+                    Switch between Corporate &amp; Economic Laws (Set A) and Strategic Cost &amp; Performance Management (Set B).
+                  </p>
                 </div>
 
-                <h2 className="text-2xl sm:text-[30px] font-bold tracking-[-0.02em] text-slate-900 dark:text-[#F8FAFC]">
-                  Chapter-Wise Set A &amp; Set B Syllabus
-                </h2>
-                <p className="text-xs sm:text-sm pa-body-warm text-slate-600 dark:text-[#d8c3ad] max-w-4xl">
-                  Switch between Corporate &amp; Economic Laws (Set A) and Strategic Cost &amp; Performance Management (Set B) below.
-                </p>
-
-                {/* Centered Space-Saving Icon Switcher */}
-                <div className="pt-1">
+                {/* Space-Saving Subject Switcher */}
+                <div className="shrink-0">
                   <SubjectIconSwitcher
                     value={landingCurriculumTab}
                     onChange={setLandingCurriculumTab}
@@ -5676,39 +5764,31 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Module Cards Grid — Centered & Glassified (9th card spans 2 cols on md so zero empty slot) */}
-              <div key={landingCurriculumTab} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-center">
-                {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod, idx) => (
-                  <div
-                    key={mod.code + mod.title}
-                    style={{ '--stagger-idx': idx } as CSSProperties}
-                    className={`pa-glass-card ${landingCurriculumTab === 'setA' ? 'pa-subject-card-a' : 'pa-subject-card-b'} pa-card-lift border rounded-2xl p-5 flex flex-col items-center justify-between gap-4 md:last:col-span-2 lg:last:col-span-1 group`}
-                  >
-                    <div className="space-y-2.5 flex flex-col items-center">
-                      <div className="flex flex-wrap items-center justify-center gap-2">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                            landingCurriculumTab === 'setA'
-                              ? 'bg-sky-500/12 text-sky-700 dark:text-[#7bd0ff] border border-sky-500/25'
-                              : 'bg-amber-500/12 text-amber-800 dark:text-[#ffc174] border border-amber-500/25'
-                          }`}
-                        >
-                          {mod.code}
-                        </span>
-                        <span className="text-[10px] font-semibold text-slate-500 dark:text-[#94a3b8]">
-                          Notes · Cases · MCQs
-                        </span>
-                      </div>
-                      <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-[#F8FAFC] leading-snug">
+              {/* Clean 3-Column Editorial Syllabus Index inside the unified frosted sheet */}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={landingCurriculumTab}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-7 text-left"
+                >
+                  {(landingCurriculumTab === 'setA' ? landingSetAModules : landingSetBModules).map((mod) => (
+                    <div
+                      key={mod.code + mod.title}
+                      className="border-t border-slate-300/55 dark:border-white/14 pt-4 flex flex-col items-start gap-2"
+                    >
+                      <h3 className="text-[17px] sm:text-[18px] font-extrabold text-slate-900 dark:text-[#F8FAFC] leading-snug">
                         {mod.title}
                       </h3>
-                      <p className="text-xs pa-body-warm text-slate-600 dark:text-[#d8c3ad] leading-relaxed">
+                      <p className="text-[15.5px] font-medium text-slate-800 dark:text-[#dce6f4] leading-[1.64]">
                         {mod.highlights}
                       </p>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </motion.div>
+              </AnimatePresence>
             </div>
           </section>
               </>
@@ -5717,30 +5797,33 @@ export default function App() {
 
           {renderAuthPortalModal()}
 
-          {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) — Centered Glassified Stack */}
+          {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) — Grounded Frosted Accordion */}
           <section id="landing-faq" className="relative z-10 py-10 sm:py-14 px-4 sm:px-10 lg:px-14 xl:px-20">
             <div className="max-w-5xl mx-auto space-y-7">
-              <div className="flex flex-col items-center text-center gap-2.5">
-                <span className="pa-glass-pill inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-xs font-bold text-amber-700 dark:text-[#ffc174]">
-                  <span>Common Questions</span>
-                </span>
-                <h2 className="text-2xl sm:text-[30px] font-bold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.02em] leading-tight">
-                  Frequently Asked Questions
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-4xl">
-                  Quick answers about the CA Final SPOM Set A and Set B study space, saving progress across devices, and downloading A4 PDFs.
-                </p>
-                <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
+              <div className="flex flex-col md:flex-row md:items-end justify-between text-left gap-4">
+                <div className="space-y-2 max-w-2xl">
+                  <p className="text-[14px] sm:text-[15px] font-bold tracking-wide text-amber-700 dark:text-[#ffc174]">
+                    Common Questions
+                  </p>
+                  <h2 className="text-[28px] sm:text-[36px] font-extrabold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.025em] leading-[1.15] text-balance">
+                    Frequently Asked Questions
+                  </h2>
+                  <p className="text-[16px] sm:text-[17.5px] font-medium text-slate-800 dark:text-[#dce6f4] leading-[1.64]">
+                    Quick answers about the CA Final SPOM Set A and Set B study space, saving progress across devices, and downloading A4 PDFs.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-5 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
                       setLandingCurriculumTab('setA');
                       document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className="pa-glass-pill px-3.5 py-1.5 rounded-xl border text-sky-700 dark:text-[#7bd0ff] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all hover:scale-[1.02]"
+                    className="text-sky-700 dark:text-[#7bd0ff] text-[14.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer hover:underline whitespace-nowrap"
                   >
                     <span>Set A Laws Syllabus</span>
-                    <ArrowRight size={12} />
+                    <ArrowRight size={15} />
                   </button>
                   <button
                     type="button"
@@ -5748,40 +5831,52 @@ export default function App() {
                       setLandingCurriculumTab('setB');
                       document.getElementById('spom-curriculum')?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className="pa-glass-pill px-3.5 py-1.5 rounded-xl border text-amber-800 dark:text-[#ffc174] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all hover:scale-[1.02]"
+                    className="text-amber-800 dark:text-[#ffc174] text-[14.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer hover:underline whitespace-nowrap"
                   >
                     <span>Set B SCMPE Syllabus</span>
-                    <ArrowRight size={12} />
+                    <ArrowRight size={15} />
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-3">
+              <div className="pa-glass-panel rounded-3xl border px-6 sm:px-9 py-2 divide-y divide-slate-300/45 dark:divide-white/12">
                 {landingFaqs.map((faq, idx) => {
                   const isOpen = openFaqIdx === idx;
                   return (
-                    <div
-                      key={faq.q}
-                      className="pa-glass-card rounded-2xl border overflow-hidden transition-all"
-                    >
+                    <div key={faq.q} className="transition-colors">
                       <button
                         type="button"
+                        aria-expanded={isOpen}
                         onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer transition-colors"
+                        className="w-full py-5 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer group"
                       >
-                        <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
+                        <span className="text-[16.5px] sm:text-[18px] font-bold text-[#04152b] dark:text-[#F8FAFC] group-hover:text-[#7c2d08] dark:group-hover:text-[#ffc174] transition-colors leading-snug">
                           {faq.q}
                         </span>
-                        <ChevronRight
-                          size={16}
-                          className={`text-amber-600 dark:text-[#C9A84C] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}
-                        />
+                        <motion.span
+                          animate={{ rotate: isOpen ? 90 : 0 }}
+                          transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                          className="shrink-0 inline-flex items-center justify-center text-[#7c2d08] dark:text-[#f59e0b]"
+                        >
+                          <ChevronRight size={19} />
+                        </motion.span>
                       </button>
-                      {isOpen && (
-                        <div className="px-5 pb-4 pt-2.5 text-xs sm:text-[13px] text-slate-600 dark:text-[#d8c3ad] leading-relaxed border-t border-slate-300/40 dark:border-white/[0.07] pa-accordion-content text-left">
-                          {faq.a}
-                        </div>
-                      )}
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            key="faq-body"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden"
+                          >
+                            <div className="pb-6 pr-8 text-[15.5px] sm:text-[16.5px] font-medium text-slate-800 dark:text-[#dce6f4] leading-[1.7] text-left max-w-4xl">
+                              {faq.a}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
                   );
                 })}
@@ -5789,19 +5884,31 @@ export default function App() {
             </div>
           </section>
 
-          {/* SECTION 5: BOTTOM CTA BANNER — Seamless Centered Frosted-Glass Callout on Unified Canvas */}
-          <section className="relative z-10 pt-4 pb-14 sm:pb-16 px-4 sm:px-10 lg:px-14 xl:px-20">
-            <div className="max-w-7xl mx-auto pa-glass-card rounded-3xl border p-5 sm:p-10 flex flex-col items-center text-center gap-5">
-              <span className="pa-glass-pill inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-[11px] font-extrabold uppercase tracking-widest text-amber-700 dark:text-[#ffc174]">
-                <Sparkles size={12} />
-                <span>Free for CA Final Students</span>
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.02em] max-w-4xl">
-                Start preparing for SPOM Set A &amp; Set B
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-[#d8c3ad] leading-relaxed max-w-4xl">
-                Read chapter notes, practise case scenarios and MCQs, and take timed mock tests with your progress saved across devices.
-              </p>
+          {/* SECTION 5: BOTTOM CTA — Architectural Frosted Bookend Closer */}
+          <section className="relative z-10 pt-4 pb-16 sm:pb-20 px-4 sm:px-10 lg:px-14 xl:px-20">
+            <div className="max-w-7xl mx-auto pa-glass-panel rounded-3xl border p-7 sm:p-10 lg:p-12 flex flex-col md:flex-row md:items-center justify-between gap-7 text-left">
+              <div className="space-y-2.5 max-w-2xl">
+                <p className="text-[14px] sm:text-[15px] font-bold tracking-wide text-amber-700 dark:text-[#ffc174]">
+                  Free for CA Final Students
+                </p>
+                <h2 className="text-[28px] sm:text-[34px] lg:text-[38px] leading-[1.15] font-extrabold text-slate-900 dark:text-[#F8FAFC] tracking-[-0.025em] text-balance">
+                  Start preparing for SPOM Set A &amp; Set B
+                </h2>
+                <p className="text-[16px] sm:text-[17.5px] font-medium text-slate-800 dark:text-[#dce6f4] leading-[1.64]">
+                  Read chapter notes, practise case scenarios and MCQs, and take timed mock tests with your progress saved across devices.
+                </p>
+              </div>
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                onClick={() => openAppWorkspaceFromLanding('dashboard')}
+                className="pa-amber-btn w-full sm:w-auto px-8 h-14 rounded-xl bg-[#E0A33A] hover:bg-[#C98E27] text-[#04152B] text-[16px] font-extrabold inline-flex items-center justify-center gap-2.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 group"
+              >
+                <span>Open Study Space</span>
+                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              </motion.button>
             </div>
           </section>
         </main>
@@ -6095,11 +6202,12 @@ export default function App() {
     <div
       className={`pa-workspace relative min-h-screen bg-transparent text-slate-800 flex flex-col font-sans select-text antialiased overflow-x-clip max-w-full transition-all duration-200 ${theme === 'dark' ? 'dark text-[#e2e8f0]' : ''}`}
     >
-      {/* Continuous Workspace Ambient Light Halos (refracted through frosted workspace glass cards) */}
+      {/* Continuous Workspace Ambient Light Halos — Identical Vibrant Goldish-Orange Blush in Light Mode, Original Multi-Tone in Dark Mode */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="pa-ambient-glow absolute -top-28 left-[6%] w-[42rem] h-[26rem] rounded-full bg-[#2563eb]/[0.16] dark:bg-[#2563eb]/[0.15] blur-3xl" />
-        <div className="pa-ambient-glow absolute top-4 right-[5%] w-[38rem] h-[24rem] rounded-full bg-[#ca942e]/[0.18] dark:bg-[#d99e38]/[0.11] blur-3xl" />
-        <div className="pa-ambient-glow absolute bottom-6 right-[24%] w-[40rem] h-[24rem] rounded-full bg-[#1e40af]/[0.13] dark:bg-[#4f46e5]/[0.12] blur-3xl" />
+        <div className="pa-ambient-glow absolute -top-28 left-[4%] w-[46rem] h-[30rem] rounded-full bg-transparent dark:bg-[#2563eb]/[0.22] blur-3xl" />
+        <div className="pa-ambient-glow absolute -top-16 right-[0%] w-[54rem] h-[38rem] rounded-full bg-[#ff8a14]/[0.34] dark:bg-[#d99e38]/[0.18] blur-3xl" />
+        <div className="pa-ambient-glow absolute top-[48%] -left-16 w-[44rem] h-[30rem] rounded-full bg-[#ffa229]/[0.24] dark:bg-[#0284c7]/[0.15] blur-3xl" />
+        <div className="pa-ambient-glow absolute bottom-4 right-[8%] w-[44rem] h-[28rem] rounded-full bg-transparent dark:bg-[#4f46e5]/[0.18] blur-3xl" />
       </div>
 
       {/* Post-Auth Intro Transition (plays once immediately after Sign In or Sign Up into the dashboard) */}
@@ -6143,7 +6251,7 @@ export default function App() {
       )}
 
       {/* Premium Corporate Top Navbar - Official practACE Branding with Set A / Set B Switcher */}
-      <header className="sticky top-0 bg-[#010817] border-b border-[#C9A84C]/60 text-white shadow-[0_14px_36px_-10px_rgba(1,8,23,0.85)] z-30 px-2.5 sm:px-5 xl:px-6 py-2 sm:py-3 transition-colors duration-200 dark:bg-[#010817] dark:border-[#C9A84C]/60 relative max-w-full">
+      <header className="sticky top-0 bg-[#010817]/88 backdrop-blur-2xl border-b border-[#C9A84C]/60 text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.08),0_14px_38px_-10px_rgba(1,8,23,0.82)] z-30 px-2.5 sm:px-5 xl:px-6 py-2 sm:py-3 transition-colors duration-200 dark:bg-[#010817]/84 dark:border-[#C9A84C]/60 dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.1),0_16px_40px_-10px_rgba(1,8,23,0.9)] relative max-w-full">
         <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#fbbf24] via-[#fde68a] to-[#38bdf8]" />
 
         <div className="max-w-7xl w-full mx-auto flex flex-col gap-2">
@@ -6274,6 +6382,8 @@ export default function App() {
                       alt={currentUser.email || 'User Profile'}
                       width={34}
                       height={34}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full rounded-full object-cover"
                     />
@@ -6302,6 +6412,8 @@ export default function App() {
                           alt="Profile"
                           width={32}
                           height={32}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-8 h-8 rounded-full border border-[#C9A84C]/40 object-cover shrink-0"
                         />
@@ -6372,7 +6484,7 @@ export default function App() {
                   onClick={() => scrollToAuthPortal('signin')}
                   aria-label="Sign In to Save Progress"
                   title="Sign In to Practice, Take Mock Tests & Save Progress"
-                  className="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] hover:from-[#fcd34d] hover:to-[#fbbf24] text-[#451a03] text-[11px] sm:text-xs font-black tracking-wide inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                  className="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] hover:from-[#fcd34d] hover:to-[#fbbf24] text-[#451a03] text-[11px] sm:text-xs font-black tracking-wide inline-flex items-center gap-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_14px_-2px_rgba(245,158,11,0.5)] transition-all cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <Lock size={12} className="shrink-0" />
                   <span>Sign In</span>
@@ -6460,7 +6572,7 @@ export default function App() {
         <main className={`flex-1 flex flex-col p-3 sm:p-6 min-w-0 max-w-full transition-all ${showGlobalNotepad ? 'lg:pr-3' : ''}`}>
 
         {/* PERSISTENT GLOBAL SITEMAP & LIVE URL BREADCRUMB BAR (Visible Across All Internal Tabs) */}
-        <div className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2 bg-white/70 dark:bg-[#0c1a33]/68 backdrop-blur-xl px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-white/85 dark:border-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_26px_-10px_rgba(15,35,66,0.12)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_12px_28px_-10px_rgba(2,8,22,0.55)] min-w-0">
+        <div className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2 bg-white/70 dark:bg-[#0c1a33]/68 backdrop-blur-xl px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-amber-900/20 dark:border-white/[0.12] min-w-0">
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-wide min-w-0">
             <button
               type="button"
@@ -6538,20 +6650,19 @@ export default function App() {
         {activeTab === 'dashboard' && (
           <div key={`${activeSubject}-dashboard`} className={`space-y-6 ${tabStageClass}`}>
 
-            {/* Main Subject Prep Header - Executive Panel with Gilded Top Accent */}
-            <div className="bg-white text-slate-800 dark:bg-[#0c1228] dark:text-white border border-slate-200/90 dark:border-[#C9A84C]/30 rounded-2xl p-4 sm:p-6 shadow-md transition-all duration-200 relative overflow-hidden">
-              <div className={`absolute top-0 left-0 right-0 h-1 ${activeSubject === 'setA' ? 'bg-gradient-to-r from-blue-600 via-sky-400 to-[#C9A84C]' : 'bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500'}`} />
+            {/* Main Subject Prep Header — Single-Elevation Panel with Open Hairline KPI Strip (Zero Nested Boxes) */}
+            <div className="bg-white text-slate-800 dark:bg-[#0c1228] dark:text-white border border-slate-200/90 dark:border-white/10 rounded-2xl p-5 sm:p-6 shadow-sm transition-all duration-200 space-y-6">
               <div className="flex flex-col lg:flex-row justify-between items-center gap-6">
                 
                 {/* Left Side: Accuracy Circular Dial */}
-                <div className="flex flex-col items-center gap-2.5 shrink-0 justify-center w-full lg:w-auto">
-                  <div className="relative w-20 h-20 flex items-center justify-center flex-shrink-0">
-                    <svg className="w-full h-full transform -rotate-90">
+                <div className="flex items-center gap-4 shrink-0 w-full lg:w-auto justify-center lg:justify-start">
+                  <div className="relative w-18 h-18 flex items-center justify-center flex-shrink-0">
+                    <svg className="w-full h-full transform -rotate-90" viewBox="0 0 80 80">
                       <circle
                         cx="40"
                         cy="40"
                         r="34"
-                        className="stroke-slate-100 dark:stroke-[#171f3a]"
+                        className="stroke-slate-200/70 dark:stroke-[#171f3a]"
                         strokeWidth="5"
                         fill="transparent"
                       />
@@ -6568,377 +6679,318 @@ export default function App() {
                       />
                     </svg>
                     <div className="absolute flex flex-col items-center">
-                      <span className="text-[20px] font-black font-mono leading-none dark:text-white">{practiceAccuracyPercentage}%</span>
-                      <span className="text-[12px] tracking-wider text-slate-400 font-bold uppercase mt-1">ACC %</span>
+                      <span className="text-[18px] font-black font-mono tabular-nums leading-none dark:text-white">{practiceAccuracyPercentage}%</span>
+                      <span className="text-[9px] tracking-wider text-slate-400 font-bold uppercase mt-0.5">Acc</span>
                     </div>
                   </div>
-                  {/* Dynamic motivational micro-text */}
-                  <span className={`text-[12px] font-bold text-center max-w-[170px] leading-tight ${activeSubject === 'setA' ? 'text-blue-500' : 'text-[#C9A84C]'}`}>
-                    {practiceAccuracyPercentage <= 40 ? "Keep pushing! You're getting there 💪" :
-                     practiceAccuracyPercentage <= 70 ? "Great momentum! Stay consistent 🔥" :
-                     practiceAccuracyPercentage <= 90 ? "Almost there! Final stretch ⚡" :
-                     "Vault mastered! You're ready 🏆"}
+                  <div className="text-left space-y-1 min-w-0">
+                    <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white leading-tight text-balance">
+                      {activeSubject === 'setA' ? "Corporate and Economic Laws" : "Strategic Cost Management & Performance Evaluation"}
+                    </h2>
+                    <p className="text-[13px] sm:text-[14px] text-slate-500 dark:text-slate-400 font-medium leading-relaxed max-w-2xl">
+                      {activeSubject === 'setA'
+                        ? "High-yield statutory revision, corporate governance cases, SEBI LODR rules, and IBC/FEMA thresholds."
+                        : (practiceAccuracyPercentage < 50 
+                            ? "Focus daily study sessions on core chapters, costing formulas, and scenario reconciliations."
+                            : "Strong momentum matching Set B performance thresholds. Continue with timed mocks.")
+                      }
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Unboxed 5-Column KPI Strip Separated by Crisp Hairlines */}
+              <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-y-4 sm:gap-y-0 sm:divide-x divide-slate-200/80 dark:divide-white/10">
+                <div className="flex flex-col justify-center sm:pr-4 text-left">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Cases Solved</span>
+                  <span className="text-lg sm:text-xl font-black font-mono tabular-nums text-slate-900 dark:text-white mt-0.5 leading-none">
+                    {completedCaseScenariosCount} <span className="text-xs font-normal text-slate-400">/ {totalCaseScenariosCount}</span>
                   </span>
+                  <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-1">{pendingCaseScenariosCount} pending</span>
                 </div>
 
-                {/* Center Core Title Information */}
-                <div className="flex-1 text-center lg:text-left space-y-1.5 min-w-0">
-                  <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
-                    {activeSubject === 'setA' ? "Corporate and Economic Laws" : "Strategic Cost Management & Performance Evaluation"}
-                  </h2>
-                  <p className="text-[13px] sm:text-[14px] text-slate-500 dark:text-slate-400 font-medium leading-relaxed max-w-xl">
-                    {activeSubject === 'setA'
-                      ? "High-yield statutory revision, corporate governance cases, SEBI LODR rules, and IBC/FEMA thresholds."
-                      : (practiceAccuracyPercentage < 50 
-                          ? "Significant prep needed. Allocate more daily study hours to chapters and formulas immediately."
-                          : "Excellent progress! You are matching advanced Set-B performance thresholds. Continue with mocks.")
-                    }
-                  </p>
+                <div className="flex flex-col justify-center sm:px-4 text-left">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">MCQs Solved</span>
+                  <span className="text-lg sm:text-xl font-black font-mono tabular-nums text-slate-900 dark:text-white mt-0.5 leading-none">
+                    {totalSolvedCount} <span className="text-xs font-normal text-slate-400">/ {totalAllQuestionsCount}</span>
+                  </span>
+                  <span className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold mt-1">{totalPendingCount} pending</span>
                 </div>
 
-                {/* Right Side: Enhanced Overview Stats Boxes (Zero orphan cells across 2-col, 3-col, and 5-col breakpoints) */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 items-stretch justify-center w-full lg:w-auto">
-                  {/* Case Studies Card */}
-                  <div className="flex flex-col justify-center items-center px-3.5 py-3 rounded-xl border border-slate-200/90 dark:border-[#1e293b] border-t-2 border-t-amber-500 bg-slate-50/70 dark:bg-[#111933] text-center shadow-xs">
-                    <span className="text-[17px] sm:text-[19px] font-black font-mono text-slate-800 dark:text-white leading-none">
-                      {completedCaseScenariosCount} <span className="text-[11px] font-normal text-slate-400">/ {totalCaseScenariosCount}</span>
-                    </span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold mt-1.5 uppercase tracking-wider">Cases Solved</span>
-                    <span className="text-[9px] text-amber-600 dark:text-amber-400 font-bold mt-0.5">{pendingCaseScenariosCount} Pending</span>
-                  </div>
-
-                  {/* Total MCQs Card */}
-                  <div className="flex flex-col justify-center items-center px-3.5 py-3 rounded-xl border border-slate-200/90 dark:border-[#1e293b] border-t-2 border-t-blue-500 bg-slate-50/70 dark:bg-[#111933] text-center shadow-xs">
-                    <span className="text-[17px] sm:text-[19px] font-black font-mono text-slate-800 dark:text-white leading-none">
-                      {totalSolvedCount} <span className="text-[11px] font-normal text-slate-400">/ {totalAllQuestionsCount}</span>
-                    </span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold mt-1.5 uppercase tracking-wider">MCQs Solved</span>
-                    <span className="text-[9px] text-blue-600 dark:text-blue-400 font-bold mt-0.5">{totalPendingCount} Pending</span>
-                  </div>
-
-                  {/* Accuracy Gauge Card */}
-                  <div className="flex flex-col justify-center items-center px-3.5 py-3 rounded-xl border border-slate-200/90 dark:border-[#1e293b] border-t-2 border-t-emerald-500 bg-slate-50/70 dark:bg-[#111933] text-center shadow-xs">
-                    <span className="text-[17px] sm:text-[19px] font-black font-mono text-slate-800 dark:text-white leading-none">{practiceAccuracyPercentage}%</span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold mt-1.5 uppercase tracking-wider">Accuracy</span>
-                    <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">{totalCorrectPractice}✓ • {totalIncorrectPractice}✗</span>
-                  </div>
-
-                  {/* Completion Rate Card */}
-                  <div className="flex flex-col justify-center items-center px-3.5 py-3 rounded-xl border border-slate-200/90 dark:border-[#1e293b] border-t-2 border-t-indigo-500 bg-slate-50/70 dark:bg-[#111933] text-center shadow-xs">
-                    <span className="text-[17px] sm:text-[19px] font-black font-mono text-slate-800 dark:text-white leading-none">{practiceCompletionPercentage}%</span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold mt-1.5 uppercase tracking-wider">Completion</span>
-                    <span className="text-[9px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">{activeChaptersCount}/{currentChapters.length} Chaps</span>
-                  </div>
-
-                  {/* Saved Questions Vault Card */}
-                  <button
-                    onClick={() => {
-                      setActiveTab('practice');
-                      setPracticeSubTab('saved');
-                    }}
-                    className="flex flex-col justify-center items-center px-3.5 py-3 rounded-xl border border-amber-200 dark:border-amber-900/50 border-t-2 border-t-[#C9A84C] bg-amber-50/60 dark:bg-amber-950/20 hover:bg-amber-100/70 dark:hover:bg-amber-950/40 text-center shadow-xs transition-all cursor-pointer group col-span-2 sm:col-span-3 xl:col-span-1"
-                    title="View Bookmarked / Flagged Questions Vault"
-                  >
-                    <span className="text-[17px] sm:text-[19px] font-black font-mono text-amber-600 dark:text-amber-400 leading-none flex items-center gap-1 group-hover:scale-105 transition-transform">
-                      <Bookmark size={14} className="fill-amber-500 text-amber-500" />
-                      {activeSubjectBookmarksCount}
-                    </span>
-                    <span className="text-[10px] text-amber-700 dark:text-amber-300 font-bold mt-1.5 uppercase tracking-wider">Saved Qs</span>
-                    <span className="text-[9px] text-amber-600 dark:text-amber-400 font-bold mt-0.5 group-hover:underline">Review Vault &rarr;</span>
-                  </button>
+                <div className="flex flex-col justify-center sm:px-4 text-left">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Accuracy</span>
+                  <span className="text-lg sm:text-xl font-black font-mono tabular-nums text-slate-900 dark:text-white mt-0.5 leading-none">{practiceAccuracyPercentage}%</span>
+                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">{totalCorrectPractice} right · {totalIncorrectPractice} wrong</span>
                 </div>
+
+                <div className="flex flex-col justify-center sm:px-4 text-left">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Completion</span>
+                  <span className="text-lg sm:text-xl font-black font-mono tabular-nums text-slate-900 dark:text-white mt-0.5 leading-none">{practiceCompletionPercentage}%</span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-1">{activeChaptersCount} of {currentChapters.length} chapters</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('practice');
+                    setPracticeSubTab('saved');
+                  }}
+                  className="flex flex-col justify-center sm:pl-4 text-left cursor-pointer group col-span-2 sm:col-span-3 lg:col-span-1"
+                  title="View Bookmarked / Flagged Questions Vault"
+                >
+                  <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">Saved Vault</span>
+                  <span className="text-lg sm:text-xl font-black font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-0.5 leading-none flex items-center gap-1.5">
+                    <Bookmark size={14} className="fill-amber-500 text-amber-500 shrink-0" />
+                    {activeSubjectBookmarksCount}
+                  </span>
+                  <span className="text-[11px] text-amber-700 dark:text-amber-400 font-semibold mt-1 group-hover:underline">Review vault &rarr;</span>
+                </button>
               </div>
             </div>
 
-            {/* 6-Card Custom Portal Grid — Upgraded High-Craft Interactive Tiles */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {/* 6-Tile Study Modes Grid — Clean Single-Elevation Cards (No Rainbow Bars, No Icon Boxes, No Emoji Pills) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               
               {/* Card 1: Pro MCQ Practice Arena */}
               <button
+                type="button"
                 onClick={() => handleOpenPracticeForChapter(effectiveChapterId, 'general')}
-                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-[#C9A84C]/60 dark:hover:border-[#C9A84C]/60 rounded-2xl p-6 text-left shadow-sm hover:shadow-xl hover:shadow-[#C9A84C]/10 hover:-translate-y-1 transition-all duration-300 group flex justify-between items-center cursor-pointer min-h-[152px] relative overflow-hidden"
+                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-[#C9A84C]/60 dark:hover:border-[#C9A84C]/60 rounded-2xl p-5 sm:p-6 text-left shadow-sm transition-all duration-200 group flex flex-col justify-between gap-4 cursor-pointer"
               >
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C9A84C] to-amber-300 opacity-75 group-hover:opacity-100 transition-opacity" />
-                <div className="space-y-2.5 flex-1 pr-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#C9A84C]/15 border border-[#C9A84C]/30 text-[#C9A84C] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                      <BookOpen size={17} />
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-[#C9A84C]">
+                      <BookOpen size={16} className="shrink-0" />
+                      <span className="text-xs font-semibold tabular-nums">{totalGeneralMCQsCount} Chapter MCQs</span>
                     </div>
-                    <h3 className="font-black text-slate-900 dark:text-white group-hover:text-[#C9A84C] transition-colors text-[19px] tracking-tight leading-tight">Pro MCQ Practice Arena</h3>
+                    <ChevronRight size={16} className="text-slate-400 group-hover:text-[#C9A84C] group-hover:translate-x-0.5 transition-all shrink-0" />
                   </div>
+                  <h3 className="font-bold text-slate-900 dark:text-white group-hover:text-[#C9A84C] transition-colors text-[17px] tracking-tight leading-snug">
+                    Pro MCQ Practice Arena
+                  </h3>
                   <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Interactive CBT arena with option elimination, keyboard shortcuts, difficulty filters &amp; statutory trap alerts
+                    Interactive CBT arena with option elimination, keyboard shortcuts, difficulty filters &amp; statutory trap alerts.
                   </p>
-                  
-                  {/* Miniature progress bar */}
-                  <div className="pt-1.5">
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 font-bold mb-1">
-                      <span>{answeredPracticeQuestions} / {totalAllQuestionsCount} solved</span>
-                      <span className="font-mono text-[#C9A84C]">{practiceCompletionPercentage}%</span>
-                    </div>
-                    <div className="h-1.5 w-full bg-slate-100 dark:bg-[#171f3a] rounded-full overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-[#C9A84C] to-amber-400 transition-all duration-1000 ease-out" 
-                        style={{ width: `${mcqProgressAnimate}%` }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#1a233d] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800/80 shadow-xs">
-                      ⚡ {totalGeneralMCQsCount} Chapter MCQs
-                    </span>
-                  </div>
                 </div>
-                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#171f3a] group-hover:bg-[#C9A84C] text-slate-400 dark:text-slate-400 group-hover:text-slate-950 flex items-center justify-center transition-all shrink-0">
-                  <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+
+                <div className="pt-2 border-t border-slate-200/60 dark:border-white/8">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold mb-1.5">
+                    <span className="tabular-nums">{answeredPracticeQuestions} / {totalAllQuestionsCount} solved</span>
+                    <span className="font-mono tabular-nums text-[#C9A84C]">{practiceCompletionPercentage}%</span>
+                  </div>
+                  <div className="h-1.5 w-full bg-slate-200/70 dark:bg-[#171f3a] rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-[#C9A84C] transition-all duration-1000 ease-out" 
+                      style={{ width: `${mcqProgressAnimate}%` }}
+                    ></div>
+                  </div>
                 </div>
               </button>
 
               {/* Card 2: Case Scenarios Arena */}
               <button
+                type="button"
                 onClick={() => { setActiveTab('practice'); setPracticeSubTab('cases'); }}
-                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-blue-500/60 dark:hover:border-blue-400/60 rounded-2xl p-6 text-left shadow-sm hover:shadow-xl hover:shadow-blue-500/10 hover:-translate-y-1 transition-all duration-300 group flex justify-between items-center cursor-pointer min-h-[152px] relative overflow-hidden"
+                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-blue-500/60 dark:hover:border-blue-400/60 rounded-2xl p-5 sm:p-6 text-left shadow-sm transition-all duration-200 group flex flex-col justify-between gap-4 cursor-pointer"
               >
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-sky-400 opacity-75 group-hover:opacity-100 transition-opacity" />
-                <div className="space-y-2.5 flex-1 pr-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-500 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                      <Award size={17} />
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
+                      <Award size={16} className="shrink-0" />
+                      <span className="text-xs font-semibold tabular-nums">{completedCaseScenariosCount}/{totalCaseScenariosCount} Completed</span>
                     </div>
-                    <h3 className="font-black text-slate-900 dark:text-white group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors text-[19px] tracking-tight leading-tight">Case Scenarios Arena</h3>
+                    <ChevronRight size={16} className="text-slate-400 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all shrink-0" />
                   </div>
+                  <h3 className="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors text-[17px] tracking-tight leading-snug">
+                    Case Scenarios Arena
+                  </h3>
                   <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
                     {activeSubject === 'setA' 
-                      ? "Split-screen Corporate Governance, Restructuring, IBC & FEMA integrated case scenarios" 
-                      : "Split-screen ICAI BoS, RTP & MTP integrated case scenarios with step-by-step reconciliations"}
+                      ? "Split-screen Corporate Governance, Restructuring, IBC & FEMA integrated case scenarios." 
+                      : "Split-screen ICAI BoS, RTP & MTP integrated case scenarios with step-by-step reconciliations."}
                   </p>
-                  <span className="inline-block text-[12px] font-bold text-[#C9A84C] font-mono group-hover:underline">
-                    Solve {currentCaseScenarios.length} Integrated Case Studies ({totalCaseQuestionsCount} MCQs) →
-                  </span>
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#1a233d] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800/80 shadow-xs">
-                      🏆 {completedCaseScenariosCount}/{totalCaseScenariosCount} Completed
-                    </span>
-                  </div>
                 </div>
-                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#171f3a] group-hover:bg-blue-500 text-slate-400 dark:text-slate-400 group-hover:text-white flex items-center justify-center transition-all shrink-0">
-                  <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                <div className="pt-2 border-t border-slate-200/60 dark:border-white/8 text-xs font-semibold text-[#C9A84C] font-mono tabular-nums group-hover:underline">
+                  {currentCaseScenarios.length} Integrated Case Studies ({totalCaseQuestionsCount} MCQs) &rarr;
                 </div>
               </button>
 
               {/* Card 3: Interactive Blueprints */}
               <button
+                type="button"
                 onClick={() => { setActiveTab('revision'); setRevisionSubView(activeSubject === 'setA' ? 'study' : 'frameworks'); }}
-                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-emerald-500/60 dark:hover:border-emerald-400/60 rounded-2xl p-6 text-left shadow-sm hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-300 group flex justify-between items-center cursor-pointer min-h-[152px] relative overflow-hidden"
-               >
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400 opacity-75 group-hover:opacity-100 transition-opacity" />
-                <div className="space-y-2.5 flex-1 pr-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                      <Trophy size={17} />
+                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-emerald-500/60 dark:hover:border-emerald-400/60 rounded-2xl p-5 sm:p-6 text-left shadow-sm transition-all duration-200 group flex flex-col justify-between gap-4 cursor-pointer"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+                      <Trophy size={16} className="shrink-0" />
+                      <span className="text-xs font-semibold">~10 min review</span>
                     </div>
-                    <h3 className="font-black text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors text-[19px] tracking-tight leading-tight">
-                      {activeSubject === 'setA' ? "Statutory Blueprints" : "Concept Blueprints"}
-                    </h3>
+                    <ChevronRight size={16} className="text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all shrink-0" />
                   </div>
+                  <h3 className="font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors text-[17px] tracking-tight leading-snug">
+                    {activeSubject === 'setA' ? "Statutory Blueprints" : "Concept Blueprints"}
+                  </h3>
                   <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
                     {activeSubject === 'setA'
-                      ? "Visual flowcharts of CIRP timelines, Fast-Track Mergers & Director quotas"
-                      : "Adjust variables to visualize Porter, OEE, and Transfer Pricing limits"}
+                      ? "Visual flowcharts of CIRP timelines, Fast-Track Mergers & Director quotas."
+                      : "Adjust variables to visualize Porter, OEE, and Transfer Pricing limits."}
                   </p>
-                  <span className="inline-block text-[12px] font-bold text-[#C9A84C] font-mono group-hover:underline">
-                    {currentChapters.length} Chapters Interactive Maps →
-                  </span>
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#1a233d] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800/80 shadow-xs">
-                      ⏱️ ~10 mins
-                    </span>
-                  </div>
                 </div>
-                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#171f3a] group-hover:bg-emerald-500 text-slate-400 dark:text-slate-400 group-hover:text-slate-950 flex items-center justify-center transition-all shrink-0">
-                  <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                <div className="pt-2 border-t border-slate-200/60 dark:border-white/8 text-xs font-semibold text-[#C9A84C] font-mono tabular-nums group-hover:underline">
+                  {currentChapters.length} Chapters Interactive Maps &rarr;
                 </div>
               </button>
 
               {/* Card 4: Formula & Legal Flashcards */}
               <button
+                type="button"
                 onClick={() => { setActiveTab('revision'); setRevisionSubView('flashcards'); }}
-                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-indigo-500/60 dark:hover:border-indigo-400/60 rounded-2xl p-6 text-left shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1 transition-all duration-300 group flex justify-between items-center cursor-pointer min-h-[152px] relative overflow-hidden"
+                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-indigo-500/60 dark:hover:border-indigo-400/60 rounded-2xl p-5 sm:p-6 text-left shadow-sm transition-all duration-200 group flex flex-col justify-between gap-4 cursor-pointer"
               >
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 to-violet-400 opacity-75 group-hover:opacity-100 transition-opacity" />
-                <div className="space-y-2.5 flex-1 pr-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                      <ClipboardList size={17} />
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+                      <ClipboardList size={16} className="shrink-0" />
+                      <span className="text-xs font-semibold">~10 min drill</span>
                     </div>
-                    <h3 className="font-black text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors text-[19px] tracking-tight leading-tight">
-                      {activeSubject === 'setA' ? "Statutory Flashcards" : "Formula Flashcards"}
-                    </h3>
+                    <ChevronRight size={16} className="text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all shrink-0" />
                   </div>
+                  <h3 className="font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors text-[17px] tracking-tight leading-snug">
+                    {activeSubject === 'setA' ? "Statutory Flashcards" : "Formula Flashcards"}
+                  </h3>
                   <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
                     {activeSubject === 'setA'
-                      ? "Drill Section limits, voting percentages, penalty brackets & time limits"
-                      : "Learn core relevant costing rules, derivation & strategic models"}
+                      ? "Drill Section limits, voting percentages, penalty brackets & time limits."
+                      : "Learn core relevant costing rules, derivations & strategic models."}
                   </p>
-                  <span className="inline-block text-[12px] font-bold text-[#C9A84C] font-mono group-hover:underline">
-                    Launch Cards & Active Quiz →
-                  </span>
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#1a233d] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800/80 shadow-xs">
-                      ⏱️ ~10 mins
-                    </span>
-                  </div>
                 </div>
-                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#171f3a] group-hover:bg-indigo-500 text-slate-400 dark:text-slate-400 group-hover:text-white flex items-center justify-center transition-all shrink-0">
-                  <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                <div className="pt-2 border-t border-slate-200/60 dark:border-white/8 text-xs font-semibold text-[#C9A84C] font-mono group-hover:underline">
+                  Launch Cards &amp; Active Quiz &rarr;
                 </div>
               </button>
 
               {/* Card 5: SPOM Mock Exam */}
               <button
+                type="button"
                 onClick={() => { setActiveTab('mock'); handleStartMockExam(); }}
-                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-rose-500/60 dark:hover:border-rose-400/60 rounded-2xl p-6 text-left shadow-sm hover:shadow-xl hover:shadow-rose-500/10 hover:-translate-y-1 transition-all duration-300 group flex justify-between items-center cursor-pointer min-h-[152px] relative overflow-hidden"
+                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-rose-500/60 dark:hover:border-rose-400/60 rounded-2xl p-5 sm:p-6 text-left shadow-sm transition-all duration-200 group flex flex-col justify-between gap-4 cursor-pointer"
               >
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rose-500 to-amber-400 opacity-75 group-hover:opacity-100 transition-opacity" />
-                <div className="space-y-2.5 flex-1 pr-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                      <Timer size={17} />
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
+                      <Timer size={16} className="shrink-0" />
+                      <span className="text-xs font-semibold">Timed CBT</span>
                     </div>
-                    <h3 className="font-black text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors text-[19px] tracking-tight leading-tight">SPOM Mock Exam</h3>
+                    <ChevronRight size={16} className="text-slate-400 group-hover:text-rose-500 group-hover:translate-x-0.5 transition-all shrink-0" />
                   </div>
+                  <h3 className="font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors text-[17px] tracking-tight leading-snug">
+                    SPOM Mock Exam
+                  </h3>
                   <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Practice 100% compliant exam simulations under a live timer
+                    Practice exam-compliant simulations under a live timer with full chapter score breakdowns.
                   </p>
-                  <span className="inline-block text-[12px] font-bold text-[#C9A84C] font-mono group-hover:underline">
-                    Launch Timed Mock Simulator →
-                  </span>
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#1a233d] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800/80 shadow-xs">
-                      ⏱️ ~90 mins
-                    </span>
-                  </div>
                 </div>
-                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#171f3a] group-hover:bg-rose-500 text-slate-400 dark:text-slate-400 group-hover:text-white flex items-center justify-center transition-all shrink-0">
-                  <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                <div className="pt-2 border-t border-slate-200/60 dark:border-white/8 text-xs font-semibold text-[#C9A84C] font-mono group-hover:underline">
+                  Launch Timed Mock Simulator &rarr;
                 </div>
               </button>
 
               {/* Card 6: Specialized Decision Tools */}
               <button
+                type="button"
                 onClick={() => setActiveTab('sandbox')}
-                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-sky-500/60 dark:hover:border-sky-400/60 rounded-2xl p-6 text-left shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:-translate-y-1 transition-all duration-300 group flex justify-between items-center cursor-pointer min-h-[152px] relative overflow-hidden"
+                className="bg-white dark:bg-[#0c1228] hover:bg-slate-50/90 dark:hover:bg-[#111938] border border-slate-200/90 dark:border-[#1c243f] hover:border-sky-500/60 dark:hover:border-sky-400/60 rounded-2xl p-5 sm:p-6 text-left shadow-sm transition-all duration-200 group flex flex-col justify-between gap-4 cursor-pointer"
               >
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-500 to-blue-500 opacity-75 group-hover:opacity-100 transition-opacity" />
-                <div className="space-y-2.5 flex-1 pr-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                      <Calculator size={17} />
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sky-600 dark:text-sky-400">
+                      <Calculator size={16} className="shrink-0" />
+                      <span className="text-xs font-semibold">Interactive tools</span>
                     </div>
-                    <h3 className="font-black text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors text-[19px] tracking-tight leading-tight">
-                      {activeSubject === 'setA' ? "Statutory Limits Calcs" : "Decision Calcs"}
-                    </h3>
+                    <ChevronRight size={16} className="text-slate-400 group-hover:text-sky-500 group-hover:translate-x-0.5 transition-all shrink-0" />
                   </div>
+                  <h3 className="font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors text-[17px] tracking-tight leading-snug">
+                    {activeSubject === 'setA' ? "Statutory Limits Calcs" : "Decision Calcs"}
+                  </h3>
                   <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
                     {activeSubject === 'setA'
-                      ? "Calculate CSR 2% spend, Board quotas, Sec 197 caps & IBC timelines"
-                      : "Calculate Transfer Price bounds, DuPont ROI, and Altman scores"}
+                      ? "Calculate CSR 2% spend, Board quotas, Sec 197 caps & IBC timelines."
+                      : "Calculate Transfer Price bounds, DuPont ROI, and Altman scores."}
                   </p>
-                  <span className="inline-block text-[12px] font-bold text-[#C9A84C] font-mono group-hover:underline">
-                    4 Core Diagnostic Engines →
-                  </span>
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#1a233d] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800/80 shadow-xs">
-                      ⏱️ ~15 mins
-                    </span>
-                  </div>
                 </div>
-                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#171f3a] group-hover:bg-sky-500 text-slate-400 dark:text-slate-400 group-hover:text-white flex items-center justify-center transition-all shrink-0">
-                  <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                <div className="pt-2 border-t border-slate-200/60 dark:border-white/8 text-xs font-semibold text-[#C9A84C] font-mono group-hover:underline">
+                  4 Core Diagnostic Calculators &rarr;
                 </div>
               </button>
 
             </div>
 
-            {/* CURRICULUM RESOLUTION & SOLVED VS PENDING ANALYTICS */}
+            {/* CURRICULUM RESOLUTION & SOLVED VS PENDING ANALYTICS — Single-Elevation Surface (Zero Nested Stat Boxes) */}
             <div className="bg-white dark:bg-[#0c1228] rounded-2xl border border-slate-200 dark:border-[#1c243f] p-5 sm:p-6 shadow-sm space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/70 dark:border-slate-800">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="p-1.5 rounded-lg bg-blue-100/70 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
-                      <BarChart2 size={16} />
-                    </span>
-                    <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                      Curriculum Mastery & Question Resolution Matrix
-                    </h3>
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
+                  <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                    Curriculum Mastery &amp; Question Resolution Matrix
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
                     Live tracking of Case Studies, Standalone MCQs, and Pending questions across all {currentChapters.length} chapters ({activeSubject === 'setA' ? 'Corporate & Economic Laws' : 'SCMPE'}).
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 self-start sm:self-auto flex-shrink-0">
-                  <button
-                    onClick={() => {
-                      setActiveTab('practice');
-                      setPracticeSubTab('saved');
-                    }}
-                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/40 hover:bg-amber-100 flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-                  >
-                    <Bookmark size={13} className="fill-amber-500 text-amber-500" />
-                    <span>Saved Questions ({activeSubjectBookmarksCount})</span>
-                    <ArrowRight size={12} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('practice');
+                    setPracticeSubTab('saved');
+                  }}
+                  className="text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline inline-flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+                >
+                  <Bookmark size={13} className="fill-amber-500 text-amber-500" />
+                  <span>Saved Questions ({activeSubjectBookmarksCount})</span>
+                  <ArrowRight size={12} />
+                </button>
               </div>
 
-              {/* 4 Summary Stat Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Unboxed 4-Column Summary Metric Strip Separated by Vertical Hairlines */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
                 {/* Metric 1: Case Studies Breakdown */}
-                <div className="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Case Studies Pool
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-mono">
-                      {totalCaseScenariosCount} Cases
-                    </span>
+                <div className="lg:pr-5 space-y-1.5">
+                  <div className="flex items-baseline justify-between gap-2 text-xs">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Case Studies Pool</span>
+                    <span className="font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-300">{totalCaseScenariosCount} cases</span>
                   </div>
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-2xl font-black font-mono text-slate-900 dark:text-white">
+                    <span className="text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white">
                       {completedCaseScenariosCount}
                     </span>
-                    <span className="text-xs text-slate-500 font-medium font-sans">
+                    <span className="text-xs text-slate-500 font-medium">
                       completed ({totalCaseScenariosCount > 0 ? Math.round((completedCaseScenariosCount / totalCaseScenariosCount) * 100) : 0}%)
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-800">
-                    <span>MCQs in Cases: <strong className="text-slate-800 dark:text-white font-mono">{solvedCaseQuestionsCount}/{totalCaseQuestionsCount}</strong></span>
-                    <span className="text-amber-600 dark:text-amber-400 font-bold font-mono">{pendingCaseScenariosCount} pending</span>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                    <span>Case MCQs: <strong className="text-slate-800 dark:text-white font-mono tabular-nums">{solvedCaseQuestionsCount}/{totalCaseQuestionsCount}</strong></span>
+                    <span className="text-amber-600 dark:text-amber-400 font-semibold font-mono tabular-nums">{pendingCaseScenariosCount} pending</span>
                   </div>
                 </div>
 
                 {/* Metric 2: Standalone General MCQs */}
-                <div className="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Standalone MCQs
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono">
-                      {totalGeneralMCQsCount} MCQs
-                    </span>
+                <div className="lg:px-5 space-y-1.5">
+                  <div className="flex items-baseline justify-between gap-2 text-xs">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Standalone MCQs</span>
+                    <span className="font-mono tabular-nums font-semibold text-indigo-700 dark:text-indigo-300">{totalGeneralMCQsCount} MCQs</span>
                   </div>
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-2xl font-black font-mono text-slate-900 dark:text-white">
+                    <span className="text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white">
                       {solvedGeneralMCQsCount}
                     </span>
-                    <span className="text-xs text-slate-500 font-medium font-sans">
+                    <span className="text-xs text-slate-500 font-medium">
                       solved ({totalGeneralMCQsCount > 0 ? Math.round((solvedGeneralMCQsCount / totalGeneralMCQsCount) * 100) : 0}%)
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-800">
-                    <span>Pending: <strong className="text-blue-600 dark:text-blue-400 font-mono">{pendingGeneralMCQsCount}</strong></span>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                    <span>Pending: <strong className="text-blue-600 dark:text-blue-400 font-mono tabular-nums">{pendingGeneralMCQsCount}</strong></span>
                     <button
                       type="button"
                       onClick={() => handleOpenPracticeForChapter(effectiveChapterId, 'general')}
@@ -6950,51 +7002,44 @@ export default function App() {
                 </div>
 
                 {/* Metric 3: Global Solved vs Pending */}
-                <div className="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Overall Question Pool
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-mono">
-                      {totalAllQuestionsCount} Total Qs
-                    </span>
+                <div className="lg:px-5 space-y-1.5">
+                  <div className="flex items-baseline justify-between gap-2 text-xs">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Overall Question Pool</span>
+                    <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-300">{totalAllQuestionsCount} total</span>
                   </div>
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+                    <span className="text-2xl font-black font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                       {totalSolvedCount}
                     </span>
-                    <span className="text-xs text-slate-500 font-medium font-sans">
-                      solved • <span className="font-bold text-amber-600 dark:text-amber-400">{totalPendingCount} pending</span>
+                    <span className="text-xs text-slate-500 font-medium">
+                      solved · <span className="font-semibold text-amber-600 dark:text-amber-400 tabular-nums">{totalPendingCount} pending</span>
                     </span>
                   </div>
                   <div className="pt-1">
-                    <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                    <div className="h-1.5 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden flex">
                       <div className="bg-emerald-500 h-full transition-all" style={{ width: `${practiceCompletionPercentage}%` }}></div>
                     </div>
                   </div>
                 </div>
 
                 {/* Metric 4: Bookmarked Questions Vault */}
-                <div className="p-4 rounded-xl border border-amber-200/80 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/20 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                      Saved Revision Vault
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-mono">
-                      Flagged
-                    </span>
+                <div className="lg:pl-5 space-y-1.5">
+                  <div className="flex items-baseline justify-between gap-2 text-xs">
+                    <span className="font-semibold text-amber-700 dark:text-amber-400">Saved Revision Vault</span>
+                    <span className="font-mono text-amber-700 dark:text-amber-300 font-semibold">Flagged</span>
                   </div>
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-2xl font-black font-mono text-amber-600 dark:text-amber-400">
+                    <span className="text-2xl font-black font-mono tabular-nums text-amber-600 dark:text-amber-400">
                       {activeSubjectBookmarksCount}
                     </span>
-                    <span className="text-xs text-slate-500 font-medium font-sans">
+                    <span className="text-xs text-slate-500 font-medium">
                       questions bookmarked
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center justify-between pt-1 border-t border-amber-200/50 dark:border-amber-900/30">
-                    <span>{activeSubjectBookmarks.filter(b => b.type === 'case').length} Cases • {activeSubjectBookmarks.filter(b => b.type === 'general').length} Standalone</span>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                    <span className="tabular-nums">{activeSubjectBookmarks.filter(b => b.type === 'case').length} Cases · {activeSubjectBookmarks.filter(b => b.type === 'general').length} Standalone</span>
                     <button
+                      type="button"
                       onClick={() => {
                         setActiveTab('practice');
                         setPracticeSubTab('saved');
@@ -7007,15 +7052,15 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Chapter-by-Chapter Solved vs Pending Matrix Table */}
-              <div className="space-y-3">
+              {/* Chapter-by-Chapter Solved vs Pending Matrix Table — Flush Single-Elevation Table */}
+              <div className="space-y-3 pt-2 border-t border-slate-200/70 dark:border-slate-800">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <span>Chapter-Wise Resolution & Pending Tracking</span>
+                  <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Chapter-Wise Resolution &amp; Pending Tracking
                   </h4>
                   <div className="flex items-center justify-between sm:justify-end gap-2">
-                    <span className="text-[11px] text-slate-400 font-medium">
-                      Showing all {currentChapters.length} Chapters with Full Names
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      All {currentChapters.length} chapters
                     </span>
                     <span className="sm:hidden text-[10px] text-slate-400 font-semibold">
                       Swipe &rarr;
@@ -7023,120 +7068,124 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xs">
-                  <div className="overflow-x-auto scrollbar-thin">
-                    <table className="w-full min-w-[680px] text-left border-collapse text-xs">
-                      <thead>
-                        <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                          <th className="py-3 px-3.5 min-w-[240px]">Chapter Name (Full ICAI Syllabus)</th>
-                          <th className="py-3 px-3 text-center">Case Studies</th>
-                          <th className="py-3 px-3 text-center">Case MCQs</th>
-                          <th className="py-3 px-3 text-center">Standalone</th>
-                          <th className="py-3 px-3 text-center">Solved / Total</th>
-                          <th className="py-3 px-3 text-center min-w-[120px]">Progress</th>
-                          <th className="py-3 px-3 text-center">Status</th>
-                          <th className="py-3 px-3.5 text-right">Practice</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                        {currentChapters.map(chap => {
-                          const chapCases = currentCaseScenarios.filter(cs => cs.chapterId === chap.id);
-                          const chapTotalCases = chapCases.length;
-                          const chapCompletedCases = chapCases.filter(cs => 
-                            cs.questions.length > 0 && cs.questions.every(q => practiceProgress[`${cs.id}-${q.id}`]?.answered)
-                          ).length;
+                <div className="overflow-x-auto scrollbar-thin -mx-5 sm:-mx-6 px-5 sm:px-6">
+                  <table className="w-full min-w-[700px] text-left border-collapse text-[13px]">
+                    <thead>
+                      <tr className="bg-[#f4eee3]/85 dark:bg-slate-900/80 border-y border-slate-200/90 dark:border-slate-800 text-[11.5px] font-bold uppercase tracking-wide text-[#04152B] dark:text-slate-300">
+                        <th className="py-3 pl-3 pr-3.5 min-w-[240px] rounded-l-lg">Chapter Name (Full ICAI Syllabus)</th>
+                        <th className="py-3 px-3 text-center">Case Studies</th>
+                        <th className="py-3 px-3 text-center">Case MCQs</th>
+                        <th className="py-3 px-3 text-center">Standalone</th>
+                        <th className="py-3 px-3 text-center">Solved / Total</th>
+                        <th className="py-3 px-3 text-center min-w-[130px]">Progress</th>
+                        <th className="py-3 px-3 text-center">Status</th>
+                        <th className="py-3 pl-3.5 pr-3 text-right rounded-r-lg">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/65 dark:divide-slate-800/80">
+                      {currentChapters.map(chap => {
+                        const chapCases = currentCaseScenarios.filter(cs => cs.chapterId === chap.id);
+                        const chapTotalCases = chapCases.length;
+                        const chapCompletedCases = chapCases.filter(cs => 
+                          cs.questions.length > 0 && cs.questions.every(q => practiceProgress[`${cs.id}-${q.id}`]?.answered)
+                        ).length;
 
-                          const chapTotalCaseQs = chapCases.reduce((sum, cs) => sum + cs.questions.length, 0);
-                          const chapSolvedCaseQs = chapCases.reduce((sum, cs) => 
-                            sum + cs.questions.filter(q => practiceProgress[`${cs.id}-${q.id}`]?.answered).length, 0);
+                        const chapTotalCaseQs = chapCases.reduce((sum, cs) => sum + cs.questions.length, 0);
+                        const chapSolvedCaseQs = chapCases.reduce((sum, cs) => 
+                          sum + cs.questions.filter(q => practiceProgress[`${cs.id}-${q.id}`]?.answered).length, 0);
 
-                          const chapGenMCQs = currentGeneralMCQs.filter(q => q.chapterId === chap.id);
-                          const chapTotalGenMCQs = chapGenMCQs.length;
-                          const chapSolvedGenMCQs = chapGenMCQs.filter(q => practiceProgress[`general-${q.id}`]?.answered).length;
+                        const chapGenMCQs = currentGeneralMCQs.filter(q => q.chapterId === chap.id);
+                        const chapTotalGenMCQs = chapGenMCQs.length;
+                        const chapSolvedGenMCQs = chapGenMCQs.filter(q => practiceProgress[`general-${q.id}`]?.answered).length;
 
-                          const chapTotalQuestions = chapTotalCaseQs + chapTotalGenMCQs;
-                          const chapTotalSolved = chapSolvedCaseQs + chapSolvedGenMCQs;
-                          const chapTotalPending = Math.max(0, chapTotalQuestions - chapTotalSolved);
-                          const chapPercent = chapTotalQuestions > 0 ? Math.round((chapTotalSolved / chapTotalQuestions) * 100) : 0;
+                        const chapTotalQuestions = chapTotalCaseQs + chapTotalGenMCQs;
+                        const chapTotalSolved = chapSolvedCaseQs + chapSolvedGenMCQs;
+                        const chapTotalPending = Math.max(0, chapTotalQuestions - chapTotalSolved);
+                        const chapPercent = chapTotalQuestions > 0 ? Math.round((chapTotalSolved / chapTotalQuestions) * 100) : 0;
 
-                          return (
-                            <tr key={chap.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-900/40 transition-colors">
-                              <td className="py-3 px-3.5">
-                                <span className="font-bold text-slate-900 dark:text-white break-words whitespace-normal leading-snug block">
-                                  {getPlainChapterName(chap.name)}
+                        return (
+                          <tr key={chap.id} className="hover:bg-amber-50/55 dark:hover:bg-white/[0.035] transition-colors">
+                            <td className="py-3.5 pl-3 pr-3.5">
+                              <span className="font-semibold text-[#04152B] dark:text-white break-words whitespace-normal leading-snug block">
+                                {getPlainChapterName(chap.name)}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-3 text-center font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                              {chapCompletedCases} / {chapTotalCases}
+                            </td>
+                            <td className="py-3.5 px-3 text-center font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                              {chapSolvedCaseQs} / {chapTotalCaseQs}
+                            </td>
+                            <td className="py-3.5 px-3 text-center font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                              {chapSolvedGenMCQs} / {chapTotalGenMCQs}
+                            </td>
+                            <td className="py-3.5 px-3 text-center font-mono tabular-nums">
+                              <strong className="text-[#04152B] dark:text-white font-bold">{chapTotalSolved}</strong>
+                              <span className="text-slate-500 dark:text-slate-400"> / {chapTotalQuestions}</span>
+                            </td>
+                            <td className="py-3.5 px-3">
+                              <div className="space-y-1.5">
+                                <div className="flex items-center justify-between text-[11px] font-mono tabular-nums font-semibold text-slate-600 dark:text-slate-300">
+                                  <span>{chapPercent}%</span>
+                                  <span>{chapTotalPending} left</span>
+                                </div>
+                                <div className="h-2 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                                  <motion.div
+                                    initial={{ width: 0 }}
+                                    animate={{ width: `${chapPercent}%` }}
+                                    transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                                    className={`h-full rounded-full ${chapPercent === 100 ? 'bg-emerald-500' : (activeSubject === 'setA' ? 'bg-blue-600' : 'bg-[#E0A33A]')}`}
+                                  />
+                                </div>
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-3 text-center whitespace-nowrap">
+                              {chapPercent === 100 ? (
+                                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                                  <CheckCircle2 size={13} /> Completed
                                 </span>
-                              </td>
-                              <td className="py-3 px-3 text-center font-mono font-semibold text-slate-600 dark:text-slate-300">
-                                {chapCompletedCases} / {chapTotalCases}
-                              </td>
-                              <td className="py-3 px-3 text-center font-mono font-semibold text-slate-600 dark:text-slate-300">
-                                {chapSolvedCaseQs} / {chapTotalCaseQs}
-                              </td>
-                              <td className="py-3 px-3 text-center font-mono font-semibold text-slate-600 dark:text-slate-300">
-                                {chapSolvedGenMCQs} / {chapTotalGenMCQs}
-                              </td>
-                              <td className="py-3 px-3 text-center font-mono">
-                                <strong className="text-slate-900 dark:text-white font-bold">{chapTotalSolved}</strong>
-                                <span className="text-slate-400"> / {chapTotalQuestions}</span>
-                              </td>
-                              <td className="py-3 px-3">
-                                <div className="space-y-1">
-                                  <div className="flex items-center justify-between text-[10px] font-mono font-bold text-slate-500">
-                                    <span>{chapPercent}%</span>
-                                    <span>{chapTotalPending} left</span>
-                                  </div>
-                                  <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                                    <div 
-                                      className={`h-full transition-all ${chapPercent === 100 ? 'bg-emerald-500' : (activeSubject === 'setA' ? 'bg-blue-600' : 'bg-indigo-600')}`}
-                                      style={{ width: `${chapPercent}%` }}
-                                    ></div>
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="py-3 px-3 text-center">
-                                {chapPercent === 100 ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                                    <CheckCircle2 size={10} /> Completed
-                                  </span>
-                                ) : chapTotalSolved > 0 ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                                    {chapTotalPending} Pending
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-                                    Not Started
-                                  </span>
-                                )}
-                              </td>
-                              <td className="py-3 px-3.5 text-right">
-                                <div className="inline-flex items-center gap-1.5 justify-end">
-                                  <button
-                                    onClick={() => {
-                                      setSelectedRevisionChapterId(chap.id);
-                                      setRevisionSubView('study');
-                                      setActiveTab('revision');
-                                    }}
-                                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40 inline-flex items-center gap-1 transition-all cursor-pointer"
-                                    title={`Revise ${getPlainChapterName(chap.name)}`}
-                                  >
-                                    <span>Revise</span>
-                                  </button>
-                                  <button
-                                    onClick={() => handleOpenPracticeForChapter(chap.id)}
-                                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 border border-blue-200 dark:border-blue-900/40 inline-flex items-center gap-1 transition-all cursor-pointer"
-                                    title={`Practice ${getPlainChapterName(chap.name)}`}
-                                  >
-                                    <span>Practice</span>
-                                    <ChevronRight size={12} />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                              ) : chapTotalSolved > 0 ? (
+                                <span className="text-xs font-semibold text-blue-700 dark:text-sky-300 tabular-nums">
+                                  {chapTotalPending} Pending
+                                </span>
+                              ) : (
+                                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                                  Not Started
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3.5 pl-3.5 pr-3 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-2 justify-end">
+                                <motion.button
+                                  type="button"
+                                  whileTap={{ scale: 0.94 }}
+                                  onClick={() => {
+                                    setSelectedRevisionChapterId(chap.id);
+                                    setRevisionSubView('study');
+                                    setActiveTab('revision');
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg border border-emerald-600/25 bg-emerald-50/80 dark:bg-emerald-500/15 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 transition-colors cursor-pointer"
+                                  title={`Revise ${getPlainChapterName(chap.name)}`}
+                                >
+                                  Revise
+                                </motion.button>
+                                <motion.button
+                                  type="button"
+                                  whileTap={{ scale: 0.94 }}
+                                  onClick={() => handleOpenPracticeForChapter(chap.id)}
+                                  className="px-2.5 py-1 rounded-lg border border-blue-600/25 bg-blue-50/80 dark:bg-blue-500/15 text-xs font-bold text-blue-800 dark:text-sky-300 hover:bg-blue-100 dark:hover:bg-blue-500/25 inline-flex items-center gap-0.5 transition-colors cursor-pointer"
+                                  title={`Practice ${getPlainChapterName(chap.name)}`}
+                                >
+                                  <span>Practice</span>
+                                  <ChevronRight size={13} />
+                                </motion.button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
@@ -7295,28 +7344,20 @@ export default function App() {
 
           return (
           <div key={`${activeSubject}-practice`} className={`flex-1 flex flex-col space-y-4 min-h-0 ${tabStageClass}`}>
-            {/* PRO MCQ PRACTICE ARENA EXECUTIVE COMMAND HEADER — Balanced 2-Tier Executive Grid */}
-            <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] text-white rounded-2xl border border-[#C9A84C]/35 p-4 sm:p-5 shadow-md relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A84C] via-amber-300 to-blue-500" />
+            {/* PRO MCQ PRACTICE ARENA HEADER — Unboxed Metadata & Inline Progress */}
+            <div className="bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] text-white rounded-2xl border border-[#C9A84C]/30 p-4 sm:p-5 shadow-md">
 
-              {/* Tier 1: Full-Width Chapter Heading on Left + Telemetry Pod on Right */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] text-[10px] font-black uppercase tracking-widest">
-                      <Sparkles size={11} />
-                      <span>Pro MCQ Practice Arena</span>
-                    </span>
-                    <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/10">
+              {/* Tier 1: Clean Unboxed Chapter Breadcrumb + Inline Progress Gauges */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
+                    <span className="text-[#C9A84C]">Pro MCQ Practice Arena</span>
+                    <span className="text-slate-500" aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums text-slate-300">
                       {activeSubject === 'setA' ? `Chapter ${effectiveChapterId - 100} of 14` : `Chapter ${effectiveChapterId} of 10`}
                     </span>
-                    <span
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
-                        activeSubject === 'setA'
-                          ? 'bg-sky-500/15 text-sky-300 border-sky-400/30'
-                          : 'bg-amber-500/15 text-amber-300 border-amber-400/30'
-                      }`}
-                    >
+                    <span className="text-slate-500" aria-hidden="true">·</span>
+                    <span className={activeSubject === 'setA' ? 'text-sky-300' : 'text-amber-300'}>
                       {activeSubject === 'setA' ? 'Set A · Laws' : 'Set B · SCMPE'}
                     </span>
                   </div>
@@ -7325,31 +7366,31 @@ export default function App() {
                   </h2>
                 </div>
 
-                {/* Live Chapter Visual Telemetry Pod */}
-                <div className="w-full sm:w-auto flex items-center justify-between gap-3 sm:gap-4 bg-slate-950/85 border border-slate-800/90 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:shrink-0 self-stretch sm:self-start lg:self-center shadow-inner">
-                  <div className="flex-1 sm:flex-initial min-w-0 sm:min-w-[128px]">
+                {/* Inline Chapter Progress Gauges (Unboxed) */}
+                <div className="w-full sm:w-auto flex items-center justify-between gap-4 sm:gap-5 text-xs sm:shrink-0">
+                  <div className="flex-1 sm:flex-initial min-w-0 sm:min-w-[136px]">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[9px] uppercase font-extrabold tracking-wider text-slate-400 truncate">Chapter Solved</span>
-                      <span className="font-mono font-black text-[11px] text-white shrink-0">
+                      <span className="text-[11px] font-semibold text-slate-400 truncate">Solved</span>
+                      <span className="font-mono tabular-nums font-bold text-xs text-white shrink-0">
                         {chapArenaSolvedQs}/{chapArenaTotalQs} <span className="text-[#C9A84C]">({chapArenaCompletion}%)</span>
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#C9A84C] to-amber-300 rounded-full transition-all duration-500"
+                        className="h-full bg-[#C9A84C] rounded-full transition-all duration-500"
                         style={{ width: `${Math.min(100, chapArenaCompletion)}%` }}
                       />
                     </div>
                   </div>
-                  <div className="h-7 w-px bg-slate-800 shrink-0" />
-                  <div className="w-24 sm:w-auto sm:min-w-[84px] shrink-0">
+                  <div className="h-7 w-px bg-white/12 shrink-0" />
+                  <div className="w-24 sm:w-auto sm:min-w-[92px] shrink-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[9px] uppercase font-extrabold tracking-wider text-slate-400">Accuracy</span>
-                      <span className={`font-mono font-black text-[11px] ${chapArenaAccuracy >= 50 ? 'text-emerald-400' : chapArenaSolvedQs > 0 ? 'text-amber-400' : 'text-slate-300'}`}>
+                      <span className="text-[11px] font-semibold text-slate-400">Accuracy</span>
+                      <span className={`font-mono tabular-nums font-bold text-xs ${chapArenaAccuracy >= 50 ? 'text-emerald-400' : chapArenaSolvedQs > 0 ? 'text-amber-400' : 'text-slate-300'}`}>
                         {chapArenaAccuracy}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${chapArenaAccuracy >= 50 ? 'bg-emerald-500' : 'bg-amber-500'}`}
                         style={{ width: `${Math.min(100, chapArenaAccuracy)}%` }}
@@ -7387,15 +7428,16 @@ export default function App() {
                     const isActive = practiceSubTab === tab.id;
                     const TabIcon = tab.icon;
                     return (
-                      <button
+                      <motion.button
                         key={tab.id}
                         type="button"
                         role="tab"
                         aria-selected={isActive}
+                        whileTap={{ scale: 0.97 }}
                         onClick={() => setPracticeSubTab(tab.id)}
-                        className={`relative flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                        className={`relative flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 rounded-lg text-xs font-extrabold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                           isActive
-                            ? 'text-slate-950'
+                            ? 'text-[#04152B]'
                             : 'text-slate-300 hover:text-white'
                         }`}
                       >
@@ -7403,32 +7445,32 @@ export default function App() {
                           <motion.span
                             layoutId="arena-mode-pill"
                             transition={{ type: 'spring', stiffness: 450, damping: 31 }}
-                            className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#fde68a] via-[#C9A84C] to-[#eab308] shadow-[0_4px_14px_-2px_rgba(201,168,76,0.5)]"
+                            className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#f6c866] via-[#E0A33A] to-[#d99526]"
                           />
                         )}
                         <TabIcon
-                          size={12}
+                          size={13}
                           className={`relative z-10 shrink-0 ${
                             tab.id === 'saved' && (isActive || activeSubjectBookmarksCount > 0) ? 'fill-current' : ''
                           }`}
                         />
                         <span className="relative z-10">{tab.label}</span>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
 
-                {/* Right Controls: Keyboard Hint + Gliding Split Ratio Switcher */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="hidden xl:inline-flex items-center gap-1.5 text-[10px] font-mono text-slate-300 bg-slate-950/75 px-2.5 py-1.5 rounded-lg border border-slate-800/90">
-                    <span>⌨️ Keys: A–D / 1–4 Answer • ←/→ Navigate • ✕ Eliminate</span>
+                {/* Right Controls: Quiet Keyboard Hint + Split Ratio Switcher */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="hidden xl:inline text-[11px] font-mono text-slate-400">
+                    Keys: A–D / 1–4 Answer · ←/→ Navigate · X Eliminate
                   </span>
 
                   {practiceSubTab !== 'saved' && (
                     <div
                       role="group"
                       aria-label="Study Space Split Ratio"
-                      className="hidden lg:inline-flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800/95 text-[10px] font-extrabold gap-0.5"
+                      className="hidden lg:inline-flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800/95 text-[11px] font-extrabold gap-0.5"
                     >
                       {([
                         { id: 'reader', label: '60/40 Reader' },
@@ -7437,9 +7479,10 @@ export default function App() {
                       ] as const).map((mode) => {
                         const isSelected = arenaSplitRatio === mode.id;
                         return (
-                          <button
+                          <motion.button
                             key={mode.id}
                             type="button"
+                            whileTap={{ scale: 0.96 }}
                             onClick={() => setArenaSplitRatio(mode.id)}
                             className={`relative px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                               isSelected ? 'text-[#fcd34d] font-black' : 'text-slate-400 hover:text-white'
@@ -7450,11 +7493,11 @@ export default function App() {
                               <motion.span
                                 layoutId="arena-split-pill"
                                 transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                                className="absolute inset-0 rounded-lg bg-white/14 border border-[#C9A84C]/40 shadow-2xs"
+                                className="absolute inset-0 rounded-lg bg-white/14 border border-[#C9A84C]/40"
                               />
                             )}
                             <span className="relative z-10">{mode.label}</span>
-                          </button>
+                          </motion.button>
                         );
                       })}
                     </div>
@@ -7748,23 +7791,7 @@ export default function App() {
                         Vault Match
                       </span>
                       <div className="w-full text-xs font-bold px-3 py-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-amber-800 dark:text-amber-300 font-mono text-center truncate">
-                        {
-                          activeSubjectBookmarks.filter(item => {
-                            if (savedFilterType !== 'all' && item.type !== savedFilterType) return false;
-                            const isAns = !!practiceProgress[item.id]?.answered;
-                            if (savedFilterStatus === 'solved' && !isAns) return false;
-                            if (savedFilterStatus === 'pending' && isAns) return false;
-                            if (savedSearchQuery.trim()) {
-                              const q = savedSearchQuery.toLowerCase();
-                              const matchText = (item.questionText || '').toLowerCase().includes(q);
-                              const matchExp = (item.explanation || '').toLowerCase().includes(q);
-                              const matchChap = (item.chapterName || '').toLowerCase().includes(q);
-                              const matchCase = (item.caseTitle || '').toLowerCase().includes(q);
-                              if (!matchText && !matchExp && !matchChap && !matchCase) return false;
-                            }
-                            return true;
-                          }).length
-                        } / {activeSubjectBookmarksCount} Saved
+                        {filteredSavedBookmarks.length} / {activeSubjectBookmarksCount} Saved
                       </div>
                     </div>
                   </>
@@ -7824,21 +7851,7 @@ export default function App() {
                 <div className="space-y-4">
                   {/* List of Saved Questions */}
                   {(() => {
-                    const filteredSaved = activeSubjectBookmarks.filter(item => {
-                      if (savedFilterType !== 'all' && item.type !== savedFilterType) return false;
-                      const isAns = !!practiceProgress[item.id]?.answered;
-                      if (savedFilterStatus === 'solved' && !isAns) return false;
-                      if (savedFilterStatus === 'pending' && isAns) return false;
-                      if (savedSearchQuery.trim()) {
-                        const q = savedSearchQuery.toLowerCase();
-                        const matchText = (item.questionText || "").toLowerCase().includes(q);
-                        const matchExp = (item.explanation || "").toLowerCase().includes(q);
-                        const matchChap = (item.chapterName || "").toLowerCase().includes(q);
-                        const matchCase = (item.caseTitle || "").toLowerCase().includes(q);
-                        if (!matchText && !matchExp && !matchChap && !matchCase) return false;
-                      }
-                      return true;
-                    });
+                    const filteredSaved = filteredSavedBookmarks;
 
                     if (filteredSaved.length === 0) {
                       return (
@@ -8427,7 +8440,7 @@ export default function App() {
                             }`}
                             title={isQuestionBookmarked(`${selectedCase.id}-${currentQuestion.id}`) ? "Remove from Saved Vault" : "Bookmark MCQ to Saved Vault"}
                           >
-                            <Bookmark size={13} className={isQuestionBookmarked(`${selectedCase.id}-${currentQuestion.id}`) ? "fill-white" : ""} />
+                            <Bookmark size={13} className={isQuestionBookmarked(`${selectedCase.id}-${currentQuestion.id}`) ? "fill-current" : ""} />
                             <span className="hidden sm:inline font-mono text-[11px]">{isQuestionBookmarked(`${selectedCase.id}-${currentQuestion.id}`) ? "Saved" : "Save"}</span>
                           </button>
                         )}
@@ -8866,7 +8879,7 @@ export default function App() {
                             }`}
                             title={isQuestionBookmarked(`general-${currentMCQ.id}`) ? "Remove from Saved Vault" : "Save MCQ to Vault"}
                           >
-                            <Bookmark size={12} className={isQuestionBookmarked(`general-${currentMCQ.id}`) ? "fill-white" : ""} />
+                            <Bookmark size={12} className={isQuestionBookmarked(`general-${currentMCQ.id}`) ? "fill-current" : ""} />
                             <span className="hidden sm:inline font-mono text-[10px]">{isQuestionBookmarked(`general-${currentMCQ.id}`) ? "Saved" : "Save"}</span>
                           </button>
                         </div>
@@ -9114,24 +9127,8 @@ export default function App() {
 
                   {/* Formulas List */}
                   <div className="flex-1 overflow-y-auto p-3 space-y-3 max-h-[280px] bg-white scrollbar-thin">
-                    {(selectedChapterObj?.formulas || []).filter(f => {
-                      const query = quickRefSearch.toLowerCase().trim();
-                      if (!query) return true;
-                      return (
-                        f.name.toLowerCase().includes(query) ||
-                        f.formula.toLowerCase().includes(query) ||
-                        f.description.toLowerCase().includes(query)
-                      );
-                    }).length > 0 ? (
-                      (selectedChapterObj?.formulas || []).filter(f => {
-                        const query = quickRefSearch.toLowerCase().trim();
-                        if (!query) return true;
-                        return (
-                          f.name.toLowerCase().includes(query) ||
-                          f.formula.toLowerCase().includes(query) ||
-                          f.description.toLowerCase().includes(query)
-                        );
-                      }).map((f, idx) => {
+                    {filteredQuickRefFormulas.length > 0 ? (
+                      filteredQuickRefFormulas.map((f, idx) => {
                         const isCopied = quickRefCopiedName === f.name;
                         return (
                           <div 
@@ -9288,20 +9285,21 @@ export default function App() {
                 const RIcon = rTab.icon;
                 const pillBg =
                   activeSubject === 'setA'
-                    ? 'bg-gradient-to-r from-[#0284c7] to-[#2563eb] shadow-[0_4px_14px_-2px_rgba(37,99,235,0.45)]'
-                    : 'bg-gradient-to-r from-[#021027] via-[#091e3a] to-[#0f172a] dark:from-indigo-600 dark:to-blue-600 border border-[#C9A84C]/35 shadow-sm';
+                    ? 'bg-gradient-to-r from-[#0284c7] to-[#2563eb]'
+                    : 'bg-gradient-to-r from-[#04152B] via-[#0c2344] to-[#0f172a] dark:from-indigo-600 dark:to-blue-600 border border-[#C9A84C]/35';
                 return (
-                  <button
+                  <motion.button
                     key={rTab.id}
                     id={rTab.domId}
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
+                    whileTap={{ scale: 0.98 }}
                     onClick={rTab.onSelect}
-                    className={`relative w-full justify-center px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center gap-2 font-sans whitespace-normal sm:whitespace-nowrap text-center leading-snug cursor-pointer ${
+                    className={`relative w-full justify-center px-3.5 sm:px-4 py-2.5 rounded-xl text-[13px] sm:text-sm font-extrabold transition-colors flex items-center gap-2 font-sans whitespace-normal sm:whitespace-nowrap text-center leading-snug cursor-pointer ${
                       isSelected
                         ? 'text-white'
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
+                        : 'text-[#334155] dark:text-slate-300 hover:text-[#04152B] dark:hover:text-white hover:bg-amber-50/70 dark:hover:bg-slate-800/60'
                     }`}
                   >
                     {isSelected && (
@@ -9312,13 +9310,13 @@ export default function App() {
                       />
                     )}
                     <RIcon
-                      size={15}
+                      size={16}
                       className={`relative z-10 shrink-0 ${
-                        isSelected ? 'text-[#fcd34d]' : rTab.id === 'frameworks' ? 'text-amber-500' : 'text-slate-400'
+                        isSelected ? 'text-[#fcd34d]' : rTab.id === 'frameworks' ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'
                       }`}
                     />
                     <span className="relative z-10">{rTab.label}</span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -9326,24 +9324,20 @@ export default function App() {
             <div key={`${activeSubject}-${revisionSubView}`} className={`space-y-5 flex-1 flex flex-col ${revisionSubStageClass}`}>
             {revisionSubView === 'study' ? (
               <>
-                {/* Quick Indicators / Search Bar */}
-                <div id="revision-search-bar-container" className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-                  <div className="flex flex-wrap gap-4 items-center text-xs text-slate-500 font-semibold">
-                    <span className="flex items-center gap-1.5">
-                      <Bookmark size={12} className="text-indigo-600" /> {currentChapters.length} Chapters
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Calculator size={12} className="text-emerald-600" /> Key Formulas & Thresholds
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Lightbulb size={12} className="text-amber-600" /> Detailed Concept Bullets
-                    </span>
+                {/* Unboxed Revision Search & Summary Strip */}
+                <div id="revision-search-bar-container" className="pb-4 border-b border-slate-200/80 dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 items-center text-xs text-slate-500 dark:text-slate-400 font-medium">
+                    <span>{currentChapters.length} Chapters</span>
+                    <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                    <span>Key Formulas &amp; Thresholds</span>
+                    <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                    <span>Concept Revision Bulletins</span>
                   </div>
 
-                  {/* Advanced Search Bar */}
+                  {/* Debounced Search Input */}
                   <div className="w-full md:w-96 relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                      <Search size={16} />
+                      <Search size={15} />
                     </div>
                     <input
                       id="input-revision-search"
@@ -9351,12 +9345,13 @@ export default function App() {
                       placeholder="Query formulas or summary notes..."
                       value={revisionSearchQuery}
                       onChange={(e) => setRevisionSearchQuery(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-slate-50/50"
+                      className="w-full pl-9 pr-12 py-2 border border-slate-200/90 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50 bg-white/80 dark:bg-slate-900/70"
                     />
                     {revisionSearchQuery && (
                       <button
+                        type="button"
                         onClick={() => setRevisionSearchQuery("")}
-                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 text-xs font-semibold"
+                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 text-xs font-semibold cursor-pointer"
                       >
                         Clear
                       </button>
@@ -9514,13 +9509,13 @@ export default function App() {
                   <div className="lg:col-span-9 space-y-5 sm:space-y-6 min-w-0">
                     {activeSubject === 'setA' && (selectedRevisionChapterId === -101 || selectedRevisionChapterId === -1) && (
                       <Suspense fallback={<div className="h-40 rounded-2xl bg-slate-100 dark:bg-slate-900 animate-pulse" />}>
-                        <SetATimeLimitsChart searchQuery={revisionSearchQuery} />
+                        <SetATimeLimitsChart searchQuery={debouncedRevisionSearchQuery} />
                       </Suspense>
                     )}
 
                     {activeSubject === 'setA' && (selectedRevisionChapterId === -102 || selectedRevisionChapterId === -1) && (
                       <Suspense fallback={<div className="h-40 rounded-2xl bg-slate-100 dark:bg-slate-900 animate-pulse" />}>
-                        <SetAMonetaryLimitsChart searchQuery={revisionSearchQuery} />
+                        <SetAMonetaryLimitsChart searchQuery={debouncedRevisionSearchQuery} />
                       </Suspense>
                     )}
 
@@ -9530,34 +9525,8 @@ export default function App() {
                         return null;
                       }
 
-                      const queryTerm = revisionSearchQuery.toLowerCase().trim();
-                      
-                      // Filter Chapters
-                      const matchData = currentChapters.map((chap) => {
-                        // Check if chapter matches
-                        const notesMatches = (chap.summaryNotes || []).filter(note => 
-                          note.title.toLowerCase().includes(queryTerm) || 
-                          note.bullets.some(b => b.toLowerCase().includes(queryTerm))
-                        );
-
-                        const formulaMatches = (chap.formulas || []).filter(f => 
-                          f.name.toLowerCase().includes(queryTerm) || 
-                          f.formula.toLowerCase().includes(queryTerm) || 
-                          f.description.toLowerCase().includes(queryTerm)
-                        );
-
-                        const isChapterActive = selectedRevisionChapterId === -1 || selectedRevisionChapterId === chap.id;
-
-                        const hasMatches = queryTerm ? (notesMatches.length > 0 || formulaMatches.length > 0 || chap.name.toLowerCase().includes(queryTerm)) : true;
-
-                        return {
-                          chap,
-                          notesMatches: queryTerm ? notesMatches : (chap.summaryNotes || []),
-                          formulaMatches: queryTerm ? formulaMatches : (chap.formulas || []),
-                          isChapterActive,
-                          hasMatches
-                        };
-                      }).filter(c => c.isChapterActive && c.hasMatches);
+                      const queryTerm = debouncedRevisionSearchQuery.toLowerCase().trim();
+                      const matchData = revisionMatchData;
 
                       if (matchData.length === 0) {
                         return (
@@ -9609,29 +9578,29 @@ export default function App() {
 
                           {/* Dynamic Concept Visualizer & Illustration Lab */}
                           <Suspense fallback={<div className="h-32 rounded-2xl bg-slate-100 dark:bg-slate-900 animate-pulse" />}>
-                            <ChapterVisualizer chapterId={chap.id} chapterName={chap.name} searchQuery={revisionSearchQuery} />
+                            <ChapterVisualizer chapterId={chap.id} chapterName={chap.name} searchQuery={debouncedRevisionSearchQuery} />
                           </Suspense>
 
-                          {/* Summary Notes Subsection */}
+                          {/* Summary Notes Subsection — Open 2-Column Editorial Layout (No Nested Sub-Boxes or Left Accent Stripes) */}
                           {notesMatches.length > 0 && (
                             <div className="space-y-4">
-                              <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5 border-l-2 border-indigo-400 pl-2">
-                                <BookOpen size={13} /> Concept Summary & Revision Bulletins
+                              <h4 className="text-xs font-bold tracking-wide text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                <BookOpen size={13} className="text-indigo-500" /> Concept Summary &amp; Revision Bulletins
                               </h4>
                               
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-7 gap-y-5">
                                 {notesMatches.map((note, idx) => (
-                                  <div key={idx} className="bg-slate-50 rounded-2xl p-4 border border-slate-100 hover:border-indigo-150 transition-all space-y-2 text-left">
-                                    <h5 className="font-bold text-xs text-slate-880 flex items-center gap-1.5">
-                                      <Lightbulb size={13} className="text-amber-500 flex-shrink-0" /> {note.title}
+                                  <div key={idx} className="border-t border-slate-200/80 dark:border-slate-800 pt-3.5 space-y-2 text-left">
+                                    <h5 className="font-bold text-[13px] text-slate-900 dark:text-white leading-snug">
+                                      {note.title}
                                     </h5>
-                                    <ul className="space-y-2 pl-4 list-disc text-slate-600 text-xs leading-relaxed">
+                                    <ul className="space-y-2 pl-4 list-disc text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
                                       {note.bullets.map((bullet, bIndex) => {
                                         // Highlight if matches query
                                         const isHighlight = queryTerm && bullet.toLowerCase().includes(queryTerm);
                                         return (
                                           <li key={bIndex} className={isHighlight ? "bg-amber-100/70 dark:bg-amber-500/20 p-1 rounded font-medium text-amber-950 dark:text-amber-200" : ""}>
-                                            <HighlightedText text={bullet} searchQuery={revisionSearchQuery} splitSentences />
+                                            <HighlightedText text={bullet} searchQuery={debouncedRevisionSearchQuery} splitSentences />
                                           </li>
                                         );
                                       })}
@@ -9644,9 +9613,9 @@ export default function App() {
 
                           {/* Formulas Block Subsection */}
                           {formulaMatches.length > 0 && (
-                            <div className="space-y-4 pt-2">
-                              <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5 border-l-2 border-emerald-400 pl-2">
-                                <Calculator size={13} /> Key SCM Mathematical Formulas
+                            <div className="space-y-4 pt-3 border-t border-slate-200/70 dark:border-slate-800">
+                              <h4 className="text-xs font-bold tracking-wide text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                <Calculator size={13} className="text-emerald-500" /> Key SCM Mathematical Formulas
                               </h4>
 
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -9721,7 +9690,7 @@ export default function App() {
                                           </div>
                                         </div>
                                         <p className="text-[11px] text-slate-500 leading-snug">
-                                          <HighlightedText text={f.description} searchQuery={revisionSearchQuery} boldPrefix={false} />
+                                          <HighlightedText text={f.description} searchQuery={debouncedRevisionSearchQuery} boldPrefix={false} />
                                         </p>
                                       </div>
 
@@ -11753,7 +11722,7 @@ export default function App() {
                           Reference Case Scenario
                         </span>
                         {flaggedQuestions[currentMockIndex] && (
-                          <span className="text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-700 px-2.5 py-0.5 rounded-full">
+                          <span className="text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 px-2.5 py-0.5 rounded-full">
                             ★ Flagged for Review
                           </span>
                         )}
@@ -12008,14 +11977,15 @@ export default function App() {
                     ]).map((simTab) => {
                       const isSelected = sandboxType === simTab.id;
                       return (
-                        <button
+                        <motion.button
                           key={simTab.id}
                           type="button"
                           role="tab"
                           aria-selected={isSelected}
+                          whileTap={{ scale: 0.97 }}
                           onClick={() => setSandboxType(simTab.id)}
-                          className={`relative w-full text-center px-3 py-2 text-xs font-extrabold rounded-lg transition-colors whitespace-normal sm:truncate leading-snug cursor-pointer ${
-                            isSelected ? 'text-slate-950' : 'text-slate-300 hover:text-white'
+                          className={`relative w-full text-center px-3 py-2.5 text-xs font-extrabold rounded-lg transition-colors whitespace-normal sm:truncate leading-snug cursor-pointer ${
+                            isSelected ? 'text-[#04152B]' : 'text-slate-300 hover:text-white'
                           }`}
                           title={simTab.label}
                         >
@@ -12023,11 +11993,11 @@ export default function App() {
                             <motion.span
                               layoutId="sandbox-type-pill"
                               transition={{ type: 'spring', stiffness: 450, damping: 31 }}
-                              className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#fde68a] via-[#C9A84C] to-[#eab308] shadow-sm"
+                              className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#f6c866] via-[#E0A33A] to-[#d99526]"
                             />
                           )}
                           <span className="relative z-10">{simTab.label}</span>
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </div>
@@ -12036,47 +12006,55 @@ export default function App() {
                 {/* Sandbox Panel 1: Pareto Chart Defect Analyzer */}
                 {sandboxType === 'pareto' && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-                  <div className="border-b border-slate-100 pb-2">
-                    <h3 className="font-extrabold text-sm uppercase tracking-wider text-slate-400">
+                <div className="bg-white dark:bg-[#0b182c] rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+                  <div className="border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                    <h3 className="font-extrabold text-sm uppercase tracking-wider text-[#04152B] dark:text-slate-200">
                       Cylinder Head Defects Dataset (Precision Motors)
                     </h3>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-[13px] text-slate-600 dark:text-slate-300 mt-1">
                       Tweak the occurrence counts for each defect type below. See how the Pareto curve and cumulative percentages adjust automatically.
                     </p>
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
+                    <table className="w-full text-[13.5px] border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-100 text-slate-400 font-extrabold tracking-wider bg-slate-50/50">
-                          <th className="py-2.5 text-left pl-3">DEFECT TYPE</th>
-                          <th className="py-2.5 text-center">INSTANCES (INPUT)</th>
-                          <th className="py-2.5 text-center pr-3">ADJUSTER</th>
+                        <tr className="border-y border-slate-200 dark:border-slate-800 text-[#04152B] dark:text-slate-200 text-[11.5px] font-bold uppercase tracking-wider bg-[#f4eee3]/85 dark:bg-slate-900/80">
+                          <th className="py-3 text-left pl-3 rounded-l-lg">Defect Type</th>
+                          <th className="py-3 text-center">Instances</th>
+                          <th className="py-3 text-center pr-3 rounded-r-lg">Adjuster</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {paretoDefects.map((def, idx) => (
-                          <tr key={def.id} className="hover:bg-slate-50/50">
-                            <td className="py-3 pl-3 font-semibold text-slate-800">{def.name}</td>
-                            <td className="py-3 text-center font-bold text-slate-900">{def.count}</td>
-                            <td className="py-3 text-center pr-3 space-x-1">
-                              <button
-                                onClick={() => {
-                                  setParetoDefects(prev => prev.map(item => item.id === def.id ? { ...item, count: Math.max(0, item.count - 5) } : item));
-                                }}
-                                className="w-6 h-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs"
-                              >
-                                -
-                              </button>
-                              <button
-                                onClick={() => {
-                                  setParetoDefects(prev => prev.map(item => item.id === def.id ? { ...item, count: item.count + 5 } : item));
-                                }}
-                                className="w-6 h-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs"
-                              >
-                                +
-                              </button>
+                      <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                        {paretoDefects.map((def) => (
+                          <tr key={def.id} className="hover:bg-amber-50/55 dark:hover:bg-white/[0.035] transition-colors">
+                            <td className="py-3 pl-3 font-semibold text-[#04152B] dark:text-slate-100">{def.name}</td>
+                            <td className="py-3 text-center font-mono tabular-nums font-bold text-[#04152B] dark:text-white">{def.count}</td>
+                            <td className="py-3 text-center pr-3">
+                              <div className="inline-flex items-center gap-1.5">
+                                <motion.button
+                                  type="button"
+                                  whileTap={{ scale: 0.9 }}
+                                  aria-label={`Decrease ${def.name} count`}
+                                  onClick={() => {
+                                    setParetoDefects(prev => prev.map(item => item.id === def.id ? { ...item, count: Math.max(0, item.count - 5) } : item));
+                                  }}
+                                  className="w-8 h-8 bg-[#f4eee3] hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300/60 dark:border-slate-700 text-[#04152B] dark:text-white font-bold rounded-lg text-sm cursor-pointer transition-colors"
+                                >
+                                  −
+                                </motion.button>
+                                <motion.button
+                                  type="button"
+                                  whileTap={{ scale: 0.9 }}
+                                  aria-label={`Increase ${def.name} count`}
+                                  onClick={() => {
+                                    setParetoDefects(prev => prev.map(item => item.id === def.id ? { ...item, count: item.count + 5 } : item));
+                                  }}
+                                  className="w-8 h-8 bg-[#f4eee3] hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300/60 dark:border-slate-700 text-[#04152B] dark:text-white font-bold rounded-lg text-sm cursor-pointer transition-colors"
+                                >
+                                  +
+                                </motion.button>
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -12593,74 +12571,74 @@ export default function App() {
                 </div>
 
                 {/* Comparative Ledger Statement right side (span 8) */}
-                <div className="lg:col-span-8 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
-                  <div className="border-b border-slate-100 pb-2">
-                    <h3 className="font-extrabold text-sm uppercase tracking-wider text-slate-400">
-                      Comprehensive Relevant Cost accounting report
+                <div className="lg:col-span-8 bg-white dark:bg-[#0b182c] rounded-3xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between space-y-4">
+                  <div className="border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                    <h3 className="font-extrabold text-sm uppercase tracking-wider text-[#04152B] dark:text-slate-200">
+                      Comprehensive Relevant Cost Accounting Report
                     </h3>
                   </div>
 
                   <div className="overflow-x-auto scrollbar-thin">
-                    <table className="w-full min-w-[520px] text-xs text-left">
+                    <table className="w-full min-w-[540px] text-[13.5px] text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-200 text-slate-400 font-extrabold tracking-wider bg-slate-50/50">
-                          <th className="py-2 pl-3">COST HEAD LEDGER</th>
-                          <th className="py-2 text-right">CONTRACT VALUE</th>
-                          <th className="py-2 text-center">IS RELEVANT?</th>
-                          <th className="py-2 text-right pr-3">RELEVANT PORTION VALUE (₹)</th>
+                        <tr className="border-y border-slate-200 dark:border-slate-800 text-[#04152B] dark:text-slate-200 text-[11.5px] font-bold uppercase tracking-wider bg-[#f4eee3]/85 dark:bg-slate-900/80">
+                          <th className="py-3 pl-3 rounded-l-lg">Cost Head Ledger</th>
+                          <th className="py-3 text-right">Contract Value</th>
+                          <th className="py-3 text-center">Is Relevant?</th>
+                          <th className="py-3 text-right pr-3 rounded-r-lg">Relevant Portion (₹)</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 font-medium">
+                      <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 font-medium text-slate-800 dark:text-slate-200">
                         {/* Revenues */}
-                        <tr className="text-indigo-800 font-bold bg-indigo-50/20">
-                          <td className="py-2.5 pl-3">Ticket revenue stream</td>
-                          <td className="py-2.5 text-right">₹{airlineResults.revenue.toLocaleString()}</td>
-                          <td className="py-2.5 text-center text-teal-600">YES (Inflow)</td>
-                          <td className="py-2.5 text-right pr-3">₹{airlineResults.revenue.toLocaleString()}</td>
+                        <tr className="text-indigo-900 dark:text-sky-300 font-bold bg-indigo-50/40 dark:bg-sky-500/10">
+                          <td className="py-3 pl-3">Ticket revenue stream</td>
+                          <td className="py-3 text-right font-mono tabular-nums">₹{airlineResults.revenue.toLocaleString()}</td>
+                          <td className="py-3 text-center text-emerald-700 dark:text-emerald-400">YES (Inflow)</td>
+                          <td className="py-3 text-right pr-3 font-mono tabular-nums">₹{airlineResults.revenue.toLocaleString()}</td>
                         </tr>
-                        <tr>
-                          <td className="py-2.5 pl-3">Avoidable Variable passenger costs</td>
-                          <td className="py-2.5 text-right">₹{airlineResults.variableCost.toLocaleString()}</td>
-                          <td className="py-2.5 text-center text-teal-600">YES (Outflow)</td>
-                          <td className="py-2.5 text-right pr-3">-₹{airlineResults.variableCost.toLocaleString()}</td>
+                        <tr className="hover:bg-amber-50/50 dark:hover:bg-white/[0.03] transition-colors">
+                          <td className="py-3 pl-3">Avoidable Variable passenger costs</td>
+                          <td className="py-3 text-right font-mono tabular-nums">₹{airlineResults.variableCost.toLocaleString()}</td>
+                          <td className="py-3 text-center text-emerald-700 dark:text-emerald-400 font-semibold">YES (Outflow)</td>
+                          <td className="py-3 text-right pr-3 font-mono tabular-nums">-₹{airlineResults.variableCost.toLocaleString()}</td>
                         </tr>
                         {/* Avoidables */}
-                        <tr>
-                          <td className="py-2.5 pl-3">Aviation Fuel (incremental)</td>
-                          <td className="py-2.5 text-right">₹{parseNum(airlineParams.fuelCost).toLocaleString()}</td>
-                          <td className="py-2.5 text-center text-teal-600">YES</td>
-                          <td className="py-2.5 text-right pr-3">-₹{parseNum(airlineParams.fuelCost).toLocaleString()}</td>
+                        <tr className="hover:bg-amber-50/50 dark:hover:bg-white/[0.03] transition-colors">
+                          <td className="py-3 pl-3">Aviation Fuel (incremental)</td>
+                          <td className="py-3 text-right font-mono tabular-nums">₹{parseNum(airlineParams.fuelCost).toLocaleString()}</td>
+                          <td className="py-3 text-center text-emerald-700 dark:text-emerald-400 font-semibold">YES</td>
+                          <td className="py-3 text-right pr-3 font-mono tabular-nums">-₹{parseNum(airlineParams.fuelCost).toLocaleString()}</td>
                         </tr>
-                        <tr>
-                          <td className="py-2.5 pl-3">Contractual flight assistant wages</td>
-                          <td className="py-2.5 text-right">₹{parseNum(airlineParams.assistantCostPerFlight).toLocaleString()}</td>
-                          <td className="py-2.5 text-center text-teal-600">YES</td>
-                          <td className="py-2.5 text-right pr-3">-₹{parseNum(airlineParams.assistantCostPerFlight).toLocaleString()}</td>
+                        <tr className="hover:bg-amber-50/50 dark:hover:bg-white/[0.03] transition-colors">
+                          <td className="py-3 pl-3">Contractual flight assistant wages</td>
+                          <td className="py-3 text-right font-mono tabular-nums">₹{parseNum(airlineParams.assistantCostPerFlight).toLocaleString()}</td>
+                          <td className="py-3 text-center text-emerald-700 dark:text-emerald-400 font-semibold">YES</td>
+                          <td className="py-3 text-right pr-3 font-mono tabular-nums">-₹{parseNum(airlineParams.assistantCostPerFlight).toLocaleString()}</td>
                         </tr>
-                        <tr>
-                          <td className="py-2.5 pl-3">Specific sector insurance premium (1/3rd)</td>
-                          <td className="py-2.5 text-right">₹{parseNum(airlineParams.attributableInsuranceThird).toLocaleString()}</td>
-                          <td className="py-2.5 text-center text-teal-600">YES</td>
-                          <td className="py-2.5 text-right pr-3">-₹{parseNum(airlineParams.attributableInsuranceThird).toLocaleString()}</td>
+                        <tr className="hover:bg-amber-50/50 dark:hover:bg-white/[0.03] transition-colors">
+                          <td className="py-3 pl-3">Specific sector insurance premium (1/3rd)</td>
+                          <td className="py-3 text-right font-mono tabular-nums">₹{parseNum(airlineParams.attributableInsuranceThird).toLocaleString()}</td>
+                          <td className="py-3 text-center text-emerald-700 dark:text-emerald-400 font-semibold">YES</td>
+                          <td className="py-3 text-right pr-3 font-mono tabular-nums">-₹{parseNum(airlineParams.attributableInsuranceThird).toLocaleString()}</td>
                         </tr>
                         {/* Irrelevant Sunk ones */}
-                        <tr className="bg-orange-50/30 text-slate-500 font-normal italic">
-                          <td className="py-2.5 pl-3">Annual fixed pilots salaries</td>
-                          <td className="py-2.5 text-right">₹{parseNum(airlineParams.crewSalaryFixed).toLocaleString()}</td>
-                          <td className="py-2.5 text-center text-amber-700">NO (Sunk contract)</td>
-                          <td className="py-2.5 text-right pr-3">₹0</td>
+                        <tr className="bg-amber-50/45 dark:bg-amber-500/10 text-slate-600 dark:text-slate-400 font-normal italic">
+                          <td className="py-3 pl-3">Annual fixed pilots salaries</td>
+                          <td className="py-3 text-right font-mono tabular-nums">₹{parseNum(airlineParams.crewSalaryFixed).toLocaleString()}</td>
+                          <td className="py-3 text-center text-[#9A630E] dark:text-[#ffc174] font-semibold not-italic">NO (Sunk contract)</td>
+                          <td className="py-3 text-right pr-3 font-mono tabular-nums">₹0</td>
                         </tr>
-                        <tr className="bg-orange-50/30 text-slate-500 font-normal italic">
-                          <td className="py-2.5 pl-3">Ground handling allotted overhead</td>
-                          <td className="py-2.5 text-right">₹{parseNum(airlineParams.groundHandlingAllocated).toLocaleString()}</td>
-                          <td className="py-2.5 text-center text-amber-700">NO (Apportioned)</td>
-                          <td className="py-2.5 text-right pr-3">₹0</td>
+                        <tr className="bg-amber-50/45 dark:bg-amber-500/10 text-slate-600 dark:text-slate-400 font-normal italic">
+                          <td className="py-3 pl-3">Ground handling allotted overhead</td>
+                          <td className="py-3 text-right font-mono tabular-nums">₹{parseNum(airlineParams.groundHandlingAllocated).toLocaleString()}</td>
+                          <td className="py-3 text-center text-[#9A630E] dark:text-[#ffc174] font-semibold not-italic">NO (Apportioned)</td>
+                          <td className="py-3 text-right pr-3 font-mono tabular-nums">₹0</td>
                         </tr>
-                        <tr className="bg-orange-50/30 text-slate-500 font-normal italic">
-                          <td className="py-2.5 pl-3">General aircraft depreciation</td>
-                          <td className="py-2.5 text-right">₹{parseNum(airlineParams.aircraftDepreciationSunk).toLocaleString()}</td>
-                          <td className="py-2.5 text-center text-amber-700">NO (Sunk book)</td>
-                          <td className="py-2.5 text-right pr-3">₹0</td>
+                        <tr className="bg-amber-50/45 dark:bg-amber-500/10 text-slate-600 dark:text-slate-400 font-normal italic">
+                          <td className="py-3 pl-3">General aircraft depreciation</td>
+                          <td className="py-3 text-right font-mono tabular-nums">₹{parseNum(airlineParams.aircraftDepreciationSunk).toLocaleString()}</td>
+                          <td className="py-3 text-center text-[#9A630E] dark:text-[#ffc174] font-semibold not-italic">NO (Sunk book)</td>
+                          <td className="py-3 text-right pr-3 font-mono tabular-nums">₹0</td>
                         </tr>
                       </tbody>
                     </table>

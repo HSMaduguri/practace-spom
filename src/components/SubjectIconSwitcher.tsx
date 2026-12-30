@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 export interface SubjectIconSwitcherProps {
@@ -110,13 +111,21 @@ export default function SubjectIconSwitcher({
 
   const dockClass =
     variant === 'navbar'
-      ? 'bg-[#000511] border-[#1b3a70] shadow-[inset_0_1px_2px_rgba(0,0,0,0.85)]'
-      : 'pa-surface border shadow-xs';
+      ? 'bg-[#000511] border-[#1b3a70]'
+      : 'pa-surface border';
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      onChange(value === 'setA' ? 'setB' : 'setA');
+    }
+  };
 
   return (
     <div
       role="tablist"
       aria-label="Switch between SPOM Set A and Set B"
+      onKeyDown={handleKeyDown}
       className={`relative inline-flex items-center ${
         variant === 'navbar' ? 'gap-0.5 sm:gap-1 p-0.5 sm:p-1' : 'gap-1 p-1'
       } rounded-2xl border select-none shrink-0 ${dockClass}`}
@@ -126,39 +135,42 @@ export default function SubjectIconSwitcher({
         const isSetA = item.id === 'setA';
 
         const activePillGradient = isSetA
-          ? 'bg-gradient-to-br from-[#38bdf8] via-[#0ea5e9] to-[#2563eb] shadow-[0_6px_20px_-3px_rgba(14,165,233,0.65)] ring-1 ring-sky-200/60'
-          : 'bg-gradient-to-br from-[#fde68a] via-[#fbbf24] to-[#f59e0b] shadow-[0_6px_20px_-3px_rgba(245,158,11,0.65)] ring-1 ring-amber-100/75';
+          ? 'bg-gradient-to-br from-[#0284c7] via-[#1d4ed8] to-[#1e40af] ring-1 ring-sky-200/45'
+          : 'bg-gradient-to-br from-[#f6c866] via-[#E0A33A] to-[#d99526] ring-1 ring-amber-900/25';
 
-        const activeIconColor = isSetA ? 'text-white' : 'text-[#451a03]';
+        const activeIconColor = isSetA ? 'text-white' : 'text-[#04152B]';
         const inactiveIconColor =
           variant === 'navbar'
             ? 'text-slate-200 hover:text-white'
-            : 'text-slate-500 dark:text-[#94a3b8] hover:text-slate-900 dark:hover:text-white';
+            : 'text-[#334155] dark:text-[#cbd5e1] hover:text-[#04152B] dark:hover:text-white';
 
         const badgeClass = isActive
           ? isSetA
-            ? 'bg-white/24 text-white border-white/40 shadow-2xs'
-            : 'bg-[#451a03]/18 text-[#451a03] border-[#451a03]/30 shadow-2xs'
+            ? 'bg-white/24 text-white border-white/40'
+            : 'bg-[#04152B]/14 text-[#04152B] border-[#04152B]/30'
           : variant === 'navbar'
             ? 'bg-[#0b1f44] text-white border-[#2c5292] group-hover/subj:border-sky-300'
-            : 'bg-slate-200/80 dark:bg-[#122131] text-slate-700 dark:text-[#cbd5e1] border-slate-300/70 dark:border-white/10';
+            : 'bg-amber-950/[0.08] dark:bg-[#122131] text-[#132238] dark:text-[#cbd5e1] border-amber-900/25 dark:border-white/15';
 
         return (
-          <button
+          <motion.button
             key={item.id}
             type="button"
             role="tab"
             aria-selected={isActive}
             aria-label={item.label}
             title={item.label}
+            whileHover={prefersReducedMotion ? undefined : { scale: isActive ? 1 : 1.04 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 460, damping: 28 }}
             onClick={() => {
               if (value !== item.id) onChange(item.id);
             }}
             className={`group/subj relative ${
               variant === 'navbar'
                 ? 'w-9 h-8 sm:w-11 sm:h-9.5'
-                : 'w-10 h-9 sm:w-11 sm:h-9.5'
-            } rounded-xl flex items-center justify-center cursor-pointer focus:outline-none transition-colors ${
+                : 'w-11 h-9.5 sm:w-12 sm:h-10'
+            } rounded-xl flex items-center justify-center cursor-pointer transition-colors ${
               isActive ? activeIconColor : inactiveIconColor
             }`}
           >
@@ -204,11 +216,11 @@ export default function SubjectIconSwitcher({
             {/* Floating Hover Tooltip Pill */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md bg-[#051424] text-[#f8fafc] border border-white/12 text-[10px] font-bold whitespace-nowrap opacity-0 translate-y-1 group-hover/subj:opacity-100 group-hover/subj:translate-y-0 transition-all duration-150 shadow-lg z-50 hidden sm:block"
+              className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md bg-[#04152B] text-[#f8fafc] border border-white/15 text-[10.5px] font-bold whitespace-nowrap opacity-0 translate-y-1 group-hover/subj:opacity-100 group-hover/subj:translate-y-0 transition-all duration-150 z-50 hidden sm:block"
             >
               {item.tooltip}
             </span>
-          </button>
+          </motion.button>
         );
       })}
     </div>
